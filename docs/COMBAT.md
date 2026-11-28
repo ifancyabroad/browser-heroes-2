@@ -25,7 +25,7 @@ Combat consists of one hero against one enemy, with:
 - player-initiated action rounds
 - deterministic enemy response during the same resolved round
 
-The player acts through basic attacks, skills, healing potions, or skipped turns. Surviving enemies respond with a basic attack or an available skill selected according to their tactic. Status removal remains represented in content but is not resolved by the engine.
+The player acts through basic attacks, skills, potions, or skipped turns. Surviving enemies respond with a basic attack or an available skill selected according to their tactic. Status removal remains represented in content but is not resolved by the engine.
 
 ## 3. Combatants
 
@@ -41,7 +41,6 @@ Combatants expose:
 - active skills
 - passive feat IDs
 - equipment-derived modifiers
-- healing potion count
 - active temporary effects
 - combat log state
 
@@ -80,10 +79,10 @@ This document intentionally avoids exact formulas and tuning values.
 
 Combat resolution is round-based from the player's perspective:
 
-1. The player submits a basic attack, skill, healing potion, or skip-turn action.
+1. The player submits a basic attack, skill, potion, or skip-turn action.
 2. The engine validates the action and selects the enemy's intended action from round-start state.
-3. Effective Initiative determines action order for this round; ties favour the hero. Initiative changes during resolution affect the next round.
-4. Each combatant acts in that order, unless death ends combat or stun prevents the action. If the hero becomes silenced before a selected skill resolves, a basic attack replaces it. Interrupted skills and potions consume no resources.
+3. A combatant with haste acts first unless both have it. Otherwise effective Initiative determines action order; ties favour the hero. Changes during resolution affect the next round.
+4. Each combatant acts in that order, unless death ends combat, stun prevents the action, or invisibility makes its target unavailable. If the hero becomes silenced before a selected skill resolves, a basic attack replaces it when its target is available. Interrupted skills and potions consume no resources.
 5. After each action or skipped turn, that combatant's active effects advance and combat status is checked. Existing effect-duration rules apply.
 6. Victory applies rewards once; defeat ends the run. Otherwise the round advances and the engine awaits the next player action.
 
@@ -91,16 +90,16 @@ Combat resolution is round-based from the player's perspective:
 
 Engine-supported actions include:
 
-- basic attack while combat is active
+- basic attack while combat is active and the enemy can be targeted
 - skill use while combat is active, the hero knows the skill, the skill has uses remaining if limited, and the hero is not silenced
-- healing potion use while combat is active, the hero can act, and at least one potion remains
+- potion use while combat is active, the hero can act, the potion remains in inventory, and its target is available
 - skip turn while combat is active
 - continue to next combat after victory
-- return to town after victory
+- return to town after victory, or escape during active combat while invisible and not stunned
 - select a pending boss reward when required
 - complete pending level-up choices when required
 
-If the hero is stunned, skip turn is the only available combat action. If the hero is silenced, basic attack and skip turn remain available, but skill actions are not.
+If the hero is stunned, skip turn is the only available combat action. Silence prevents skill use but does not itself prevent basic attacks, potions, or skipping the turn.
 
 Only the engine decides whether an action is valid for the current run state.
 
@@ -141,7 +140,7 @@ Damage affinities include normal, resistant, immune, and vulnerable outcomes. Re
 
 Skills are active combat abilities. Consumables provide limited-use recovery, combat, or utility effects.
 
-Skills can belong to any combatant, be gained through progression, and consume limited charges. Healing potions restore a percentage of maximum HP adjusted by healing modifiers, consume one potion, log the outcome, and complete the normal player round.
+Skills can belong to any combatant, be gained through progression, and consume limited charges. Potions provide healing, damage, haste, or invisibility. Using a potion consumes one from inventory, logs the outcome, and completes the normal player round. Healing potions restore a percentage of maximum HP adjusted by healing modifiers.
 
 Skills and consumables should have:
 
@@ -179,7 +178,7 @@ Turn-duration effects advance after the affected combatant's action or skipped t
 
 Battle-duration effects remain active for the whole battle in which they are applied. That battle counts toward their duration. After victory, continuing directly advances their duration and carries surviving effects on the hero into the next combat; returning to town clears all active effects. Effects on a defeated enemy do not carry forward. Effect-specific limits such as shield strength and roll-modifier charges can still end a battle-duration effect early.
 
-Current statuses are `stunned` and `silenced`. Stun prevents the affected combatant from acting. Silence prevents skill use, so a silenced enemy falls back to its basic attack. Statuses and other active effects should remain understandable through visible state and combat logs.
+Current statuses are `stunned`, `silenced`, `haste`, and `invisible`. Stun prevents acting. Silence prevents skill use. Haste gives priority in turn order. Invisibility prevents opponents from targeting the affected combatant. Statuses and other active effects should remain understandable through visible state and combat logs.
 
 Temporary roll modifiers can grant advantage or disadvantage on the affected combatant's own attack rolls or saving throws. Saving-throw modifiers may be limited to one attribute. Advantage rolls two D20s and uses the higher result, disadvantage uses the lower result, and having both resolves as a normal single roll regardless of how many sources provide either mode.
 
@@ -209,17 +208,17 @@ On player death:
 
 Combat logs are part of authoritative combat state.
 
-Logs should make outcomes understandable by recording important events such as combat start, attacks, misses, damage, skill use, healing potion use, effect application, effect triggers, effect expiration, victory, defeat, and rewards.
+Logs should make outcomes understandable by recording important events such as combat start, attacks, misses, damage, skill use, potion use, effect application, effect triggers, effect expiration, victory, defeat, and rewards.
 
 Logs should explain what happened without exposing fragile internal implementation detail.
 
 ## 13. Enemy Behavior
 
-Enemies select between useful attacks and skills using the combat state at the start of the round. They do not reconsider that choice after seeing the player's action, although death, stun, or silence can still prevent or constrain its resolution. Mechanical validation first excludes skills that cannot resolve, then effect-aware checks avoid actions such as using recovery above half health, reapplying an existing effect without another useful outcome, or dealing only immune damage. Above half health, a recovery skill remains available only when it also has a useful enemy-targeting effect. A wholly ineffective basic attack is excluded when a useful skill is available, but remains the fallback when no useful action exists.
+Enemies select between useful attacks and skills using the combat state at the start of the round. They do not reconsider that choice after seeing the player's action, although death, stun, silence, or invisibility can still prevent or constrain its resolution. Mechanical validation first excludes skills that cannot resolve, then effect-aware checks avoid actions such as using recovery above half health, reapplying an existing effect without another useful outcome, or dealing only immune damage. Above half health, a recovery skill remains available only when it also has a useful enemy-targeting effect. A wholly ineffective basic attack is excluded when a useful skill is available, but remains the fallback when its target is available and no useful skill exists.
 
 Tactics weight the remaining actions while preserving seeded deterministic selection. Default and caster enemies strongly favor useful buffs, protection, debuffs, and damage over time, with a higher preference for useful recovery. Mixed skills lose that preference while only their damage remains useful. Casters additionally deprioritize basic attacks, and random enemies choose uniformly from useful actions. Legacy aggressive and defensive tactics use default behavior. Some bosses use scripted opening or conditional actions before falling back to a standard tactic; intentional self-harm is otherwise not treated as useful general behavior.
 
-Stunned enemies skip their action, while silenced enemies use their basic attack. Skill charges and active effects constrain which skills are valid.
+Stunned enemies skip their action, while silenced enemies use their basic attack if its target is available. Enemies with no available action skip their turn. Skill charges and active effects constrain which skills are valid.
 
 Ghosts enter combat as enemy-side snapshots of fallen heroes. They use the same combatant derivation, equipment, skills, effects, and class tactic as other combatants, so the normal round and logging rules apply.
 
