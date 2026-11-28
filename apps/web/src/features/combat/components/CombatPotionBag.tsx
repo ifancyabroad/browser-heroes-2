@@ -25,12 +25,6 @@ function PotionSlots({ consumables, availableConsumableIds, onUseConsumable }: P
 		const definition = CONSUMABLES_BY_ID[id];
 		const potion = consumables[id];
 		const available = availableConsumableIds.has(id);
-		const reason =
-			potion.quantity === 0
-				? "No potions remaining."
-				: !available
-					? "Currently unavailable."
-					: "";
 		return (
 			<ActionSlotButton
 				key={id}
@@ -43,7 +37,7 @@ function PotionSlots({ consumables, availableConsumableIds, onUseConsumable }: P
 				tooltip={
 					<ActionTooltipContent
 						title={definition.name}
-						detail={`${definition.description}${reason ? ` ${reason}` : ""}`}
+						detail={definition.description ?? ""}
 					/>
 				}
 				onClick={() => onUseConsumable(id)}
