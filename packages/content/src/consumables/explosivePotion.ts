@@ -6,6 +6,7 @@ export default buildConsumable({
 	description: "Deal 3d6 fire damage.",
 	icon: "consumables/Alchemy_34_bigenergy_flask.png",
 	basePrice: 10,
+	priceScaling: 0,
 	maxCarry: 3,
 	effects: [
 		{

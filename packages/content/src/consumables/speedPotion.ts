@@ -6,6 +6,7 @@ export default buildConsumable({
 	description: "Act first for the rest of battle.",
 	icon: "consumables/Alchemy_24_energy_potion.png",
 	basePrice: 30,
+	priceScaling: 1,
 	maxCarry: 2,
 	effects: [
 		{

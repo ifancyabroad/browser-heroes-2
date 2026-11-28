@@ -6,6 +6,7 @@ export default buildConsumable({
 	description: "Prevent enemy attacks and enable escape.",
 	icon: "consumables/Alchemy_35_invisibility_flask.png",
 	basePrice: 500,
+	priceScaling: 1,
 	maxCarry: 1,
 	effects: [
 		{

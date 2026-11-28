@@ -6,6 +6,7 @@ export default buildConsumable({
 	description: "Restore 50% of max HP.",
 	icon: "consumables/Res_49_health.png",
 	basePrice: 20,
+	priceScaling: 1,
 	maxCarry: 3,
 	effects: [
 		{

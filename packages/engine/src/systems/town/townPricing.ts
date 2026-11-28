@@ -49,9 +49,9 @@ export function calculateConsumableCost(
 	effectiveCharisma: number,
 	zoneNumber: number,
 ): number {
+	const definition = CONSUMABLES_BY_ID[consumableId];
+	const zoneMultiplier = 1 + Math.max(0, zoneNumber - 1) * definition.priceScaling;
 	return Math.round(
-		CONSUMABLES_BY_ID[consumableId].basePrice *
-			Math.max(1, zoneNumber) *
-			calculateTownDiscountMultiplier(effectiveCharisma),
+		definition.basePrice * zoneMultiplier * calculateTownDiscountMultiplier(effectiveCharisma),
 	);
 }

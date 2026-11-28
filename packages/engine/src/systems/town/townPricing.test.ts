@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
 	calculateConsumableCost,
 	calculateRerollCost,
@@ -7,6 +7,19 @@ import {
 	calculateTownDiscountMultiplier,
 	calculateTownItemPrice,
 } from "./townPricing";
+
+// Exercise alternate content rates without changing the authored potion definitions.
+vi.mock("@app/content", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@app/content")>();
+	return {
+		...actual,
+		CONSUMABLES_BY_ID: {
+			...actual.CONSUMABLES_BY_ID,
+			speedPotion: { ...actual.CONSUMABLES_BY_ID.speedPotion, priceScaling: 0.5 },
+			invisibilityPotion: { ...actual.CONSUMABLES_BY_ID.invisibilityPotion, priceScaling: 2 },
+		},
+	};
+});
 
 describe("town pricing", () => {
 	it("uses the cumulative zone as the shop level", () => {
@@ -59,4 +72,28 @@ describe("town pricing", () => {
 	] as const)("prices healing at charisma %i and zone %i as %i", (charisma, zone, expected) => {
 		expect(calculateConsumableCost("healingPotion", charisma, zone)).toBe(expected);
 	});
+
+	it.each([0, 1, 3, 11, 21])(
+		"keeps explosive prices fixed in zone %i while applying charisma",
+		(zone) => {
+			expect(calculateConsumableCost("explosivePotion", 10, zone)).toBe(10);
+			expect(calculateConsumableCost("explosivePotion", 12, zone)).toBe(9);
+			expect(calculateConsumableCost("explosivePotion", 18, zone)).toBe(7);
+		},
+	);
+
+	it.each([
+		["speedPotion", 10, 1, 30],
+		["speedPotion", 10, 2, 45],
+		["speedPotion", 10, 5, 90],
+		["speedPotion", 12, 2, 42],
+		["invisibilityPotion", 10, 1, 500],
+		["invisibilityPotion", 10, 2, 1500],
+		["invisibilityPotion", 10, 5, 4500],
+	] as const)(
+		"uses content scaling for %s at charisma %i and zone %i",
+		(id, charisma, zone, expected) => {
+			expect(calculateConsumableCost(id, charisma, zone)).toBe(expected);
+		},
+	);
 });

@@ -2,9 +2,38 @@ import { describe, expect, it } from "vitest";
 import { applyAction } from "../../actions";
 import { validateAction } from "../../actions/validateAction";
 import { selectTownView } from "../../selectors/selectTownView";
+import { selectAvailableActions } from "../../selectors/selectAvailableActions";
 import { createTestTownState, modifyTestRunState } from "../../test/createTestRunState";
 
 describe("buyConsumable", () => {
+	it("displays, offers, and charges the fixed explosive price in later zones", () => {
+		const state = createTestTownState();
+		state.battleNumber = 101;
+		state.zoneNumber = 11;
+		state.endlessCycle = 1;
+		state.gold = 9;
+		const action = {
+			type: "BUY_CONSUMABLE",
+			consumableType: "explosivePotion",
+			quantity: 1,
+		} as const;
+		expect(selectTownView(state)!.consumables.explosivePotion).toMatchObject({
+			price: 9,
+			canBuy: true,
+		});
+		expect(selectAvailableActions(state)).toContainEqual(action);
+		const result = applyAction(state, action);
+		expect(result.ok).toBe(true);
+		expect(result.state.gold).toBe(0);
+		expect(result.state.hero.consumables.explosivePotion).toBe(1);
+		expect(result.events).toContainEqual({
+			type: "CONSUMABLE_BOUGHT",
+			consumableType: "explosivePotion",
+			quantity: 1,
+			cost: 9,
+			remainingQuantity: 1,
+		});
+	});
 	it("requires an explicit purchase quantity", () => {
 		expect(validateAction({ type: "BUY_CONSUMABLE", consumableType: "healingPotion" }).ok).toBe(
 			false,
