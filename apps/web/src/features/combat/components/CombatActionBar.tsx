@@ -154,7 +154,7 @@ function CombatSlots({
 				/>
 			))}
 			<CombatPotionBag
-				disabled={isPending || !showRoundActions}
+				isPending={isPending}
 				consumables={consumables}
 				availableConsumableIds={availableConsumableIds}
 				onUseConsumable={onUseConsumable}

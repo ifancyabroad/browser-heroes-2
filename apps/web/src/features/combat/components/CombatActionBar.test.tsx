@@ -162,27 +162,35 @@ describe("CombatActionBar", () => {
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 	});
 
-	it("closes an open bag during a request and keeps it closed when the request finishes", () => {
+	it("keeps the bag open during a request while blocking potion use", () => {
 		const props = createProps();
 		const view = render(<CombatActionBar {...props} />);
 		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
 		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
 		view.rerender(<CombatActionBar {...props} isPending />);
-		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
+		const healing = screen.getByRole("button", { name: "Use Healing Potion" });
+		expect(healing).toHaveTextContent("2/3");
+		expect(healing).toHaveAttribute("aria-disabled", "true");
+		fireEvent.click(healing);
 		view.rerender(<CombatActionBar {...props} />);
-		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
 		expect(props.onUseConsumable).not.toHaveBeenCalled();
 	});
 
-	it("blocks every action while a request is pending", () => {
+	it("allows opening the bag while a request is pending but blocks gameplay actions", () => {
 		const props = createProps({
 			isPending: true,
 			canContinue: true,
 			canReturnToTown: true,
 		});
 		render(<CombatActionBar {...props} />);
+		const bag = screen.getByRole("button", { name: "Open potion bag" });
+		expect(bag).toBeEnabled();
+		fireEvent.click(bag);
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
 
-		for (const button of screen.getAllByRole("button")) {
+		for (const button of screen.getAllByRole("button").filter((button) => button !== bag)) {
 			expect(
 				button.hasAttribute("disabled") || button.getAttribute("aria-disabled") === "true",
 			).toBe(true);
@@ -191,6 +199,24 @@ describe("CombatActionBar", () => {
 		expect(props.onBasicAttack).not.toHaveBeenCalled();
 		expect(props.onContinue).not.toHaveBeenCalled();
 		expect(props.onReturnToTown).not.toHaveBeenCalled();
+		expect(props.onUseConsumable).not.toHaveBeenCalled();
+	});
+
+	it("allows inspecting potion inventory after combat without using potions", () => {
+		const props = createProps({ isEnemySlain: true, availableConsumableIds: new Set() });
+		render(<CombatActionBar {...props} />);
+		const bag = screen.getByRole("button", { name: "Open potion bag" });
+		expect(bag).toBeEnabled();
+		fireEvent.click(bag);
+		const dialog = screen.getByRole("dialog", { name: "Potions" });
+		expect(
+			within(dialog).getByRole("button", { name: "Use Healing Potion" }),
+		).toHaveTextContent("2/3");
+		for (const button of within(dialog).getAllByRole("button")) {
+			expect(button).toHaveAttribute("aria-disabled", "true");
+			fireEvent.click(button);
+		}
+		expect(props.onUseConsumable).not.toHaveBeenCalled();
 	});
 
 	it("enables post-combat run actions independently", () => {

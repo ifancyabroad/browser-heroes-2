@@ -10,6 +10,7 @@ import bagIcon from "../../../assets/images/actions/Loot_66_bag.png";
 type PotionSlotsProps = {
 	consumables: ConsumableInventoryView;
 	availableConsumableIds: ReadonlySet<ConsumableId>;
+	isPending: boolean;
 	onUseConsumable: (id: ConsumableId) => void;
 };
 
@@ -20,7 +21,12 @@ const potionIds = [
 	"invisibilityPotion",
 ] as const;
 
-function PotionSlots({ consumables, availableConsumableIds, onUseConsumable }: PotionSlotsProps) {
+function PotionSlots({
+	consumables,
+	availableConsumableIds,
+	isPending,
+	onUseConsumable,
+}: PotionSlotsProps) {
 	return potionIds.map((id) => {
 		const definition = CONSUMABLES_BY_ID[id];
 		const potion = consumables[id];
@@ -30,7 +36,7 @@ function PotionSlots({ consumables, availableConsumableIds, onUseConsumable }: P
 				key={id}
 				ariaLabel={`Use ${definition.name}`}
 				available={available}
-				loading={false}
+				loading={isPending}
 				icon={resolveImageUrl(definition.icon)}
 				label={`${potion.quantity}/${potion.maxCarry}`}
 				labelClassName={getRemainingUsesClassName(potion.quantity, potion.maxCarry)}
@@ -46,12 +52,9 @@ function PotionSlots({ consumables, availableConsumableIds, onUseConsumable }: P
 	});
 }
 
-export function CombatPotionBag({ disabled, ...props }: PotionSlotsProps & { disabled: boolean }) {
+export function CombatPotionBag(props: PotionSlotsProps) {
 	const [open, setOpen] = useState(false);
 	const contentRef = useRef<HTMLDivElement>(null);
-	if (disabled && open) {
-		setOpen(false);
-	}
 	return (
 		<Popover.Root open={open} onOpenChange={setOpen}>
 			<div className="contents md:relative md:block md:size-20 md:shrink-0">
@@ -60,8 +63,7 @@ export function CombatPotionBag({ disabled, ...props }: PotionSlotsProps & { dis
 						type="button"
 						aria-label="Open potion bag"
 						title="Potions"
-						disabled={disabled}
-						className="flex size-16 shrink-0 items-center justify-center border-2 border-border-bright bg-bg-panel text-text-bright outline-2 outline-bg-base enabled:cursor-pointer enabled:hover:border-primary disabled:cursor-not-allowed disabled:border-border-secondary disabled:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:size-20 md:outline-4"
+						className="flex size-16 shrink-0 cursor-pointer items-center justify-center border-2 border-border-bright bg-bg-panel text-text-bright outline-2 outline-bg-base hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:size-20 md:outline-4"
 					>
 						<img src={bagIcon} alt="" className="size-full object-cover" />
 					</button>
