@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createInitialRunState, selectConsumableInventory, type CombatantState } from "@app/engine";
 import type { ComponentProps } from "react";
@@ -57,7 +57,8 @@ describe("CombatActionBar", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "Basic attack: Longsword" }));
 		fireEvent.click(screen.getByRole("button", { name: "Skip turn" }));
-		fireEvent.click(screen.getByRole("button", { name: "Use healing potion" }));
+		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+		fireEvent.click(screen.getByRole("button", { name: "Use Healing Potion" }));
 
 		expect(props.onBasicAttack).toHaveBeenCalledOnce();
 		expect(props.onSkipTurn).toHaveBeenCalledOnce();
@@ -68,7 +69,7 @@ describe("CombatActionBar", () => {
 		expect(screen.queryByRole("button", { name: "Return to town" })).not.toBeInTheDocument();
 
 		const buttons = screen.getAllByRole("button");
-		expect(buttons.at(-2)).toHaveAccessibleName("Use healing potion");
+		expect(buttons.at(-2)).toHaveAccessibleName("Open potion bag");
 		expect(buttons.at(-1)).toHaveAccessibleName("Skip turn");
 	});
 
@@ -92,14 +93,15 @@ describe("CombatActionBar", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "Basic attack: Longsword" }));
 		fireEvent.click(screen.getByRole("button", { name: "Skip turn" }));
-		fireEvent.click(screen.getByRole("button", { name: "Use healing potion" }));
+		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+		fireEvent.click(screen.getByRole("button", { name: "Use Healing Potion" }));
 
 		expect(props.onBasicAttack).not.toHaveBeenCalled();
 		expect(props.onSkipTurn).not.toHaveBeenCalled();
 		expect(props.onUseConsumable).not.toHaveBeenCalled();
 	});
 
-	it("keeps the visible controls healing-only when other consumables are available", () => {
+	it("opens potions without using one and closes after selection", () => {
 		const props = createProps({
 			availableConsumableIds: new Set([
 				"explosivePotion",
@@ -111,10 +113,64 @@ describe("CombatActionBar", () => {
 		props.consumables.speedPotion.quantity = 1;
 		props.consumables.invisibilityPotion.quantity = 1;
 		render(<CombatActionBar {...props} />);
-		expect(screen.getAllByRole("button")).toHaveLength(3);
-		const healing = screen.getByRole("button", { name: "Use healing potion" });
+		expect(
+			screen.queryByRole("button", { name: "Use Explosive Potion" }),
+		).not.toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
+		expect(props.onUseConsumable).not.toHaveBeenCalled();
+		const healing = screen.getByRole("button", { name: "Use Healing Potion" });
 		expect(healing).toHaveAttribute("aria-disabled", "true");
 		fireEvent.click(healing);
+		expect(props.onUseConsumable).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole("button", { name: "Use Explosive Potion" }));
+		expect(props.onUseConsumable).toHaveBeenCalledExactlyOnceWith("explosivePotion");
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+	});
+
+	it("keeps all four potions inside the bag", () => {
+		const props = createProps();
+		render(<CombatActionBar {...props} />);
+		expect(
+			screen.queryByRole("button", { name: "Use Healing Potion" }),
+		).not.toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
+		for (const name of [
+			"Use Healing Potion",
+			"Use Explosive Potion",
+			"Use Potion of Speed",
+			"Use Potion of Invisibility",
+		]) {
+			expect(
+				within(screen.getByRole("dialog", { name: "Potions" })).getByRole("button", {
+					name,
+				}),
+			).toBeInTheDocument();
+		}
+	});
+
+	it("blocks unavailable potions while allowing available potions", () => {
+		const props = createProps({ availableConsumableIds: new Set(["speedPotion"]) });
+		props.consumables.speedPotion.quantity = 1;
+		render(<CombatActionBar {...props} />);
+		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+		fireEvent.click(screen.getByRole("button", { name: "Use Explosive Potion" }));
+		expect(props.onUseConsumable).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole("button", { name: "Use Potion of Speed" }));
+		expect(props.onUseConsumable).toHaveBeenCalledExactlyOnceWith("speedPotion");
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+	});
+
+	it("closes an open bag during a request and keeps it closed when the request finishes", () => {
+		const props = createProps();
+		const view = render(<CombatActionBar {...props} />);
+		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
+		view.rerender(<CombatActionBar {...props} isPending />);
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		view.rerender(<CombatActionBar {...props} />);
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 		expect(props.onUseConsumable).not.toHaveBeenCalled();
 	});
 
@@ -127,7 +183,9 @@ describe("CombatActionBar", () => {
 		render(<CombatActionBar {...props} />);
 
 		for (const button of screen.getAllByRole("button")) {
-			expect(button).toHaveAttribute("aria-disabled", "true");
+			expect(
+				button.hasAttribute("disabled") || button.getAttribute("aria-disabled") === "true",
+			).toBe(true);
 			fireEvent.click(button);
 		}
 		expect(props.onBasicAttack).not.toHaveBeenCalled();
@@ -159,7 +217,8 @@ describe("CombatActionBar", () => {
 		props.consumables.healingPotion = { name: "Healing Potion", quantity: 1, maxCarry: 4 };
 		render(<CombatActionBar {...props} />);
 
-		expect(screen.getByRole("button", { name: "Use healing potion" })).toHaveTextContent("1/4");
+		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+		expect(screen.getByRole("button", { name: "Use Healing Potion" })).toHaveTextContent("1/4");
 	});
 
 	it.each([
@@ -173,7 +232,12 @@ describe("CombatActionBar", () => {
 			props.consumables.healingPotion.quantity = healingPotions;
 			render(<CombatActionBar {...props} />);
 
-			expect(screen.getByText(`${healingPotions}/3`)).toHaveClass(expectedClass);
+			fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
+			expect(
+				within(screen.getByRole("button", { name: "Use Healing Potion" })).getByText(
+					`${healingPotions}/3`,
+				),
+			).toHaveClass(expectedClass);
 		},
 	);
 

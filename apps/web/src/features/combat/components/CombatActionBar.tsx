@@ -15,8 +15,8 @@ import { SkillTooltipContent } from "../../../components/tooltips/SkillTooltipCo
 import continueIcon from "../../../assets/images/actions/Skill_Swords.png";
 import townIcon from "../../../assets/images/actions/Town_01.png";
 import skipTurnIcon from "../../../assets/images/actions/Skill_Cancel_nb.png";
-import healingPotionIcon from "../../../assets/images/actions/Res_49_health.png";
 import { resolveImageUrl } from "../../../utils/image";
+import { CombatPotionBag } from "./CombatPotionBag";
 
 type CombatActionBarProps = {
 	player: CombatantState;
@@ -57,37 +57,39 @@ export function CombatActionBar({
 }: CombatActionBarProps) {
 	return (
 		<section aria-label="Command bar">
-			<ActionBarTray>
-				{isEnemySlain ? (
-					<ActionBarGroup aria-label="Run actions">
-						<RunActionSlots
+			<div className="relative mx-auto w-fit max-w-full">
+				<ActionBarTray>
+					{isEnemySlain ? (
+						<ActionBarGroup aria-label="Run actions">
+							<RunActionSlots
+								isPending={isPending}
+								canContinue={canContinue}
+								canReturnToTown={canReturnToTown}
+								isEnemySlain={isEnemySlain}
+								onContinue={onContinue}
+								onReturnToTown={onReturnToTown}
+							/>
+						</ActionBarGroup>
+					) : null}
+
+					<ActionBarGroup aria-label="Combat actions">
+						<CombatSlots
+							player={player}
+							showRoundActions={!isEnemySlain}
 							isPending={isPending}
-							canContinue={canContinue}
-							canReturnToTown={canReturnToTown}
-							isEnemySlain={isEnemySlain}
-							onContinue={onContinue}
-							onReturnToTown={onReturnToTown}
+							canBasicAttack={canBasicAttack}
+							canSkipTurn={canSkipTurn}
+							availableConsumableIds={availableConsumableIds}
+							availableSkillIds={availableSkillIds}
+							consumables={consumables}
+							onBasicAttack={onBasicAttack}
+							onSkipTurn={onSkipTurn}
+							onUseConsumable={onUseConsumable}
+							onUseSkill={onUseSkill}
 						/>
 					</ActionBarGroup>
-				) : null}
-
-				<ActionBarGroup aria-label="Combat actions">
-					<CombatSlots
-						player={player}
-						showRoundActions={!isEnemySlain}
-						isPending={isPending}
-						canBasicAttack={canBasicAttack}
-						canSkipTurn={canSkipTurn}
-						availableConsumableIds={availableConsumableIds}
-						availableSkillIds={availableSkillIds}
-						consumables={consumables}
-						onBasicAttack={onBasicAttack}
-						onSkipTurn={onSkipTurn}
-						onUseConsumable={onUseConsumable}
-						onUseSkill={onUseSkill}
-					/>
-				</ActionBarGroup>
-			</ActionBarTray>
+				</ActionBarTray>
+			</div>
 		</section>
 	);
 }
@@ -121,10 +123,6 @@ function CombatSlots({
 	onUseConsumable,
 	onUseSkill,
 }: CombatSlotsProps) {
-	const canUseHealingPotion = availableConsumableIds.has("healingPotion");
-	const healingPotions = consumables.healingPotion.quantity;
-	const maxHealingPotions = consumables.healingPotion.maxCarry;
-
 	return (
 		<>
 			{showRoundActions ? (
@@ -155,26 +153,11 @@ function CombatSlots({
 					onUseSkill={onUseSkill}
 				/>
 			))}
-			<ActionSlotButton
-				ariaLabel="Use healing potion"
-				available={canUseHealingPotion}
-				icon={healingPotionIcon}
-				label={`${healingPotions}/${maxHealingPotions}`}
-				labelClassName={getRemainingUsesClassName(healingPotions, maxHealingPotions)}
-				loading={isPending}
-				tooltip={
-					<ActionTooltipContent
-						title="Use healing potion"
-						detail={getPotionTooltipDetail({
-							isPending,
-							available: canUseHealingPotion,
-							currentHp: player.currentHp,
-							maxHp: player.maxHp,
-							healingPotions,
-						})}
-					/>
-				}
-				onClick={() => onUseConsumable("healingPotion")}
+			<CombatPotionBag
+				disabled={isPending || !showRoundActions}
+				consumables={consumables}
+				availableConsumableIds={availableConsumableIds}
+				onUseConsumable={onUseConsumable}
 			/>
 			{showRoundActions ? (
 				<ActionSlotButton
@@ -336,34 +319,6 @@ function getCombatActionTooltipDetail({
 		return "Unavailable after combat ends.";
 	}
 	return availableDetail;
-}
-
-function getPotionTooltipDetail({
-	isPending,
-	available,
-	currentHp,
-	maxHp,
-	healingPotions,
-}: {
-	isPending: boolean;
-	available: boolean;
-	currentHp: number;
-	maxHp: number;
-	healingPotions: number;
-}) {
-	if (isPending) {
-		return ACTION_PENDING_DETAIL;
-	}
-	if (healingPotions <= 0) {
-		return "No healing potions remaining.";
-	}
-	if (currentHp >= maxHp) {
-		return "Already at full health.";
-	}
-	if (!available) {
-		return "Unavailable after combat ends.";
-	}
-	return "Restore health using one potion.";
 }
 
 function getRunActionTooltipDetail({
