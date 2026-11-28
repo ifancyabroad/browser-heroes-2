@@ -8,15 +8,33 @@ import {
 	calculateTownItemPrice,
 } from "./townPricing";
 
-// Exercise alternate content rates without changing the authored potion definitions.
+// Fixed fixtures test the formula independently of production balance values.
 vi.mock("@app/content", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("@app/content")>();
 	return {
 		...actual,
 		CONSUMABLES_BY_ID: {
 			...actual.CONSUMABLES_BY_ID,
-			speedPotion: { ...actual.CONSUMABLES_BY_ID.speedPotion, priceScaling: 0.5 },
-			invisibilityPotion: { ...actual.CONSUMABLES_BY_ID.invisibilityPotion, priceScaling: 2 },
+			healingPotion: {
+				...actual.CONSUMABLES_BY_ID.healingPotion,
+				basePrice: 20,
+				priceScaling: 1,
+			},
+			explosivePotion: {
+				...actual.CONSUMABLES_BY_ID.explosivePotion,
+				basePrice: 10,
+				priceScaling: 0,
+			},
+			speedPotion: {
+				...actual.CONSUMABLES_BY_ID.speedPotion,
+				basePrice: 30,
+				priceScaling: 0.5,
+			},
+			invisibilityPotion: {
+				...actual.CONSUMABLES_BY_ID.invisibilityPotion,
+				basePrice: 500,
+				priceScaling: 2,
+			},
 		},
 	};
 });

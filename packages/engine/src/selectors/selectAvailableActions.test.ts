@@ -1,6 +1,7 @@
 import { createTestCombat, createTestStatus } from "../test/createTestCombat";
 import { describe, expect, it } from "vitest";
 import { selectAvailableActions } from "./selectAvailableActions";
+import { selectTownView } from "./selectTownView";
 import {
 	addPlayerStatus,
 	createTestCombatState,
@@ -102,17 +103,18 @@ describe("selectAvailableActions", () => {
 	});
 
 	it.each([
-		{ consumableType: "healingPotion", quantity: 0, gold: 0, canBuy: false },
-		{ consumableType: "healingPotion", quantity: 0, gold: 1000, canBuy: true },
-		{ consumableType: "healingPotion", quantity: 3, gold: 1000, canBuy: false },
-		{ consumableType: "explosivePotion", quantity: 0, gold: 100, canBuy: true },
-		{ consumableType: "speedPotion", quantity: 0, gold: 100, canBuy: true },
+		{ consumableType: "healingPotion", quantity: 0, affordable: false, canBuy: false },
+		{ consumableType: "healingPotion", quantity: 0, affordable: true, canBuy: true },
+		{ consumableType: "healingPotion", quantity: 3, affordable: true, canBuy: false },
+		{ consumableType: "explosivePotion", quantity: 0, affordable: true, canBuy: true },
+		{ consumableType: "speedPotion", quantity: 0, affordable: true, canBuy: true },
 	] as const)(
-		"offers $consumableType with $quantity potions and $gold gold",
-		({ consumableType, quantity, gold, canBuy }) => {
+		"offers $consumableType with $quantity potions and affordability $affordable",
+		({ consumableType, quantity, affordable, canBuy }) => {
 			const state = createTestTownState();
 			state.hero.consumables[consumableType] = quantity;
-			state.gold = gold;
+			const price = selectTownView(state)!.consumables[consumableType].price;
+			state.gold = affordable ? price : price - 1;
 			expect(
 				selectAvailableActions(state).some(
 					(action) =>
