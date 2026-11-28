@@ -11,19 +11,6 @@ import { useGameModalStore } from "../../../stores/gameModalStore";
 import { HeroEquipmentModal } from "../../hero";
 import { useErrorModalStore } from "../../../stores/errorModalStore";
 import { TownView } from "./TownView";
-import type { ComponentProps } from "react";
-import type { TownHub } from "./TownHub";
-
-const renderTownHub = vi.hoisted(() => vi.fn());
-vi.mock("./TownHub", async (importOriginal) => {
-	const original = await importOriginal<typeof import("./TownHub")>();
-	return {
-		TownHub: (props: ComponentProps<typeof TownHub>) => {
-			renderTownHub(props);
-			return <original.TownHub {...props} />;
-		},
-	};
-});
 
 vi.mock("../../runs/api/applyRunAction", () => ({ applyRunAction: vi.fn() }));
 vi.mock("../../worldLog/api/getWorldLog", () => ({
@@ -129,7 +116,7 @@ describe("TownView", () => {
 		const run = createTownRun();
 		run.state.hero.consumables.healingPotion = count;
 		setup(run);
-		const card = screen.getByRole("article", { name: "Alchemist" });
+		const card = screen.getByRole("article", { name: "Healing" });
 		for (const badge of within(card).getAllByText(label)) {
 			expect(badge).toHaveClass("border-2", tone);
 		}
@@ -152,12 +139,12 @@ describe("TownView", () => {
 		const run = createTownRun();
 		const town = selectTownView(run.state)!;
 		const { getRun } = setup(run);
-		const alchemist = screen.getByRole("article", { name: "Alchemist" });
+		const healingCard = screen.getByRole("article", { name: "Healing" });
 		expect(
-			within(alchemist).getByText(`${town.consumables.healingPotion.price}g`),
+			within(healingCard).getByText(`${town.consumables.healingPotion.price}g`),
 		).toBeInTheDocument();
 		fireEvent.click(screen.getByRole("button", { name: "Buy one healing potion" }));
-		await waitFor(() => expect(within(alchemist).getByText("2/3")).toBeInTheDocument());
+		await waitFor(() => expect(within(healingCard).getByText("2/3")).toBeInTheDocument());
 		expect(
 			screen.getByLabelText(`${run.state.gold - town.consumables.healingPotion.price} gold`),
 		).toBeInTheDocument();
@@ -169,34 +156,55 @@ describe("TownView", () => {
 		});
 	});
 
-	it.each(["explosivePotion", "speedPotion", "invisibilityPotion"] as const)(
-		"submits %s purchases through the generic callback without exposing new controls",
-		async (consumableType) => {
-			const run = createTownRun();
-			run.state.gold = 100000;
-			const { getRun } = setup(run);
-			const props = renderTownHub.mock.lastCall![0] as ComponentProps<typeof TownHub>;
-			expect(props.availableConsumableIds.has(consumableType)).toBe(true);
-			act(() => props.onBuyConsumable(consumableType));
-			await waitFor(() => expect(getRun().state.hero.consumables[consumableType]).toBe(1));
-			expect(applyRunAction).toHaveBeenCalledExactlyOnceWith({
-				runId: run.id,
-				action: { type: "BUY_CONSUMABLE", consumableType, quantity: 1 },
-			});
-			expect(
-				screen.queryByRole("button", { name: /explosive|speed|invisibility/i }),
-			).not.toBeInTheDocument();
-		},
-	);
+	it.each([
+		["explosivePotion", "Buy Explosive Potion"],
+		["speedPotion", "Buy Potion of Speed"],
+		["invisibilityPotion", "Buy Potion of Invisibility"],
+	] as const)("buys %s through the visible control", async (consumableType, label) => {
+		const run = createTownRun();
+		run.state.gold = 100000;
+		const { getRun } = setup(run);
+		const button = screen.getByRole("button", { name: label });
+		fireEvent.click(button);
+		await waitFor(() => expect(getRun().state.hero.consumables[consumableType]).toBe(1));
+		expect(applyRunAction).toHaveBeenCalledExactlyOnceWith({
+			runId: run.id,
+			action: { type: "BUY_CONSUMABLE", consumableType, quantity: 1 },
+		});
+		const potion = selectTownView(getRun().state)!.consumables[consumableType];
+		expect(getRun().state.gold).toBe(run.state.gold - potion.price);
+		if (potion.quantity === potion.maxCarry) {
+			expect(button).toBeDisabled();
+		}
+	});
 
-	it("disables the alchemist after the final potion slot is filled", async () => {
+	it("only buys utility potions through their Buy buttons", () => {
+		setup();
+		fireEvent.click(screen.getByText("Explosive"));
+		expect(applyRunAction).not.toHaveBeenCalled();
+	});
+
+	it("disables unavailable utility purchases", () => {
+		const run = createTownRun();
+		run.state.gold = 0;
+		setup(run);
+		for (const name of [
+			"Buy Explosive Potion",
+			"Buy Potion of Speed",
+			"Buy Potion of Invisibility",
+		]) {
+			expect(screen.getByRole("button", { name })).toBeDisabled();
+		}
+	});
+
+	it("disables the healing card after the final potion slot is filled", async () => {
 		const run = createTownRun();
 		run.state.hero.consumables.healingPotion = 2;
 		setup(run);
 		const buy = screen.getByRole("button", { name: "Buy one healing potion" });
 		fireEvent.click(buy);
 		await waitFor(() => expect(buy).toBeDisabled());
-		expect(screen.getByRole("article", { name: "Alchemist" })).toHaveTextContent("3/3");
+		expect(screen.getByRole("article", { name: "Healing" })).toHaveTextContent("3/3");
 		fireEvent.click(buy);
 		expect(applyRunAction).toHaveBeenCalledTimes(1);
 	});
@@ -271,6 +279,13 @@ describe("TownView", () => {
 		await waitFor(() => expect(buy).toBeDisabled());
 		expect(screen.getByRole("button", { name: "Rest at tavern" })).toBeDisabled();
 		expect(screen.getByRole("button", { name: /^Battle in / })).toBeDisabled();
+		for (const name of [
+			"Buy Explosive Potion",
+			"Buy Potion of Speed",
+			"Buy Potion of Invisibility",
+		]) {
+			expect(screen.getByRole("button", { name })).toBeDisabled();
+		}
 		fireEvent.click(buy);
 		expect(applyRunAction).toHaveBeenCalledTimes(1);
 	});
