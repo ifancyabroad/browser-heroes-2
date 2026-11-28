@@ -3,7 +3,7 @@ import { buildConsumable } from "../builders/buildConsumable";
 export default buildConsumable({
 	id: "invisibilityPotion",
 	name: "Potion of Invisibility",
-	description: "Become untargetable by your opponent for 4 turns or until you act.",
+	description: "Prevent enemy attacks and enable escape.",
 	icon: "consumables/Alchemy_35_invisibility_flask.png",
 	basePrice: 500,
 	maxCarry: 1,
