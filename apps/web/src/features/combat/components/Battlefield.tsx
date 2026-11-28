@@ -5,6 +5,7 @@ import { CombatStatsBar } from "./CombatStatsBar";
 import { CombatTurnOrder } from "./CombatTurnOrder";
 import { CombatOutcomeOverlay } from "./CombatOutcomeOverlay";
 import { EnemyPortrait } from "./EnemyPortrait";
+import { FleeButton } from "./FleeButton";
 
 import { ZONE_BACKGROUNDS } from "../../../presentation/zones";
 
@@ -22,6 +23,9 @@ type BattlefieldProps = {
 	goldMultiplier: number;
 	nextZoneOptions: readonly Zone[];
 	zone: Zone;
+	canFlee: boolean;
+	isPending: boolean;
+	onFlee: () => void;
 };
 
 export function Battlefield({
@@ -38,6 +42,9 @@ export function Battlefield({
 	goldMultiplier,
 	nextZoneOptions,
 	zone,
+	canFlee,
+	isPending,
+	onFlee,
 }: BattlefieldProps) {
 	useEffect(() => {
 		const preloadTimeout = window.setTimeout(() => {
@@ -79,6 +86,7 @@ export function Battlefield({
 				name={enemyName}
 				isSlain={isEnemySlain}
 			/>
+			{canFlee && <FleeButton isPending={isPending} onFlee={onFlee} />}
 		</section>
 	);
 }

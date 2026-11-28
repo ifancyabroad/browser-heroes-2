@@ -188,6 +188,33 @@ describe("CombatView", () => {
 		expect(screen.getByLabelText("10 gold")).toBeInTheDocument();
 	});
 
+	it("submits the return-to-town action from Flee", () => {
+		render(
+			<TooltipProvider>
+				<CombatView run={run} />
+			</TooltipProvider>,
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Flee" }));
+		expect(mutate).toHaveBeenCalledWith(
+			{ runId: "run-id", action: { type: "RETURN_TO_TOWN" } },
+			expect.any(Object),
+		);
+	});
+
+	it("hides Flee after victory even when returning to town is available", () => {
+		const view = createCombatView();
+		selectors.selectCombatView.mockReturnValue({
+			...view,
+			combat: { ...view.combat, status: "player_won" },
+		});
+		render(
+			<TooltipProvider>
+				<CombatView run={run} />
+			</TooltipProvider>,
+		);
+		expect(screen.queryByRole("button", { name: "Flee" })).not.toBeInTheDocument();
+	});
+
 	it("passes the enemy descriptor from the combat selector to the enemy summary", () => {
 		selectors.selectCombatView.mockReturnValue({
 			...createCombatView(),
