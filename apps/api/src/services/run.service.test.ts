@@ -1,8 +1,7 @@
 import { recordAndPublishAdminActivity } from "./adminActivity.service";
 import mongoose from "mongoose";
-import type { WorldLogEntry } from "@app/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { recordWorldLog, publishWorldLog } from "./worldLog.service";
+import { recordAndPublishWorldLog } from "./worldLog.service";
 import { recordBestiaryEncounter } from "./bestiary.service";
 
 const models = vi.hoisted(() => ({
@@ -28,8 +27,7 @@ vi.mock("./adminActivity.service", () => ({
 }));
 
 vi.mock("./worldLog.service", () => ({
-	recordWorldLog: vi.fn().mockResolvedValue([]),
-	publishWorldLog: vi.fn().mockResolvedValue(undefined),
+	recordAndPublishWorldLog: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("../models/run.model", () => ({ RunModel: models.run }));
@@ -80,19 +78,9 @@ describe("run.service", () => {
 	it.each(["normal", "dailyChallenge"] as const)(
 		"announces %s creation only after commit",
 		async (mode) => {
-			const entry: WorldLogEntry = {
-				id: "created",
-				createdAt: "2026-01-01T00:00:00.000Z",
-				heroName: "Hero",
-				classId: "warrior",
-				displayName: null,
-				mode,
-				event: { type: "hero_created" },
-			};
-			vi.mocked(recordWorldLog).mockResolvedValueOnce([entry]);
 			vi.spyOn(mongoose.connection, "transaction").mockImplementation(async (callback) => {
 				const result = await callback(session as never);
-				expect(publishWorldLog).not.toHaveBeenCalled();
+				expect(recordAndPublishWorldLog).not.toHaveBeenCalled();
 				expect(recordAndPublishAdminActivity).not.toHaveBeenCalled();
 
 				return result;
@@ -108,16 +96,15 @@ describe("run.service", () => {
 					dailyChallengeDate: "2026-01-01",
 				});
 			}
-			expect(recordWorldLog).toHaveBeenCalledWith(
-				expect.objectContaining({
-					mode,
-					sequence: 0,
-					events: [{ type: "RUN_STARTED" }],
-					session,
-				}),
-			);
-			expect(publishWorldLog).toHaveBeenCalledExactlyOnceWith([entry]);
 			expect(recordAndPublishAdminActivity).toHaveBeenCalledExactlyOnceWith({
+				runId: expect.any(String),
+				userId: "user-id",
+				mode,
+				sequence: 0,
+				state: testRunState,
+				events: [{ type: "RUN_STARTED" }],
+			});
+			expect(recordAndPublishWorldLog).toHaveBeenCalledExactlyOnceWith({
 				runId: expect.any(String),
 				userId: "user-id",
 				mode,
@@ -136,14 +123,15 @@ describe("run.service", () => {
 		await expect(
 			createRun({ userId: "user-id", heroName: "Hero", classId: "warrior" }),
 		).rejects.toThrow("transaction aborted");
-		expect(publishWorldLog).not.toHaveBeenCalled();
+		expect(recordAndPublishWorldLog).not.toHaveBeenCalled();
 		expect(recordAndPublishAdminActivity).not.toHaveBeenCalled();
 	});
 
-	it("starts admin recording only for the successful creation attempt after a retry", async () => {
+	it("starts both feeds only for the successful creation attempt after a retry", async () => {
 		vi.spyOn(mongoose.connection, "transaction").mockImplementation(async (callback) => {
 			await callback(session as never);
 			expect(recordAndPublishAdminActivity).not.toHaveBeenCalled();
+			expect(recordAndPublishWorldLog).not.toHaveBeenCalled();
 			return callback(session as never);
 		});
 		await createRun({ userId: "user-id", heroName: "Hero", classId: "warrior" });
@@ -153,16 +141,24 @@ describe("run.service", () => {
 		expect(recordAndPublishAdminActivity).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({ runId: committedRunId }),
 		);
+		expect(recordAndPublishWorldLog).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ runId: committedRunId }),
+		);
 	});
 
-	it.each(["normal", "dailyChallenge"] as const)(
-		"returns %s creation while admin work is still pending",
-		async (mode) => {
+	it.each([
+		["normal", recordAndPublishAdminActivity],
+		["dailyChallenge", recordAndPublishAdminActivity],
+		["normal", recordAndPublishWorldLog],
+		["dailyChallenge", recordAndPublishWorldLog],
+	] as const)(
+		"returns %s creation while feed work is still pending (%#)",
+		async (mode, record) => {
 			let finish!: () => void;
 			const background = new Promise<void>((resolve) => {
 				finish = resolve;
 			});
-			vi.mocked(recordAndPublishAdminActivity).mockReturnValueOnce(background);
+			vi.mocked(record).mockReturnValueOnce(background);
 			const params = { userId: "user-id", heroName: "Hero", classId: "warrior" as const };
 			const run =
 				mode === "normal"
@@ -174,7 +170,7 @@ describe("run.service", () => {
 							dailyChallengeDate: "2026-01-01",
 						});
 			expect(run._id).toBe("created-run");
-			expect(publishWorldLog).toHaveBeenCalledOnce();
+			expect(recordAndPublishWorldLog).toHaveBeenCalledOnce();
 			finish();
 			await background;
 		},

@@ -61,7 +61,7 @@ Run actions are recorded in sequence for debugging, replay investigation, and fu
 
 Achievement unlocks and bestiary records are stored separately from run snapshots, uniquely keyed by user and achievement or enemy. Updates participate in the authoritative gameplay transactions. Guests with achievements or bestiary progress are retained by cleanup.
 
-World Log entries are stored separately from run snapshots within gameplay transactions. Only recent activity is retained.
+World Log entries and admin activity are recorded separately from run snapshots in background tasks after gameplay commits. Only recent activity is retained.
 
 ## 6. Networking
 
