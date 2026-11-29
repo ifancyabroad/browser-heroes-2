@@ -20,17 +20,25 @@ export default buildSkill({
 			duration: { unit: "turns", value: 2 },
 		},
 		{
-			type: "modifyDamage",
+			type: "savingThrow",
 			target: "enemy",
-			damageClass: "physical",
-			operation: "multiply",
-			value: 0.5,
-			duration: { unit: "turns", value: 10 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "strength" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamage",
+						target: "enemy",
+						damageClass: "physical",
+						operation: "multiply",
+						value: 0.5,
+						duration: { unit: "turns", value: 10 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

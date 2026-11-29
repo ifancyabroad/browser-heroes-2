@@ -32,7 +32,6 @@ export default buildFeat({
 					damageType: "radiant",
 					damageClass: "magical",
 					dice: "1d6",
-					requiresAttackRoll: false,
 				},
 			],
 		},

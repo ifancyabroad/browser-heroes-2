@@ -13,19 +13,27 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "modifyStat",
+			type: "savingThrow",
 			target: "enemy",
-			stat: "armourClass",
-			value: -4,
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "noEffect",
 				dc: { attribute: "strength" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "armourClass",
+						value: -4,
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			attackRiders: [],

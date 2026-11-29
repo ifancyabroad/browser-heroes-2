@@ -12,16 +12,24 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "modifyStat",
+			type: "savingThrow",
 			target: "enemy",
-			stat: "armourClass",
-			value: -10,
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "armourClass",
+						value: -10,
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

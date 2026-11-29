@@ -41,7 +41,6 @@ export default buildWeapon({
 					damageType: "fire",
 					damageClass: "magical",
 					dice: "2d6",
-					requiresAttackRoll: false,
 				},
 			],
 		},

@@ -13,24 +13,31 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1.5,
 			damageTypeOverride: "piercing",
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "strength",
-						onSuccess: "noEffect",
-						dc: { attribute: "strength" },
-					},
 					effects: [
 						{
-							type: "applyStatus",
+							type: "savingThrow",
 							target: "enemy",
-							statusId: "stunned",
-							duration: { unit: "turns", value: 1 },
+							check: {
+								attribute: "strength",
+								dc: { attribute: "strength" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "applyStatus",
+										target: "enemy",
+										statusId: "stunned",
+										duration: { unit: "turns", value: 1 },
+									},
+								},
+							],
 						},
 					],
 				},

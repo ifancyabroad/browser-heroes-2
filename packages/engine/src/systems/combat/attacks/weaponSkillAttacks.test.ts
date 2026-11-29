@@ -1,14 +1,14 @@
-import { type AttackDamageEffect, type AttackRider, type DamageType } from "@app/content";
+import { type WeaponAttackEffect, type AttackRider, type DamageType } from "@app/content";
 import { describe, expect, it } from "vitest";
 import type { CombatantSide, CombatState } from "../../../schemas";
 import { createTestCombat } from "../../../test/createTestCombat";
-import { resolveAttackDamageEffect } from "../effects/resolvers/resolveAttackDamageEffect";
+import { resolveWeaponAttack } from "./resolveWeaponAttack";
 import { resolveSkillEffects } from "../skills/resolveSkillEffects";
 import { resolveBasicAttack } from "./resolveBasicAttack";
 import { assessEnemySkill } from "../enemy/assessment/assessEnemySkill";
 
-const plainEffect: AttackDamageEffect = {
-	type: "attackDamage",
+const plainEffect: WeaponAttackEffect = {
+	type: "weaponAttack",
 	target: "enemy",
 	multiplier: 1,
 	attackRiders: [],
@@ -24,7 +24,6 @@ function damageRider(damageType: DamageType): AttackRider {
 				damageType,
 				damageClass: "magical",
 				dice: "1d4",
-				requiresAttackRoll: false,
 			},
 		],
 	};
@@ -75,14 +74,16 @@ function createCombat(side: CombatantSide = "player", dualWielding = true) {
 }
 
 function resolve(combat: CombatState, effect = plainEffect, actorSide: CombatantSide = "player") {
-	return resolveAttackDamageEffect({
+	return resolveWeaponAttack({
 		combat,
-		effect,
 		actorSide,
-		effectIndex: 0,
-		skillId: "shadow_strike",
-		skillName: "Shadow Strike",
 		rngState: { value: 7 },
+		skill: {
+			effect,
+			effectIndex: 0,
+			skillId: "shadow_strike",
+			skillName: "Shadow Strike",
+		},
 	});
 }
 
@@ -91,7 +92,7 @@ describe("weapon skills and equipped hands", () => {
 		"applies the weapon skill's rider and each hand's riders for %s",
 		(side) => {
 			const combat = createCombat(side);
-			const effect: AttackDamageEffect = {
+			const effect: WeaponAttackEffect = {
 				...plainEffect,
 				attackRiders: [damageRider("necrotic")],
 			};
@@ -113,7 +114,6 @@ describe("weapon skills and equipped hands", () => {
 			expect(resolve(JSON.parse(JSON.stringify(combat)), effect, side)).toEqual(result);
 		},
 	);
-
 	it("keeps skill enhancements and attribute damage on the primary hand", () => {
 		const result = resolve(createCombat(), {
 			...plainEffect,
@@ -121,10 +121,7 @@ describe("weapon skills and equipped hands", () => {
 			damageTypeOverride: "fire",
 			damageClassOverride: "magical",
 			attackRangeOverride: "ranged",
-			extraDice: "1d4",
-			extraDamageType: "lightning",
-			extraDamageClass: "magical",
-			attackRiders: [damageRider("necrotic")],
+			attackRiders: [damageRider("lightning"), damageRider("necrotic")],
 		});
 		const damage = result.value.outcomes.filter((outcome) => outcome.type === "damage");
 		expect(damage.map((outcome) => outcome.damageType)).toEqual([
@@ -194,7 +191,7 @@ describe("weapon skills and equipped hands", () => {
 		const result = resolve(combat);
 		expect(result.value.outcomes).toHaveLength(3);
 		expect(result.value.outcomes[0]).toMatchObject({ critical: true });
-		expect(result.value.outcomes[1]).toMatchObject({ damageType: "radiant" });
+		expect(result.value.outcomes[1]).toMatchObject({ damageType: "radiant", critical: true });
 		expect(result.value.outcomes[2]).toMatchObject({ damageType: "slashing", critical: false });
 	});
 
@@ -311,7 +308,6 @@ describe("weapon skills and equipped hands", () => {
 			).toBeNull();
 		},
 	);
-
 	it("recognises useful off-hand damage even if the enhanced primary attack is immune", () => {
 		const combat = createCombat("enemy");
 		combat.enemy.basicAttack.attackRiders = [];

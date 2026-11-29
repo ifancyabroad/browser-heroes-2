@@ -35,7 +35,6 @@ export default buildWeapon({
 					damageType: "slashing",
 					damageClass: "physical",
 					dice: "3d6",
-					requiresAttackRoll: false,
 				},
 			],
 		},

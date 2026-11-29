@@ -42,17 +42,25 @@ export default buildEnemy({
 					timing: "onHit",
 					effects: [
 						{
-							type: "damageOverTime",
+							type: "savingThrow",
 							target: "enemy",
-							damageType: "poison",
-							damageClass: "other",
-							dice: "1d4",
-							duration: { unit: "turns", value: 4 },
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "noEffect",
 								dc: { attribute: "constitution" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "poison",
+										damageClass: "other",
+										dice: "1d4",
+										duration: { unit: "turns", value: 4 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},

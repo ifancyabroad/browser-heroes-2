@@ -13,26 +13,42 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 2 },
-			save: {
+			check: {
 				attribute: "intelligence",
-				onSuccess: "noEffect",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "self",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 2 },
-			save: {
+			check: {
 				attribute: "intelligence",
-				onSuccess: "noEffect",
 				dc: { base: 13, includeProficiency: false },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "self",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

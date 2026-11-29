@@ -12,15 +12,10 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			dice: "5d10",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "wisdom",
@@ -28,17 +23,37 @@ export default buildSkill({
 					bonus: 0,
 				},
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						dice: "5d10",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

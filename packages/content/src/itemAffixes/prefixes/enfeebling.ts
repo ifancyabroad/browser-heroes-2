@@ -15,22 +15,29 @@ export default buildItemAffix({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "wisdom",
-				dc: {
-					base: 15,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyDamage",
+					type: "savingThrow",
 					target: "enemy",
-					operation: "multiply",
-					value: 0.75,
-					duration: { unit: "turns", value: 2 },
+					check: {
+						attribute: "wisdom",
+						dc: {
+							base: 15,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyDamage",
+								target: "enemy",
+								operation: "multiply",
+								value: 0.75,
+								duration: { unit: "turns", value: 2 },
+							},
+						},
+					],
 				},
 			],
 		},

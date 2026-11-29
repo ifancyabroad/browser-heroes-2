@@ -13,54 +13,84 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "piercing",
-			damageClass: "physical",
-			dice: "2d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "piercing",
+						damageClass: "physical",
+						dice: "2d8",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "acid",
-			damageClass: "other",
-			dice: "2d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "acid",
+						damageClass: "other",
+						dice: "2d8",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 2 },
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
-			type: "modifyDamageAffinity",
+			type: "savingThrow",
 			target: "enemy",
-			affinity: "vulnerability",
-			operation: "add",
-			damageType: "acid",
-			duration: { unit: "battles", value: 1 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamageAffinity",
+						target: "enemy",
+						affinity: "vulnerability",
+						operation: "add",
+						damageType: "acid",
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

@@ -26,11 +26,6 @@ export const saveDcSchema = z.object({
 export const savingThrowSchema = z.object({
 	attribute: attributeSchema,
 	dc: saveDcSchema,
-	onSuccess: saveOutcomeSchema.default("noEffect"),
-});
-
-export const negatingSavingThrowSchema = savingThrowSchema.extend({
-	onSuccess: z.literal("noEffect").default("noEffect"),
 });
 
 export const turnDurationSchema = z.object({
@@ -48,26 +43,15 @@ export const effectDurationSchema = z.discriminatedUnion("unit", [
 	battleDurationSchema,
 ]);
 
-export const damageEffectSchema = z
-	.object({
-		type: z.literal("damage"),
-		target: skillTargetSchema.default("enemy"),
-		damageType: damageTypeSchema,
-		damageClass: damageClassSchema,
-		attackRange: attackRangeSchema.optional(),
-		dice: diceFormulaSchema,
-		attribute: attributeSchema.optional(),
-		requiresAttackRoll: z.boolean().default(false),
-		save: savingThrowSchema.optional(),
-	})
-	.refine((effect) => !(effect.requiresAttackRoll && effect.save), {
-		message: "Damage effect should not require both an attack roll and a saving throw",
-		path: ["save"],
-	})
-	.refine((effect) => !effect.requiresAttackRoll || effect.attribute !== undefined, {
-		message: "Attack-roll damage effects must provide an attribute",
-		path: ["attribute"],
-	});
+export const damageEffectSchema = z.object({
+	type: z.literal("damage"),
+	target: skillTargetSchema.default("enemy"),
+	damageType: damageTypeSchema,
+	damageClass: damageClassSchema,
+	attackRange: attackRangeSchema.optional(),
+	dice: diceFormulaSchema,
+	attribute: attributeSchema.optional(),
+});
 
 export const healEffectSchema = z
 	.object({
@@ -103,21 +87,7 @@ export const applyStatusEffectSchema = z.object({
 	target: skillTargetSchema,
 	statusId: statusEffectSchema,
 	duration: effectDurationSchema,
-	save: negatingSavingThrowSchema.optional(),
 });
-
-export const removeStatusEffectSchema = z
-	.object({
-		type: z.literal("removeStatus"),
-		target: skillTargetSchema,
-		statusIds: z.array(statusEffectSchema).default([]),
-		allNegative: z.boolean().default(false),
-		allPositive: z.boolean().default(false),
-	})
-	.refine((effect) => effect.statusIds.length > 0 || effect.allNegative || effect.allPositive, {
-		message: "removeStatus effect must provide statusIds, allNegative, or allPositive",
-		path: ["statusIds"],
-	});
 
 export const modifyStatEffectSchema = z.object({
 	type: z.literal("modifyStat"),
@@ -125,7 +95,6 @@ export const modifyStatEffectSchema = z.object({
 	stat: combatStatSchema,
 	value: z.number(),
 	duration: effectDurationSchema,
-	save: negatingSavingThrowSchema.optional(),
 });
 
 export const modifyHealingEffectSchema = z.object({
@@ -133,7 +102,6 @@ export const modifyHealingEffectSchema = z.object({
 	target: skillTargetSchema,
 	multiplier: z.number().nonnegative(),
 	duration: effectDurationSchema,
-	save: negatingSavingThrowSchema.optional(),
 });
 
 export const modifyDamageEffectSchema = z.object({
@@ -145,7 +113,6 @@ export const modifyDamageEffectSchema = z.object({
 	operation: damageModifierOperationSchema,
 	value: z.number(),
 	duration: effectDurationSchema,
-	save: negatingSavingThrowSchema.optional(),
 });
 
 export const modifyDamageTakenEffectSchema = z.object({
@@ -157,7 +124,6 @@ export const modifyDamageTakenEffectSchema = z.object({
 	operation: damageModifierOperationSchema,
 	value: z.number(),
 	duration: effectDurationSchema,
-	save: negatingSavingThrowSchema.optional(),
 });
 
 export const modifyDamageAffinityEffectSchema = z.object({
@@ -167,7 +133,6 @@ export const modifyDamageAffinityEffectSchema = z.object({
 	operation: damageAffinityOperationSchema,
 	damageType: damageTypeSchema,
 	duration: effectDurationSchema,
-	save: negatingSavingThrowSchema.optional(),
 });
 
 export const rollTypeSchema = z.enum(["attack", "savingThrow"]);
@@ -191,7 +156,6 @@ export const modifyRollEffectSchema = z
 		attribute: attributeSchema.optional(),
 		charges: z.number().int().positive().optional(),
 		duration: effectDurationSchema,
-		save: negatingSavingThrowSchema.optional(),
 	})
 	.superRefine((effect, ctx) => {
 		if (effect.roll === "savingThrow" && effect.mode === "automaticCritical") {
@@ -210,7 +174,6 @@ export const damageOverTimeEffectSchema = z.object({
 	damageClass: damageClassSchema,
 	dice: diceFormulaSchema,
 	duration: effectDurationSchema,
-	save: negatingSavingThrowSchema.optional(),
 });
 
 export const healOverTimeEffectSchema = z.object({
@@ -227,8 +190,7 @@ export const shieldEffectSchema = z.object({
 	duration: effectDurationSchema,
 });
 
-export const sharedEffectSchema = z.discriminatedUnion("type", [
-	damageEffectSchema,
+const nonDamageEffectSchema = z.discriminatedUnion("type", [
 	healEffectSchema,
 	applyStatusEffectSchema,
 	modifyStatEffectSchema,
@@ -242,45 +204,76 @@ export const sharedEffectSchema = z.discriminatedUnion("type", [
 	shieldEffectSchema,
 ]);
 
+export const payloadEffectSchema = z.discriminatedUnion("type", [
+	damageEffectSchema,
+	nonDamageEffectSchema,
+]);
+
+export const savingThrowEffectSchema = z.object({
+	type: z.literal("savingThrow"),
+	target: skillTargetSchema.default("enemy"),
+	check: savingThrowSchema,
+	get effects(): z.ZodArray<typeof saveEntrySchema> {
+		return z.array(saveEntrySchema).min(1);
+	},
+});
+
+const saveEntrySchema = z.union([
+	z.object({
+		effect: damageEffectSchema,
+		onSuccess: saveOutcomeSchema.default("noEffect"),
+	}),
+	z.object({
+		get effect(): z.ZodUnion<[typeof nonDamageEffectSchema, typeof savingThrowEffectSchema]> {
+			return z.union([nonDamageEffectSchema, savingThrowEffectSchema]);
+		},
+		onSuccess: z.literal("noEffect").default("noEffect"),
+	}),
+]);
+
+// Bound recursive declarations when this schema is embedded in serialized run state.
+export const outcomeEffectSchema: z.ZodType<OutcomeEffect, OutcomeEffectInput> = z.union([
+	payloadEffectSchema,
+	savingThrowEffectSchema,
+]);
+
 export const attackRiderTimingSchema = z.enum(["onHit", "onCrit"]);
 
 export const attackRiderSchema = z.object({
 	timing: attackRiderTimingSchema,
-	save: negatingSavingThrowSchema.optional(),
-	effects: z.array(sharedEffectSchema).min(1),
+	effects: z.array(outcomeEffectSchema).min(1),
 });
 
-export const attackDamageEffectSchema = z
+export const attackEffectSchema = z
 	.object({
-		type: z.literal("attackDamage"),
-		target: z.literal("enemy").default("enemy"),
-		multiplier: z.number().positive().default(1),
-		damageTypeOverride: damageTypeSchema.optional(),
-		damageClassOverride: damageClassSchema.optional(),
-		attackRangeOverride: attackRangeSchema.optional(),
-		extraDice: diceFormulaSchema.optional(),
-		extraDamageType: damageTypeSchema.optional(),
-		extraDamageClass: damageClassSchema.optional(),
+		type: z.literal("attack"),
+		target: skillTargetSchema.default("enemy"),
+		attribute: attributeSchema,
+		proficient: z.boolean().default(true),
 		rollMode: rollModeSchema.optional(),
+		damage: z.array(damageEffectSchema).min(1),
 		attackRiders: z.array(attackRiderSchema).default([]),
 	})
-	.refine((effect) => effect.extraDamageType === undefined || effect.extraDice !== undefined, {
-		message: "extraDamageType requires extraDice",
-		path: ["extraDamageType"],
-	})
-	.refine((effect) => effect.extraDamageClass === undefined || effect.extraDice !== undefined, {
-		message: "extraDamageClass requires extraDice",
-		path: ["extraDamageClass"],
-	})
-	.refine((effect) => effect.extraDice === undefined || effect.extraDamageClass !== undefined, {
-		message: "extraDice requires extraDamageClass",
-		path: ["extraDamageClass"],
+	.refine((effect) => effect.damage.every((damage) => damage.target === effect.target), {
+		message: "Primary damage must target the attack target",
+		path: ["damage"],
 	});
 
-export const effectSchema = z.discriminatedUnion("type", [
-	sharedEffectSchema,
-	attackDamageEffectSchema,
-	removeStatusEffectSchema,
+export const weaponAttackEffectSchema = z.object({
+	type: z.literal("weaponAttack"),
+	target: z.literal("enemy").default("enemy"),
+	multiplier: z.number().positive().default(1),
+	damageTypeOverride: damageTypeSchema.optional(),
+	damageClassOverride: damageClassSchema.optional(),
+	attackRangeOverride: attackRangeSchema.optional(),
+	rollMode: rollModeSchema.optional(),
+	attackRiders: z.array(attackRiderSchema).default([]),
+});
+
+export const effectSchema = z.union([
+	outcomeEffectSchema,
+	attackEffectSchema,
+	weaponAttackEffectSchema,
 ]);
 
 export type StatusEffect = z.infer<typeof statusEffectSchema>;
@@ -295,17 +288,23 @@ export type RollMode = z.infer<typeof rollModeSchema>;
 export type AutomaticRollOutcome = z.infer<typeof automaticRollOutcomeSchema>;
 export type RollModifierMode = z.infer<typeof rollModifierModeSchema>;
 
-export type RiderEffect = z.infer<typeof sharedEffectSchema>;
 export type AttackRiderTiming = z.infer<typeof attackRiderTimingSchema>;
 export type AttackRider = z.infer<typeof attackRiderSchema>;
 
+export type PayloadEffect = z.infer<typeof payloadEffectSchema>;
+export type SaveEntry = z.infer<typeof saveEntrySchema>;
+export type SavingThrowEffect = z.infer<typeof savingThrowEffectSchema>;
+export type OutcomeEffect = PayloadEffect | SavingThrowEffect;
+export type OutcomeEffectInput =
+	| z.input<typeof payloadEffectSchema>
+	| z.input<typeof savingThrowEffectSchema>;
 export type Effect = z.infer<typeof effectSchema>;
 
 export type DamageEffect = z.infer<typeof damageEffectSchema>;
-export type AttackDamageEffect = z.infer<typeof attackDamageEffectSchema>;
+export type AttackEffect = z.infer<typeof attackEffectSchema>;
+export type WeaponAttackEffect = z.infer<typeof weaponAttackEffectSchema>;
 export type HealEffect = z.infer<typeof healEffectSchema>;
 export type ApplyStatusEffect = z.infer<typeof applyStatusEffectSchema>;
-export type RemoveStatusEffect = z.infer<typeof removeStatusEffectSchema>;
 export type ModifyStatEffect = z.infer<typeof modifyStatEffectSchema>;
 export type ModifyHealingEffect = z.infer<typeof modifyHealingEffectSchema>;
 export type ModifyDamageEffect = z.infer<typeof modifyDamageEffectSchema>;

@@ -13,29 +13,45 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "modifyStat",
+			type: "savingThrow",
 			target: "enemy",
-			stat: "initiative",
-			value: -4,
-			duration: { unit: "battles", value: 1 },
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "initiative",
+						value: -4,
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
-			type: "modifyRoll",
+			type: "savingThrow",
 			target: "enemy",
-			roll: "savingThrow",
-			attribute: "dexterity",
-			mode: "disadvantage",
-			duration: { unit: "battles", value: 1 },
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyRoll",
+						target: "enemy",
+						roll: "savingThrow",
+						attribute: "dexterity",
+						mode: "disadvantage",
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

@@ -23,20 +23,27 @@ export default buildFeat({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "wisdom",
-				dc: {
-					attribute: "wisdom",
-					bonus: 4,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "applyStatus",
+					type: "savingThrow",
 					target: "enemy",
-					statusId: "silenced",
-					duration: { unit: "turns", value: 1 },
+					check: {
+						attribute: "wisdom",
+						dc: {
+							attribute: "wisdom",
+							bonus: 4,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "applyStatus",
+								target: "enemy",
+								statusId: "silenced",
+								duration: { unit: "turns", value: 1 },
+							},
+						},
+					],
 				},
 			],
 		},

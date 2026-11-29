@@ -13,30 +13,45 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "radiant",
-			damageClass: "magical",
-			dice: "8d6",
-			attribute: "wisdom",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "radiant",
+						damageClass: "magical",
+						dice: "8d6",
+						attribute: "wisdom",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "modifyRoll",
+			type: "savingThrow",
 			target: "enemy",
-			roll: "attack",
-			mode: "disadvantage",
-			duration: { unit: "turns", value: 4 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyRoll",
+						target: "enemy",
+						roll: "attack",
+						mode: "disadvantage",
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

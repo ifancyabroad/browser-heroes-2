@@ -13,17 +13,25 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "modifyRoll",
+			type: "savingThrow",
 			target: "enemy",
-			roll: "attack",
-			mode: "automaticFailure",
-			charges: 1,
-			duration: { unit: "turns", value: 4 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "charisma" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyRoll",
+						target: "enemy",
+						roll: "attack",
+						mode: "automaticFailure",
+						charges: 1,
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
 			type: "modifyRoll",

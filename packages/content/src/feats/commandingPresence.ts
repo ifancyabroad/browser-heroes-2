@@ -18,18 +18,25 @@ export default buildFeat({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "wisdom",
-				dc: { attribute: "charisma" },
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyRoll",
+					type: "savingThrow",
 					target: "enemy",
-					roll: "savingThrow",
-					mode: "disadvantage",
-					duration: { unit: "turns", value: 2 },
+					check: {
+						attribute: "wisdom",
+						dc: { attribute: "charisma" },
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyRoll",
+								target: "enemy",
+								roll: "savingThrow",
+								mode: "disadvantage",
+								duration: { unit: "turns", value: 2 },
+							},
+						},
+					],
 				},
 			],
 		},

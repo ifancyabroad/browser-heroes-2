@@ -12,17 +12,25 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damageOverTime",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "acid",
-			damageClass: "other",
-			dice: "4d8",
-			duration: { unit: "turns", value: 4 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "constitution" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "acid",
+						damageClass: "other",
+						dice: "4d8",
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

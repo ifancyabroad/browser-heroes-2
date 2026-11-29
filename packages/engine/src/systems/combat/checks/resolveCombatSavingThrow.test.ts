@@ -17,7 +17,6 @@ describe("resolveCombatSavingThrow", () => {
 			save: {
 				attribute: "constitution",
 				dc: { base: 15, includeProficiency: false, bonus: 1 },
-				onSuccess: "noEffect",
 			},
 		});
 
@@ -35,7 +34,6 @@ describe("resolveCombatSavingThrow", () => {
 			save: {
 				attribute: "wisdom",
 				dc: { base: 1, attribute: "wisdom", includeProficiency: false, bonus: 0 },
-				onSuccess: "noEffect",
 			},
 			rngState: { value: 0 },
 		});
@@ -58,7 +56,6 @@ describe("resolveCombatSavingThrow", () => {
 			save: {
 				attribute: "wisdom",
 				dc: { base: 100, attribute: "wisdom", includeProficiency: false, bonus: 0 },
-				onSuccess: "noEffect",
 			},
 			rngState: { value: 0 },
 		});
@@ -79,7 +76,6 @@ describe("resolveCombatSavingThrow", () => {
 			save: {
 				attribute: "wisdom",
 				dc: { base: 100, attribute: "wisdom", includeProficiency: false, bonus: 0 },
-				onSuccess: "noEffect",
 			},
 			rngState: { value: 0 },
 		});

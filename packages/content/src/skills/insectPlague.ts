@@ -12,17 +12,25 @@ export default buildSkill({
 	maxUses: 5,
 	effects: [
 		{
-			type: "damageOverTime",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "piercing",
-			damageClass: "magical",
-			dice: "4d6",
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "piercing",
+						damageClass: "magical",
+						dice: "4d6",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

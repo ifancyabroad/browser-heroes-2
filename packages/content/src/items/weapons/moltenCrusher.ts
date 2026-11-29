@@ -36,29 +36,35 @@ export default buildWeapon({
 					damageType: "fire",
 					damageClass: "magical",
 					dice: "1d8",
-					requiresAttackRoll: false,
 				},
 			],
 		},
 		{
 			timing: "onCrit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyDamageAffinity",
+					type: "savingThrow",
 					target: "enemy",
-					affinity: "vulnerability",
-					operation: "add",
-					damageType: "fire",
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyDamageAffinity",
+								target: "enemy",
+								affinity: "vulnerability",
+								operation: "add",
+								damageType: "fire",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},

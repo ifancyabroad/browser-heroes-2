@@ -13,30 +13,45 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "cold",
-			damageClass: "magical",
-			attackRange: "melee",
-			dice: "4d6",
-			attribute: "wisdom",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "cold",
+						damageClass: "magical",
+						attackRange: "melee",
+						dice: "4d6",
+						attribute: "wisdom",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "modifyHealing",
+			type: "savingThrow",
 			target: "enemy",
-			multiplier: 0,
-			duration: { unit: "battles", value: 1 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyHealing",
+						target: "enemy",
+						multiplier: 0,
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

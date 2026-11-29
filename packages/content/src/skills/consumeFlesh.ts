@@ -13,19 +13,26 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "piercing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "2d8",
-			attribute: "strength",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: { attribute: "strength" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "piercing",
+						damageClass: "physical",
+						attackRange: "melee",
+						dice: "2d8",
+						attribute: "strength",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
 			type: "heal",

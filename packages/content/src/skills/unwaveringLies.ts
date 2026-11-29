@@ -13,27 +13,43 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "modifyDamage",
+			type: "savingThrow",
 			target: "enemy",
-			operation: "multiply",
-			value: 0.5,
-			duration: { unit: "turns", value: 6 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "charisma" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamage",
+						target: "enemy",
+						operation: "multiply",
+						value: 0.5,
+						duration: { unit: "turns", value: 6 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
-			type: "modifyHealing",
+			type: "savingThrow",
 			target: "enemy",
-			multiplier: 0.5,
-			duration: { unit: "turns", value: 6 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "charisma" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyHealing",
+						target: "enemy",
+						multiplier: 0.5,
+						duration: { unit: "turns", value: 6 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

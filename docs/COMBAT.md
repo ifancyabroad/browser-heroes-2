@@ -25,7 +25,7 @@ Combat consists of one hero against one enemy, with:
 - player-initiated action rounds
 - deterministic enemy response during the same resolved round
 
-The player acts through basic attacks, skills, healing potions, or skipped turns. Surviving enemies respond with a basic attack or an available skill selected according to their tactic. Status removal remains represented in content but is not resolved by the engine.
+The player acts through basic attacks, skills, healing potions, or skipped turns. Surviving enemies respond with a basic attack or an available skill selected according to their tactic.
 
 ## 3. Combatants
 
@@ -151,7 +151,11 @@ Skills and consumables should have:
 - deterministic resolution
 - log entries that explain what happened
 
-Supported skill effect types include direct damage, weapon attack damage, healing, status application, temporary stat modifiers, temporary healing multipliers, temporary roll modifiers, temporary outgoing damage modifiers, temporary incoming damage modifiers, temporary damage affinity modifiers, damage over time, healing over time, and shields.
+Supported skill effect types include explicit attacks, weapon attacks, saving throw groups, direct damage, healing, status application, temporary stat modifiers, temporary healing multipliers, temporary roll modifiers, temporary outgoing damage modifiers, temporary incoming damage modifiers, temporary damage affinity modifiers, damage over time, healing over time, and shields.
+
+An attack rolls once for its damage and on-hit/on-critical riders. A miss skips that attack's
+consequences without cancelling later effects in the skill. A saving throw can govern several
+effects; a successful save prevents them or halves immediate damage, as authored.
 
 Each weapon-attack effect follows the basic attack sequence: primary hand, then off hand if equipped
 and the target survives. Each hand rolls independently and triggers its own weapon and applicable
@@ -159,7 +163,9 @@ feat riders. The off hand receives no attribute damage bonus. Enhancements attac
 weapon-attack effect apply only to the primary hand; the off hand remains an ordinary attack.
 Skills with multiple weapon-attack effects repeat this sequence for each effect.
 
-`removeStatus` exists in the content schema and UI formatting, but skill resolution does not support it yet. Skills containing unsupported effects are rejected by engine validation rather than partially resolved.
+Immediate damage riders benefit from the triggering attack's critical dice. Recurring damage,
+healing, and shields do not gain critical scaling. Skills resolve their effects in authored order
+and complete even after lethal damage, including self-damage.
 
 ## 9. Feats and Passive Modifiers
 

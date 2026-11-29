@@ -89,7 +89,6 @@ describe("resolveConsumableEffects", () => {
 			dice: "1d4",
 			damageType: "fire",
 			damageClass: "other",
-			requiresAttackRoll: false,
 		} as const;
 		const result = resolveConsumableEffects(
 			createTestCombat(),

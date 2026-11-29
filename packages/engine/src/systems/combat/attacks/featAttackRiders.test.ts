@@ -1,11 +1,11 @@
 import { FEATS_BY_ID, type AttackRider, type FeatId } from "@app/content";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-
 import { createInitialRngState } from "../../../core/rng";
 import { runStateSchema } from "../../../schemas";
 import { createTestCombat } from "../../../test/createTestCombat";
 import { createUnprotectedTestRunState } from "../../../test/createTestRunState";
-import { resolveAttackDamageEffect } from "../effects/resolvers/resolveAttackDamageEffect";
+import { resolveWeaponAttack } from "./resolveWeaponAttack";
+import { resolveAttackEffect } from "../effects/resolvers/resolveAttackEffect";
 import { resolveDamageEffect } from "../effects/resolvers/resolveDamageEffect";
 import { collectFeatAttackRiders } from "./collectFeatAttackRiders";
 import { resolveBasicAttack } from "./resolveBasicAttack";
@@ -14,10 +14,8 @@ const TEST_RIDER: AttackRider = {
 	timing: "onHit",
 	effects: [{ type: "shield", target: "self", amount: 3, duration: { unit: "turns", value: 2 } }],
 };
-
 const berserker = FEATS_BY_ID.berserker;
 const originalAttackRiders = berserker.attackRiders;
-
 describe("feat attack riders", () => {
 	beforeEach(() => {
 		berserker.attackRiders = [TEST_RIDER];
@@ -40,13 +38,11 @@ describe("feat attack riders", () => {
 
 	it("resolves a feat rider after a successful basic attack", () => {
 		const combat = createCombatWithBerserker();
-
 		const result = resolveBasicAttack({
 			combat,
 			attackerSide: "player",
 			rngState: createInitialRngState("feat-skill-attack"),
 		});
-
 		expect(result.value.player.activeEffects).toContainEqual(
 			expect.objectContaining({
 				type: "shield",
@@ -63,20 +59,17 @@ describe("feat attack riders", () => {
 
 	it("does not resolve an on-hit feat rider when the attack misses", () => {
 		const combat = createCombatWithBerserker();
-
 		const result = resolveBasicAttack({
 			combat,
 			attackerSide: "player",
 			rngState: createInitialRngState("feat-basic-attack"),
 		});
-
 		expect(result.value.player.activeEffects).toEqual([]);
 	});
 
 	it("resolves an on-crit feat rider only after a critical hit", () => {
 		berserker.attackRiders = [{ ...TEST_RIDER, timing: "onCrit" }];
 		const combat = createCombatWithBerserker();
-
 		const criticalResult = resolveBasicAttack({
 			combat,
 			attackerSide: "player",
@@ -87,29 +80,28 @@ describe("feat attack riders", () => {
 			attackerSide: "player",
 			rngState: createInitialRngState("feat-skill-attack"),
 		});
-
 		expect(criticalResult.value.player.activeEffects).toHaveLength(1);
 		expect(ordinaryHitResult.value.player.activeEffects).toEqual([]);
 	});
 
 	it("resolves a feat rider after a successful attack-damage skill effect", () => {
 		const combat = createCombatWithBerserker();
-
-		const result = resolveAttackDamageEffect({
-			combat,
+		const result = resolveWeaponAttack({
+			combat: combat,
 			actorSide: "player",
-			effect: {
-				type: "attackDamage",
-				target: "enemy",
-				multiplier: 1,
-				attackRiders: [],
-			},
-			effectIndex: 0,
-			skillId: "leap_attack",
-			skillName: "Leap Attack",
 			rngState: createInitialRngState("feat-skill-attack"),
+			skill: {
+				effect: {
+					type: "weaponAttack",
+					target: "enemy",
+					multiplier: 1,
+					attackRiders: [],
+				},
+				effectIndex: 0,
+				skillId: "leap_attack",
+				skillName: "Leap Attack",
+			},
 		});
-
 		expect(result.value.combat.player.activeEffects).toContainEqual(
 			expect.objectContaining({
 				type: "shield",
@@ -121,22 +113,34 @@ describe("feat attack riders", () => {
 
 	it("resolves a feat rider after a successful attack-roll damage skill effect", () => {
 		const combat = createCombatWithBerserker();
-
-		const result = resolveDamageEffect({
+		const result = resolveAttackEffect({
+			source: {
+				type: "skill",
+				skillId: "flame_arrow",
+				sourceName: "Flame Arrow",
+				sourceEffectKey: "effect:0",
+			},
 			combat,
 			actorSide: "player",
 			effect: {
-				type: "damage",
+				type: "attack",
 				target: "enemy",
-				damageType: "lightning",
-				damageClass: "magical",
-				dice: "1d10",
 				attribute: "intelligence",
-				requiresAttackRoll: true,
+				proficient: true,
+				damage: [
+					{
+						type: "damage",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						dice: "1d10",
+						attribute: "intelligence",
+					},
+				],
+				attackRiders: [],
 			},
 			rngState: createInitialRngState("feat-skill-attack"),
 		});
-
 		expect(result.value.combat.player.activeEffects).toContainEqual(
 			expect.objectContaining({
 				type: "shield",
@@ -148,7 +152,6 @@ describe("feat attack riders", () => {
 
 	it("does not resolve a feat rider after damage without an attack roll", () => {
 		const combat = createCombatWithBerserker();
-
 		const result = resolveDamageEffect({
 			combat,
 			actorSide: "player",
@@ -158,33 +161,43 @@ describe("feat attack riders", () => {
 				damageType: "lightning",
 				damageClass: "magical",
 				dice: "1d10",
-				requiresAttackRoll: false,
 			},
 			rngState: createInitialRngState("feat-skill-attack"),
 		});
-
 		expect(result.value.combat.player.activeEffects).toEqual([]);
 	});
 
 	it("does not resolve a feat rider when an attack-roll damage skill misses", () => {
 		const combat = createCombatWithBerserker();
 		combat.player.combatStats.attackRollBonus = -100;
-
-		const result = resolveDamageEffect({
+		const result = resolveAttackEffect({
+			source: {
+				type: "skill",
+				skillId: "flame_arrow",
+				sourceName: "Flame Arrow",
+				sourceEffectKey: "effect:0",
+			},
 			combat,
 			actorSide: "player",
 			effect: {
-				type: "damage",
+				type: "attack",
 				target: "enemy",
-				damageType: "lightning",
-				damageClass: "magical",
-				dice: "1d10",
 				attribute: "intelligence",
-				requiresAttackRoll: true,
+				proficient: true,
+				damage: [
+					{
+						type: "damage",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						dice: "1d10",
+						attribute: "intelligence",
+					},
+				],
+				attackRiders: [],
 			},
 			rngState: createInitialRngState("feat-skill-attack"),
 		});
-
 		expect(result.value.combat.player.activeEffects).toEqual([]);
 	});
 
@@ -196,7 +209,6 @@ describe("feat attack riders", () => {
 			attackerSide: "player",
 			rngState: createInitialRngState("feat-serialization"),
 		});
-
 		expect(
 			runStateSchema.parse({
 				...state,
@@ -216,7 +228,6 @@ describe("feat attack riders", () => {
 			attackerSide: "player",
 			rngState: createInitialRngState("feat-skill-attack"),
 		});
-
 		expect(secondResult.value.player.activeEffects).toHaveLength(1);
 		expect(secondResult.value.player.activeEffects[0]).toMatchObject({
 			type: "shield",
@@ -232,12 +243,10 @@ function createCombatWithBerserker() {
 
 function createCombatWithFeat(featId: FeatId) {
 	const combat = createTestCombat();
-
 	combat.player.featIds.push(featId);
 	combat.player.combatStats.attackRollBonus = 100;
 	combat.enemy.combatStats.armourClass = 0;
-	combat.enemy.maxHp = 10_000;
-	combat.enemy.currentHp = 10_000;
-
+	combat.enemy.maxHp = 10000;
+	combat.enemy.currentHp = 10000;
 	return combat;
 }

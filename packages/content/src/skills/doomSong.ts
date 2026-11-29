@@ -12,15 +12,23 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "modifyHealing",
+			type: "savingThrow",
 			target: "enemy",
-			multiplier: 0,
-			duration: { unit: "battles", value: 3 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "charisma", bonus: 6 },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyHealing",
+						target: "enemy",
+						multiplier: 0,
+						duration: { unit: "battles", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

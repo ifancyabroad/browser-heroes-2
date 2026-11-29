@@ -35,7 +35,7 @@ export function resolveEnemyTurn(input: ResolveEnemyTurnInput): RngResult<Combat
 			return resolveSkillEffects({
 				combat: consumeCombatantSkillCharge(revealed, "enemy", input.plannedAction.skillId),
 				actorSide: "enemy",
-				effects: validation.value.effects,
+				effects: validation.value.skill.effects,
 				skillId: validation.value.skill.id,
 				skillName: validation.value.skill.name,
 				rngState,

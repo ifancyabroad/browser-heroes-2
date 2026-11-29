@@ -1,6 +1,5 @@
 import type { Effect } from "@app/content";
 import { describe, expect, it } from "vitest";
-
 import type { CombatState } from "../../../../schemas";
 import { createTestCombat } from "../../../../test/createTestCombat";
 import { assessEnemySkill } from "./assessEnemySkill";
@@ -14,7 +13,6 @@ const damage: Effect = {
 	damageType: "lightning",
 	damageClass: "magical",
 	dice: "1d4",
-	requiresAttackRoll: false,
 };
 const heal: Effect = { type: "heal", target: "self", dice: "1d4" };
 const percentageHeal: Effect = { type: "heal", target: "self", percent: 0.25 };
@@ -56,7 +54,6 @@ describe("enemy skill assessment", () => {
 			expect(assess(combat, [regeneration])).toBe(currentHp <= 50 ? "recovery" : null);
 		},
 	);
-
 	it("ignores an active protection even when the skill also has a harmful self-effect", () => {
 		const combat = createTestCombat();
 		combat.enemy.activeEffects = [
@@ -123,7 +120,6 @@ describe("enemy skill assessment", () => {
 			expect(assess(combat, [recovery, protection])).toBe("recovery");
 		},
 	);
-
 	it.each([heal, percentageHeal])("avoids wasting most of an amplified $type", (recovery) => {
 		const combat = createTestCombat();
 		combat.enemy.currentHp = 50;
@@ -144,7 +140,7 @@ describe("enemy skill assessment", () => {
 	it("recognizes a weapon skill's debuff rider only while it is useful", () => {
 		const combat = createTestCombat();
 		const weaponSkill: Effect = {
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			attackRiders: [{ timing: "onHit", effects: [debuff] }],
