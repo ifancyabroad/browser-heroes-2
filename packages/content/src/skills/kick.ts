@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "kick",
 	name: "Kick",
 	description:
-		"Deal crushing damage to the enemy, halved on a successful Strength saving throw. A separate failed Strength saving throw stuns them for 1 turn.",
+		"Make a melee attack that deals crushing damage and stuns the enemy for 1 turn on hit.",
 	icon: "skills/thief/kick.png",
 	pool: "thief",
 	kind: "technique",
@@ -13,43 +13,32 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "savingThrow",
+			type: "attack",
 			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
+			attribute: "dexterity",
+			proficient: true,
+			damage: [
 				{
-					effect: {
-						type: "damage",
-						target: "enemy",
-						damageType: "crushing",
-						damageClass: "physical",
-						attackRange: "melee",
-						dice: "1d4",
-						attribute: "dexterity",
-					},
-					onSuccess: "halfDamage",
+					type: "damage",
+					target: "enemy",
+					damageType: "crushing",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "1d4",
+					attribute: "dexterity",
 				},
 			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
+			attackRiders: [
 				{
-					effect: {
-						type: "applyStatus",
-						target: "enemy",
-						statusId: "stunned",
-						duration: { unit: "turns", value: 1 },
-					},
-					onSuccess: "noEffect",
+					timing: "onHit",
+					effects: [
+						{
+							type: "applyStatus",
+							target: "enemy",
+							statusId: "stunned",
+							duration: { unit: "turns", value: 1 },
+						},
+					],
 				},
 			],
 		},

@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "uppercut",
 	name: "Uppercut",
 	description:
-		"Deal crushing damage to the enemy, halved on a successful Constitution saving throw. A separate failed Constitution saving throw stuns them for 2 turns.",
+		"Make a melee attack that deals crushing damage. On hit, a failed Constitution saving throw stuns the enemy for 2 turns.",
 	icon: "skills/fighter/uppercut.png",
 	pool: "fighter",
 	kind: "technique",
@@ -13,43 +13,45 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "savingThrow",
+			type: "attack",
 			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "strength" },
-			},
-			effects: [
+			attribute: "strength",
+			proficient: true,
+			damage: [
 				{
-					effect: {
-						type: "damage",
-						target: "enemy",
-						damageType: "crushing",
-						damageClass: "physical",
-						attackRange: "melee",
-						dice: "2d8",
-						attribute: "strength",
-					},
-					onSuccess: "halfDamage",
+					type: "damage",
+					target: "enemy",
+					damageType: "crushing",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "2d8",
+					attribute: "strength",
 				},
 			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "strength" },
-			},
-			effects: [
+			attackRiders: [
 				{
-					effect: {
-						type: "applyStatus",
-						target: "enemy",
-						statusId: "stunned",
-						duration: { unit: "turns", value: 2 },
-					},
-					onSuccess: "noEffect",
+					timing: "onHit",
+					effects: [
+						{
+							type: "savingThrow",
+							target: "enemy",
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "strength" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "applyStatus",
+										target: "enemy",
+										statusId: "stunned",
+										duration: { unit: "turns", value: 2 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
+						},
+					],
 				},
 			],
 		},

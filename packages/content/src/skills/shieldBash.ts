@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "shield_bash",
 	name: "Shield Bash",
 	description:
-		"Deal crushing damage to the enemy. A failed Constitution saving throw also stuns them.",
+		"Make a melee attack that deals crushing damage. On hit, a failed Constitution saving throw stuns the enemy for 1 turn.",
 	icon: "skills/common/shield_bash.png",
 	pool: "common",
 	kind: "technique",
@@ -13,43 +13,45 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "savingThrow",
+			type: "attack",
 			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "strength" },
-			},
-			effects: [
+			attribute: "strength",
+			proficient: true,
+			damage: [
 				{
-					effect: {
-						type: "damage",
-						target: "enemy",
-						damageType: "crushing",
-						damageClass: "physical",
-						attackRange: "melee",
-						dice: "3d8",
-						attribute: "strength",
-					},
-					onSuccess: "halfDamage",
+					type: "damage",
+					target: "enemy",
+					damageType: "crushing",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "3d8",
+					attribute: "strength",
 				},
 			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "strength" },
-			},
-			effects: [
+			attackRiders: [
 				{
-					effect: {
-						type: "applyStatus",
-						target: "enemy",
-						statusId: "stunned",
-						duration: { unit: "turns", value: 1 },
-					},
-					onSuccess: "noEffect",
+					timing: "onHit",
+					effects: [
+						{
+							type: "savingThrow",
+							target: "enemy",
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "strength" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "applyStatus",
+										target: "enemy",
+										statusId: "stunned",
+										duration: { unit: "turns", value: 1 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
+						},
+					],
 				},
 			],
 		},
