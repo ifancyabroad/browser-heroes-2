@@ -25,7 +25,15 @@ export function resolveAttackRiders(input: ResolveAttackRidersInput): RngResult<
 			...input.source,
 			sourceEffectKey: `${input.source.sourceEffectKey}:effect:${index}`,
 		};
-		const result = resolveOutcomeEffect({ ...input, combat, rngState, effect, source });
+		// Temporarily preserve pre-refactor rider damage until critical scaling is balanced.
+		const result = resolveOutcomeEffect({
+			...input,
+			combat,
+			rngState,
+			effect,
+			source,
+			critical: false,
+		});
 
 		combat = result.value.combat;
 		rngState = result.rngState;

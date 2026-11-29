@@ -191,7 +191,7 @@ describe("weapon skills and equipped hands", () => {
 		const result = resolve(combat);
 		expect(result.value.outcomes).toHaveLength(3);
 		expect(result.value.outcomes[0]).toMatchObject({ critical: true });
-		expect(result.value.outcomes[1]).toMatchObject({ damageType: "radiant", critical: true });
+		expect(result.value.outcomes[1]).toMatchObject({ damageType: "radiant", critical: false });
 		expect(result.value.outcomes[2]).toMatchObject({ damageType: "slashing", critical: false });
 	});
 

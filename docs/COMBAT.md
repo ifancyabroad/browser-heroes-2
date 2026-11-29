@@ -163,9 +163,9 @@ feat riders. The off hand receives no attribute damage bonus. Enhancements attac
 weapon-attack effect apply only to the primary hand; the off hand remains an ordinary attack.
 Skills with multiple weapon-attack effects repeat this sequence for each effect.
 
-Immediate damage riders benefit from the triggering attack's critical dice. Recurring damage,
-healing, and shields do not gain critical scaling. Skills resolve their effects in authored order
-and complete even after lethal damage, including self-damage.
+Rider damage temporarily uses normal dice to preserve existing balance; on-critical riders still
+trigger on critical hits. Primary attack damage retains critical scaling. Skills resolve their effects
+in authored order and complete even after lethal damage, including self-damage.
 
 ## 9. Feats and Passive Modifiers
 

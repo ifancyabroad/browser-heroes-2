@@ -261,7 +261,7 @@ describe("composed effect resolution", () => {
 		).toBe(null);
 	});
 
-	it("lets spell attacks apply riders, propagate critical dice through saves, and leave recurring dice unchanged", () => {
+	it("keeps primary critical dice while riders use normal dice, including behind saves", () => {
 		const combat = force(createTestCombat(), "self", "attack", "automaticCritical");
 		const effect = attackEffectSchema.parse({
 			type: "attack",
@@ -296,16 +296,14 @@ describe("composed effect resolution", () => {
 			rngState: { value: 7 },
 			effect,
 		});
-		expect(
-			result.value.outcomes
-				.filter((outcome) => outcome.type === "damage")
-				.map((outcome) => outcome.hpDamage),
-		).toEqual([6, 4, 6]);
-		expect(
-			result.value.outcomes
-				.filter((outcome) => outcome.type === "damage")
-				.every((outcome) => outcome.critical),
-		).toBe(true);
+		const damageOutcomes = result.value.outcomes.filter((outcome) => outcome.type === "damage");
+		expect(damageOutcomes).toHaveLength(3);
+		expect(damageOutcomes[0]).toMatchObject({ hpDamage: 6, critical: true });
+		for (const outcome of damageOutcomes.slice(1)) {
+			expect(outcome.critical).toBe(false);
+			expect(outcome.hpDamage).toBeGreaterThanOrEqual(1);
+			expect(outcome.hpDamage).toBeLessThanOrEqual(4);
+		}
 		expect(result.value.combat.enemy.activeEffects[0]).toMatchObject({
 			type: "damageOverTime",
 			dice: "1d6",
@@ -370,12 +368,13 @@ describe("composed effect resolution", () => {
 				"damage",
 				"damage",
 			]);
-			expect(
-				result.value.outcomes.every(
-					(outcome) =>
-						outcome.type === "damage" && outcome.hpDamage >= 2 && outcome.hpDamage <= 8,
-				),
-			).toBe(true);
+			const damageOutcomes = result.value.outcomes.filter(
+				(outcome) => outcome.type === "damage",
+			);
+			expect(damageOutcomes.slice(0, 2).every((outcome) => outcome.critical)).toBe(true);
+			expect(damageOutcomes[2].critical).toBe(false);
+			expect(damageOutcomes[2].hpDamage).toBeGreaterThanOrEqual(1);
+			expect(damageOutcomes[2].hpDamage).toBeLessThanOrEqual(4);
 		} finally {
 			FEATS_BY_ID.berserker.attackRiders = previous;
 		}
