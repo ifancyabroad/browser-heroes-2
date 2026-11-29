@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { savingThrowEffectSchema } from "@app/content";
+import { attackEffectSchema, savingThrowEffectSchema } from "@app/content";
 import {
 	formatActiveEffectDetail,
 	formatModifier,
@@ -224,7 +224,7 @@ describe("effect presentation", () => {
 			],
 		});
 		expect(formatEffect(effect)).toBe(
-			"Failed DEX save: deal 2d6 fire damage. Successful save: Half damage. Base DC 15.",
+			"Deal 2d6 fire damage. DEX save: half damage. Base DC 15.",
 		);
 	});
 
@@ -296,9 +296,7 @@ describe("effect presentation", () => {
 					},
 				],
 			}),
-		).toBe(
-			"Failed CON save: stun the enemy for 1 turn. Successful save: No effect. Uses your DEX modifier.",
-		);
+		).toBe("Failed CON save: stun the enemy for 1 turn. Uses your DEX modifier.");
 	});
 
 	it("describes universal damage and round healing multipliers clearly", () => {
@@ -385,7 +383,80 @@ describe("effect presentation", () => {
 				],
 				attackRiders: [],
 			}),
-		).toBe("Attack using DEX: Deal 1d8 + DEX piercing damage.");
+		).toBe("Attack for 1d8 + DEX piercing damage.");
+	});
+
+	it.each([
+		[undefined, undefined, "Attack using INT for 1d6 fire damage."],
+		["wisdom", undefined, "Attack using INT for 1d6 + WIS fire damage."],
+		["intelligence", "advantage", "Attack with advantage for 1d6 + INT fire damage."],
+	] as const)(
+		"retains distinct attack attributes and roll modes (%s, %s)",
+		(attribute, rollMode, expected) => {
+			const effect = attackEffectSchema.parse({
+				type: "attack",
+				attribute: "intelligence",
+				rollMode,
+				damage: [
+					{
+						type: "damage",
+						dice: "1d6",
+						damageType: "fire",
+						damageClass: "magical",
+						attribute,
+					},
+				],
+			});
+			expect(formatEffect(effect)).toBe(expected);
+		},
+	);
+
+	it("keeps several damage components under one attack", () => {
+		const effect = attackEffectSchema.parse({
+			type: "attack",
+			attribute: "intelligence",
+			damage: [
+				{
+					type: "damage",
+					dice: "1d6",
+					damageType: "fire",
+					damageClass: "magical",
+					attribute: "intelligence",
+				},
+				{ type: "damage", dice: "1d4", damageType: "cold", damageClass: "magical" },
+			],
+		});
+		expect(formatEffect(effect)).toBe(
+			"Attack using INT for 1d6 + INT fire damage and 1d4 cold damage.",
+		);
+	});
+
+	it("keeps grouped consequences under one failed save without repeating the successful outcome", () => {
+		const effect = savingThrowEffectSchema.parse({
+			type: "savingThrow",
+			check: { attribute: "constitution", dc: { attribute: "dexterity" } },
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "silenced",
+						duration: { unit: "turns", value: 2 },
+					},
+				},
+			],
+		});
+		expect(formatEffect(effect)).toBe(
+			"Failed CON save: stun the enemy for 1 turn. Silence the enemy for 2 turns. Uses your DEX modifier.",
+		);
 	});
 
 	it("describes battle-duration effects with singular and plural labels", () => {

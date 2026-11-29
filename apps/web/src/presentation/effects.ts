@@ -1,5 +1,6 @@
 import type {
 	Attribute,
+	DamageEffect,
 	Effect,
 	HealEffect,
 	ItemModifier,
@@ -276,28 +277,34 @@ function formatSavingThrowEffect(effect: Extract<Effect, { type: "savingThrow" }
 	const halfDamage = effect.effects.flatMap((entry) =>
 		entry.onSuccess === "halfDamage" && entry.effect.type === "damage" ? [entry.effect] : [],
 	);
-	let success = "No effect.";
+	const save = formatSavingThrow(effect.check);
+	const modifier = formatSavingThrowModifier(effect.check);
 
 	if (halfDamage.length === effect.effects.length) {
-		success = "Half damage.";
-	} else if (halfDamage.length > 0) {
-		const damageTypes = [
-			...new Set(
-				halfDamage.map((damage) => damageTypeLabels[damage.damageType].toLowerCase()),
-			),
-		];
-		success = `Half ${damageTypes.join(" and ")} damage; other effects are prevented.`;
+		return `${failure} ${save}: half damage. ${modifier}`;
 	}
 
-	return `Failed ${formatSavingThrow(effect.check)}: ${lowercaseFirst(failure)} Successful save: ${success} ${formatSavingThrowModifier(effect.check)}`;
+	const failedSave = `Failed ${save}: ${lowercaseFirst(failure)}`;
+	if (halfDamage.length === 0) {
+		return `${failedSave} ${modifier}`;
+	}
+
+	const damageTypes = [
+		...new Set(halfDamage.map((damage) => damageTypeLabels[damage.damageType].toLowerCase())),
+	];
+
+	return `${failedSave} Successful save: Half ${damageTypes.join(" and ")} damage; other effects are prevented. ${modifier}`;
 }
 
 function formatAttackEffect(effect: Extract<Effect, { type: "attack" }>): string {
 	const attribute = attributeShortLabels[effect.attribute];
 	const rollMode = effect.rollMode ? ` with ${effect.rollMode}` : "";
-	const damage = effect.damage.map(formatDamageEffect).join(" ");
+	const damage = effect.damage.map(formatDamageAmount).join(" and ");
+	const attackAttribute = effect.damage.every((damage) => damage.attribute === effect.attribute)
+		? ""
+		: ` using ${attribute}`;
 
-	return `Attack using ${attribute}${rollMode}: ${damage}`;
+	return `Attack${attackAttribute}${rollMode} for ${damage}.`;
 }
 
 function formatWeaponAttackEffect(effect: Extract<Effect, { type: "weaponAttack" }>): string {
@@ -317,8 +324,12 @@ function formatHealEffect(effect: HealEffect): string {
 	return `Heal for ${formatDiceFormula(effect.dice!, effect.attribute)}.`;
 }
 
-function formatDamageEffect(effect: Extract<Effect, { type: "damage" }>) {
-	return `${effect.target === "self" ? "Take" : "Deal"} ${formatDiceFormula(effect.dice, effect.attribute)} ${damageTypeLabels[effect.damageType].toLowerCase()} damage.`;
+function formatDamageEffect(effect: DamageEffect) {
+	return `${effect.target === "self" ? "Take" : "Deal"} ${formatDamageAmount(effect)}.`;
+}
+
+function formatDamageAmount(effect: DamageEffect) {
+	return `${formatDiceFormula(effect.dice, effect.attribute)} ${damageTypeLabels[effect.damageType].toLowerCase()} damage`;
 }
 
 function formatDamageAffinityEffect(effect: Extract<Effect, { type: "modifyDamageAffinity" }>) {
