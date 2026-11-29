@@ -30,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "constitution" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damage",
@@ -50,16 +40,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "constitution" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "applyStatus",

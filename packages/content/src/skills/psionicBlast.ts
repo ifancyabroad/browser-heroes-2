@@ -34,16 +34,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "wisdom",
-				dc: { attribute: "wisdom" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "applyStatus",

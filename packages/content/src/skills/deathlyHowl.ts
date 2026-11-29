@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "deathly_howl",
 	name: "Deathly Howl",
 	description:
-		"Deal necrotic damage to the enemy, halved on a successful Wisdom saving throw. A separate failed Wisdom saving throw gives them disadvantage on attack rolls for 3 turns.",
+		"Deal necrotic damage to the enemy. A failed Wisdom saving throw also gives them disadvantage on attack rolls.",
 	icon: "skills/common/deathly_howl.png",
 	pool: "common",
 	kind: "spell",
@@ -31,16 +31,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "wisdom",
-				dc: { attribute: "constitution" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyRoll",
