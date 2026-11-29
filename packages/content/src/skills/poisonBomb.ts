@@ -16,7 +16,7 @@ export default buildSkill({
 			type: "savingThrow",
 			target: "enemy",
 			check: {
-				attribute: "dexterity",
+				attribute: "constitution",
 				dc: { attribute: "dexterity" },
 			},
 			effects: [
@@ -30,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damageOverTime",

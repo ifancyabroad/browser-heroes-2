@@ -13,15 +13,6 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "damage",
-			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			attackRange: "melee",
-			dice: "1d10",
-			attribute: "wisdom",
-		},
-		{
 			type: "savingThrow",
 			target: "enemy",
 			check: {
@@ -29,6 +20,18 @@ export default buildSkill({
 				dc: { attribute: "wisdom" },
 			},
 			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						attackRange: "melee",
+						dice: "1d10",
+						attribute: "wisdom",
+					},
+					onSuccess: "halfDamage",
+				},
 				{
 					effect: {
 						type: "damageOverTime",

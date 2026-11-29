@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "explosive_shot",
 	name: "Explosive Shot",
 	description:
-		"Make a weapon attack, then deal additional crushing damage even if the attack misses. A failed Constitution saving throw also causes fire damage over time.",
+		"Make a weapon attack, then deal crushing damage even if it misses. A failed Dexterity saving throw against the explosion also causes fire damage over time.",
 	icon: "skills/unique/explosive_shot.png",
 	pool: "unique",
 	kind: "weaponAttack",
@@ -36,16 +36,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damageOverTime",

@@ -3,7 +3,8 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "wail",
 	name: "Wail",
-	description: "Deal necrotic damage to the enemy. A failed Wisdom saving throw also stuns them.",
+	description:
+		"Deal necrotic damage to the enemy. A failed Constitution saving throw also stuns them.",
 	icon: "skills/unique/wail.png",
 	pool: "unique",
 	kind: "spell",
@@ -16,12 +17,7 @@ export default buildSkill({
 			target: "enemy",
 			check: {
 				attribute: "constitution",
-				dc: {
-					base: 8,
-					attribute: "wisdom",
-					includeProficiency: true,
-					bonus: 1,
-				},
+				dc: { attribute: "charisma", bonus: 1 },
 			},
 			effects: [
 				{
@@ -34,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "wisdom",
-				dc: { attribute: "charisma" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "applyStatus",

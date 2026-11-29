@@ -35,16 +35,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyStat",

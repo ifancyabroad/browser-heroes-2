@@ -13,13 +13,6 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "damage",
-			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			dice: "1d6",
-		},
-		{
 			type: "savingThrow",
 			target: "enemy",
 			check: {
@@ -27,6 +20,16 @@ export default buildSkill({
 				dc: { attribute: "charisma" },
 			},
 			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						dice: "1d6",
+					},
+					onSuccess: "halfDamage",
+				},
 				{
 					effect: {
 						type: "modifyDamage",

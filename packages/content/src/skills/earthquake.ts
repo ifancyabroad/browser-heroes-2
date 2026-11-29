@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "earthquake",
 	name: "Earthquake",
 	description:
-		"Deal crushing damage to the enemy. A failed Strength saving throw also stuns them.",
+		"Deal crushing damage to the enemy. A failed Dexterity saving throw also stuns them.",
 	icon: "skills/common/earthquake.png",
 	pool: "common",
 	kind: "spell",
@@ -35,16 +35,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "constitution" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "applyStatus",

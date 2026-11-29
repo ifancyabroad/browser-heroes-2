@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "power_word_confusion",
 	name: "Power Word: Confusion",
 	description:
-		"Give the enemy disadvantage on attack rolls and silence them, each requiring a separate failed Wisdom saving throw.",
+		"Give the enemy disadvantage on attack rolls and silence them on a failed Wisdom saving throw.",
 	icon: "skills/occultist/power_word_confusion.png",
 	pool: "occultist",
 	kind: "spell",
@@ -30,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "wisdom",
-				dc: { attribute: "wisdom" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "applyStatus",

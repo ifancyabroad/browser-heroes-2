@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "drag_down_under",
 	name: "Drag Down Under",
 	description:
-		"Deal cold damage over time to the enemy. A failed Constitution saving throw also silences them, preventing skill use.",
+		"On a failed Strength saving throw, drag the enemy underwater, silencing them and dealing cold damage over time.",
 	icon: "skills/common/drag_down_under.png",
 	pool: "common",
 	kind: "technique",
@@ -13,21 +13,24 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damageOverTime",
-			target: "enemy",
-			damageType: "cold",
-			damageClass: "other",
-			dice: "4d6",
-			duration: { unit: "turns", value: 3 },
-		},
-		{
 			type: "savingThrow",
 			target: "enemy",
 			check: {
-				attribute: "constitution",
+				attribute: "strength",
 				dc: { attribute: "strength" },
 			},
 			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "cold",
+						damageClass: "other",
+						dice: "4d6",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
 				{
 					effect: {
 						type: "applyStatus",

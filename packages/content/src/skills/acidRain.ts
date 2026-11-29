@@ -3,7 +3,8 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "acid_rain",
 	name: "Acid Rain",
-	description: "Reduce the enemy's Armour Class and deal acid damage to them.",
+	description:
+		"Deal acid damage to the enemy. A failed Dexterity saving throw also reduces their Armour Class.",
 	icon: "skills/wizard/acid_rain.png",
 	pool: "wizard",
 	kind: "spell",
@@ -12,13 +13,6 @@ export default buildSkill({
 	maxUses: 10,
 	effects: [
 		{
-			type: "modifyStat",
-			target: "enemy",
-			stat: "armourClass",
-			value: -3,
-			duration: { unit: "turns", value: 3 },
-		},
-		{
 			type: "savingThrow",
 			target: "enemy",
 			check: {
@@ -26,6 +20,16 @@ export default buildSkill({
 				dc: { attribute: "intelligence" },
 			},
 			effects: [
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "armourClass",
+						value: -4,
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
 				{
 					effect: {
 						type: "damage",

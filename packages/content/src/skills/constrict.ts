@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "constrict",
 	name: "Constrict",
 	description:
-		"Deal crushing damage to the enemy. Separate failed Strength saving throws also reduce their Armour Class and Initiative.",
+		"Deal crushing damage to the enemy. A failed Strength saving throw also reduces their Armour Class and Initiative.",
 	icon: "skills/common/constrict.png",
 	pool: "common",
 	kind: "technique",
@@ -36,16 +36,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "strength" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyStat",
@@ -56,16 +46,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "strength" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyStat",
