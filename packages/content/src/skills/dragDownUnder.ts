@@ -17,7 +17,7 @@ export default buildSkill({
 			target: "enemy",
 			check: {
 				attribute: "strength",
-				dc: { attribute: "strength" },
+				dc: { attribute: "strength", bonus: 3 },
 			},
 			effects: [
 				{
@@ -26,7 +26,7 @@ export default buildSkill({
 						target: "enemy",
 						damageType: "cold",
 						damageClass: "other",
-						dice: "4d6",
+						dice: "6d6",
 						duration: { unit: "turns", value: 3 },
 					},
 					onSuccess: "noEffect",
