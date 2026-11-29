@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "power_word_decay",
 	name: "Power Word: Decay",
 	description:
-		"Make the enemy vulnerable to necrotic damage and deal necrotic damage over time, each requiring a separate failed Constitution saving throw.",
+		"Make the enemy vulnerable to necrotic damage and deal necrotic damage over time on a failed Constitution saving throw.",
 	icon: "skills/common/power_word_decay.png",
 	pool: "common",
 	kind: "spell",
@@ -31,16 +31,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "wisdom" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damageOverTime",
