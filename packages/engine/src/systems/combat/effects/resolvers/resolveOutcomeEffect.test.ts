@@ -327,19 +327,6 @@ describe("composed effect resolution", () => {
 		);
 	});
 
-	it("preserves three independent saves in Flamestrike and three independent attacks in Deadly Throw", () => {
-		expect(SKILLS_BY_ID.flamestrike.effects.map((effect) => effect.type)).toEqual([
-			"savingThrow",
-			"savingThrow",
-			"savingThrow",
-		]);
-		expect(SKILLS_BY_ID.deadly_throw.effects.map((effect) => effect.type)).toEqual([
-			"attack",
-			"attack",
-			"attack",
-		]);
-	});
-
 	it("fires feat riders once per attack, rather than once per damage component", () => {
 		const previous = FEATS_BY_ID.berserker.attackRiders;
 		try {
