@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "deafening_roar",
 	name: "Deafening Roar",
 	description:
-		"Give the enemy disadvantage on attack rolls and reduce their saving throw bonus, each requiring a separate failed Constitution saving throw.",
+		"Give the enemy disadvantage on attack rolls and reduce their saving throw bonus on a failed Constitution saving throw.",
 	icon: "skills/common/deafening_roar.png",
 	pool: "common",
 	kind: "technique",
@@ -30,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "strength" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyStat",

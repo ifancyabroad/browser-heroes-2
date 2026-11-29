@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "horrifying_visage",
 	name: "Horrifying Visage",
 	description:
-		"Give the enemy disadvantage on attack rolls and reduce their damage dealt, each requiring a separate failed Wisdom saving throw.",
+		"Give the enemy disadvantage on attack rolls and reduce their damage dealt on a failed Wisdom saving throw.",
 	icon: "skills/common/horrifying_visage.png",
 	pool: "common",
 	kind: "technique",
@@ -30,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "wisdom",
-				dc: { attribute: "charisma", bonus: 6 },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyDamage",

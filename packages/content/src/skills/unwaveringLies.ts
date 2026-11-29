@@ -3,8 +3,7 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "unwavering_lies",
 	name: "Unwavering Lies",
-	description:
-		"Reduce the enemy's damage dealt and healing, each requiring a separate failed Wisdom saving throw.",
+	description: "Reduce the enemy's damage dealt and healing on a failed Wisdom saving throw.",
 	icon: "skills/unique/unwavering_lies.png",
 	pool: "unique",
 	kind: "spell",
@@ -30,16 +29,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "wisdom",
-				dc: { attribute: "charisma" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyHealing",
