@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "frost_trap",
 	name: "Frost Trap",
 	description:
-		"Deal piercing and cold damage to the enemy. A failed Constitution saving throw also reduces their Initiative.",
+		"Deal piercing and cold damage to the enemy. A failed Dexterity saving throw also reduces their Initiative.",
 	icon: "skills/thief/frost_trap.png",
 	pool: "thief",
 	kind: "technique",
@@ -30,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damage",
@@ -50,16 +40,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyStat",

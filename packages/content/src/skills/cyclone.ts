@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "cyclone",
 	name: "Cyclone",
 	description:
-		"Deal lightning and crushing damage to the enemy. A failed Strength saving throw also stuns them.",
+		"Deal lightning and crushing damage to the enemy. After a failed Constitution saving throw, a failed Strength saving throw also stuns them.",
 	icon: "skills/common/cyclone.png",
 	pool: "common",
 	kind: "spell",
@@ -35,21 +35,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: {
-					base: 8,
-					attribute: "constitution",
-					includeProficiency: true,
-					bonus: 0,
-				},
-			},
-			effects: [
 				{
 					effect: {
 						type: "damage",
@@ -60,22 +45,25 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "strength",
-				dc: { attribute: "constitution" },
-			},
-			effects: [
 				{
 					effect: {
-						type: "applyStatus",
+						type: "savingThrow",
 						target: "enemy",
-						statusId: "stunned",
-						duration: { unit: "turns", value: 1 },
+						check: {
+							attribute: "strength",
+							dc: { attribute: "constitution" },
+						},
+						effects: [
+							{
+								effect: {
+									type: "applyStatus",
+									target: "enemy",
+									statusId: "stunned",
+									duration: { unit: "turns", value: 1 },
+								},
+								onSuccess: "noEffect",
+							},
+						],
 					},
 					onSuccess: "noEffect",
 				},

@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "da_bomb",
 	name: "Da Bomb",
 	description:
-		"Deal crushing and fire damage to the enemy, each halved on a successful Dexterity saving throw. A separate failed Constitution saving throw stuns them for 1 turn.",
+		"Deal crushing and fire damage to the enemy. A failed Dexterity saving throw also stuns them.",
 	icon: "skills/unique/da_bomb.png",
 	pool: "unique",
 	kind: "technique",
@@ -31,16 +31,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damage",
@@ -52,16 +42,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "applyStatus",
