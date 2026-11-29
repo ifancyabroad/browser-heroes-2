@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "cursing_bolt",
 	name: "Cursing Bolt",
 	description:
-		"Make a ranged spell attack that deals necrotic damage. On hit, a failed Wisdom saving throw gives the enemy disadvantage on saving throws for 4 turns.",
+		"Make a ranged spell attack that deals necrotic damage. On hit, a failed Wisdom saving throw gives the enemy disadvantage on saving throws.",
 	icon: "skills/warlock/cursing_bolt.png",
 	pool: "warlock",
 	kind: "spellAttack",

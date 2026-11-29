@@ -3,8 +3,7 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "kick",
 	name: "Kick",
-	description:
-		"Make a melee attack that deals crushing damage and stuns the enemy for 1 turn on hit.",
+	description: "Make a melee attack that deals crushing damage and stuns the enemy on hit.",
 	icon: "skills/thief/kick.png",
 	pool: "thief",
 	kind: "technique",

@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "chill_touch",
 	name: "Chill Touch",
 	description:
-		"Make a melee spell attack that deals cold damage. On hit, a failed Constitution saving throw prevents the enemy from healing for the current battle.",
+		"Make a melee spell attack that deals cold damage. On hit, a failed Constitution saving throw prevents the enemy from healing.",
 	icon: "skills/occultist/chill_touch.png",
 	pool: "occultist",
 	kind: "spellAttack",

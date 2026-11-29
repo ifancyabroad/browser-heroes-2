@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "uppercut",
 	name: "Uppercut",
 	description:
-		"Make a melee attack that deals crushing damage. On hit, a failed Constitution saving throw stuns the enemy for 2 turns.",
+		"Make a melee attack that deals crushing damage. On hit, a failed Constitution saving throw stuns the enemy.",
 	icon: "skills/fighter/uppercut.png",
 	pool: "fighter",
 	kind: "technique",

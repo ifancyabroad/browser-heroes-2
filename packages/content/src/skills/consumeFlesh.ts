@@ -3,8 +3,7 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "consume_flesh",
 	name: "Consume Flesh",
-	description:
-		"Make a melee bite attack that deals piercing damage. On hit, restore your HP with a separate healing roll.",
+	description: "Bite the enemy, dealing piercing damage and restoring your HP on hit.",
 	icon: "skills/unique/consume_flesh.png",
 	pool: "unique",
 	kind: "technique",

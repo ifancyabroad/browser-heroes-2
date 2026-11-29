@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "draining_kiss",
 	name: "Draining Kiss",
 	description:
-		"Deal necrotic damage to the enemy. A separate failed Constitution saving throw also reduces their maximum HP by 50 until the battle ends.",
+		"Deal necrotic damage to the enemy. A failed Constitution saving throw also reduces their maximum HP.",
 	icon: "skills/unique/draining_kiss.png",
 	pool: "unique",
 	kind: "spell",
@@ -32,16 +32,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "charisma" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyStat",

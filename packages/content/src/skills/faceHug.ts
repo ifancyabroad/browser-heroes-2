@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "face_hug",
 	name: "Face Hug",
 	description:
-		"Give the enemy disadvantage on attack rolls, silence them, and deal piercing damage over time for 3 turns, each requiring a separate failed Dexterity saving throw.",
+		"On a failed Dexterity saving throw, give the enemy disadvantage on attack rolls, silence them, and deal piercing damage over time.",
 	icon: "skills/unique/face_hug.png",
 	pool: "unique",
 	kind: "technique",
@@ -30,16 +30,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "applyStatus",
@@ -49,16 +39,6 @@ export default buildSkill({
 					},
 					onSuccess: "noEffect",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damageOverTime",
