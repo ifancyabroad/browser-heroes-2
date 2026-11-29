@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "flamestrike",
 	name: "Flamestrike",
 	description:
-		"Deal radiant and fire damage to the enemy. A failed Constitution saving throw also causes fire damage over time.",
+		"Deal radiant and fire damage to the enemy. A failed Dexterity saving throw also causes fire damage over time.",
 	icon: "skills/cleric/flamestrike.png",
 	pool: "cleric",
 	kind: "prayer",
@@ -42,16 +42,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "wisdom" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "damageOverTime",

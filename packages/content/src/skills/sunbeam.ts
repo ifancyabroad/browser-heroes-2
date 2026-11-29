@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "sunbeam",
 	name: "Sunbeam",
 	description:
-		"Deal radiant damage to the enemy, halved on a successful Constitution saving throw. A separate failed Constitution saving throw gives them disadvantage on attack rolls for 2 turns.",
+		"Deal radiant damage to the enemy. A failed Constitution saving throw also gives them disadvantage on attack rolls.",
 	icon: "skills/common/sunbeam.png",
 	pool: "common",
 	kind: "spell",
@@ -32,16 +32,6 @@ export default buildSkill({
 					},
 					onSuccess: "halfDamage",
 				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "constitution",
-				dc: { attribute: "intelligence" },
-			},
-			effects: [
 				{
 					effect: {
 						type: "modifyRoll",
