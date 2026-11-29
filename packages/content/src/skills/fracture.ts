@@ -13,26 +13,33 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1.25,
 			damageTypeOverride: "piercing",
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: { attribute: "dexterity" },
-					},
 					effects: [
 						{
-							type: "modifyDamageAffinity",
+							type: "savingThrow",
 							target: "enemy",
-							affinity: "vulnerability",
-							operation: "add",
-							damageType: "piercing",
-							duration: { unit: "turns", value: 3 },
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "dexterity" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "modifyDamageAffinity",
+										target: "enemy",
+										affinity: "vulnerability",
+										operation: "add",
+										damageType: "piercing",
+										duration: { unit: "turns", value: 3 },
+									},
+								},
+							],
 						},
 					],
 				},

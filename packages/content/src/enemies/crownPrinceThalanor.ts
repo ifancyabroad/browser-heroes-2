@@ -47,7 +47,6 @@ export default buildEnemy({
 							damageType: "radiant",
 							damageClass: "magical",
 							dice: "3d6",
-							requiresAttackRoll: false,
 						},
 					],
 				},

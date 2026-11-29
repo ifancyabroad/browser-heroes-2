@@ -12,15 +12,23 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

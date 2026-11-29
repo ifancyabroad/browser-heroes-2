@@ -20,20 +20,27 @@ export default buildSkill({
 			attackRange: "melee",
 			dice: "1d10",
 			attribute: "wisdom",
-			requiresAttackRoll: false,
 		},
 		{
-			type: "damageOverTime",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			dice: "1d6",
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						dice: "1d6",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

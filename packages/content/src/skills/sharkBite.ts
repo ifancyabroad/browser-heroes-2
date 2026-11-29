@@ -13,7 +13,7 @@ export default buildSkill({
 	maxUses: 5,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1.5,
 			damageTypeOverride: "piercing",
@@ -29,17 +29,25 @@ export default buildSkill({
 							dice: "2d8",
 						},
 						{
-							type: "damageOverTime",
+							type: "savingThrow",
 							target: "enemy",
-							damageType: "slashing",
-							damageClass: "physical",
-							dice: "2d4",
-							duration: { unit: "turns", value: 3 },
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "noEffect",
 								dc: { attribute: "strength" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "slashing",
+										damageClass: "physical",
+										dice: "2d4",
+										duration: { unit: "turns", value: 3 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},

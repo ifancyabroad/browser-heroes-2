@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import type { AttackRider, Effect, PassiveModifier, SavingThrow } from "@app/content";
+import type { AttackRider, Effect, PassiveModifier, SavingThrowEffect } from "@app/content";
 import { describeEffect } from "../content/effectDescriptions";
 import { formatDuration, formatLabel } from "../content/presentation";
 import { modifierSummary } from "../content/summaries";
@@ -64,7 +63,6 @@ function EffectStep({
 	index?: number;
 }) {
 	const { title, description } = describeEffect(effect);
-	const save = "save" in effect ? effect.save : undefined;
 	const outcome = <p className="effect-description">{description}</p>;
 	return (
 		<>
@@ -84,61 +82,58 @@ function EffectStep({
 					)}
 				</span>
 			</div>
-			{save ? (
-				<SaveGate save={save} target={effect.target} scope="effect">
-					{outcome}
-				</SaveGate>
-			) : (
-				outcome
-			)}
-			{effect.type === "attackDamage" && effect.attackRiders.length > 0 && (
-				<RiderFlow
-					riders={effect.attackRiders}
-					authored={nestedSource(authored, "attackRiders")}
+			{outcome}
+			{effect.type === "savingThrow" && <SaveGate effect={effect} />}
+			{effect.type === "attack" && (
+				<EffectFlow
+					effects={effect.damage}
+					authored={nestedSource(authored, "damage")}
+					nested
 				/>
 			)}
+			{(effect.type === "weaponAttack" || effect.type === "attack") &&
+				effect.attackRiders.length > 0 && (
+					<RiderFlow
+						riders={effect.attackRiders}
+						authored={nestedSource(authored, "attackRiders")}
+					/>
+				)}
 			<AuthoredFields value={authored ?? effect} />
 		</>
 	);
 }
 
-function SaveGate({
-	save,
-	target,
-	scope,
-	children,
-}: {
-	save: SavingThrow;
-	target: string;
-	scope: "rider" | "effect";
-	children: ReactNode;
-}) {
+function SaveGate({ effect }: { effect: SavingThrowEffect }) {
+	const half = effect.effects.filter((entry) => entry.onSuccess === "halfDamage");
 	return (
-		<section className="save-gate" aria-label={`${formatLabel(save.attribute)} saving throw`}>
+		<section
+			className="save-gate"
+			aria-label={formatLabel(effect.check.attribute) + " saving throw"}
+		>
 			<p className="save-heading">
-				{target === "self" ? "Self" : "Enemy"} makes a{" "}
-				<strong>{formatLabel(save.attribute)} save</strong>.
+				{effect.target === "self" ? "Self" : "Enemy"} makes a{" "}
+				<strong>{formatLabel(effect.check.attribute)} save</strong>.
 			</p>
-			<p className="save-scope">
-				{scope === "rider"
-					? "One save for all consequences below."
-					: "Separate save for this effect."}
-			</p>
+			<p className="save-scope">One save for all consequences below.</p>
 			<div className="save-failure" role="group" aria-label="On failed save">
 				<h5>On failed save</h5>
-				{children}
+				<EffectFlow effects={effect.effects.map((entry) => entry.effect)} nested />
 			</div>
-			<p className="save-success">
+			<div className="save-success">
 				<strong>On successful save</strong>
-				<span>
-					{save.onSuccess === "halfDamage"
-						? "Half damage."
-						: scope === "rider"
-							? "No effect — prevents all consequences above."
-							: "No effect."}
-				</span>
-			</p>
-			<AuthoredFields value={save} label="Saving throw details" />
+				{half.length ? (
+					<>
+						<p>Half damage.</p>
+						<EffectFlow effects={half.map((entry) => entry.effect)} nested />
+						{half.length < effect.effects.length && (
+							<p>Other consequences are prevented.</p>
+						)}
+					</>
+				) : (
+					<p>No effect.</p>
+				)}
+			</div>
+			<AuthoredFields value={effect.check} label="Saving throw details" />
 		</section>
 	);
 }
@@ -167,13 +162,7 @@ export function RiderFlow({
 						aria-label={formatLabel(rider.timing)}
 					>
 						<h4>{formatLabel(rider.timing)}</h4>
-						{rider.save ? (
-							<SaveGate save={rider.save} target="enemy" scope="rider">
-								{effects}
-							</SaveGate>
-						) : (
-							effects
-						)}
+						{effects}
 						<AuthoredFields value={authored[index]} label="Authored rider fields" />
 					</section>
 				);

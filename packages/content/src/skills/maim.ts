@@ -13,32 +13,41 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 2,
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: { attribute: "dexterity" },
-					},
 					effects: [
 						{
-							type: "modifyStat",
+							type: "savingThrow",
 							target: "enemy",
-							stat: "initiative",
-							value: -4,
-							duration: { unit: "battles", value: 1 },
-						},
-						{
-							type: "damageOverTime",
-							target: "enemy",
-							damageType: "slashing",
-							damageClass: "physical",
-							dice: "2d4",
-							duration: { unit: "turns", value: 3 },
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "dexterity" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "modifyStat",
+										target: "enemy",
+										stat: "initiative",
+										value: -4,
+										duration: { unit: "battles", value: 1 },
+									},
+								},
+								{
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "slashing",
+										damageClass: "physical",
+										dice: "2d4",
+										duration: { unit: "turns", value: 3 },
+									},
+								},
+							],
 						},
 					],
 				},

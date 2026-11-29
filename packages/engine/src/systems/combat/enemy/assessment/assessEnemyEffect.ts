@@ -35,7 +35,35 @@ export function assessEnemyEffect(input: AssessEnemyEffectInput): EnemySkillCate
 	const target = effect.target === "self" ? enemy : player;
 
 	switch (effect.type) {
-		case "attackDamage":
+		case "savingThrow":
+			return getPreferredSkillCategory(
+				effect.effects.map((entry, index) =>
+					assessEnemyEffect({
+						...input,
+						effect: entry.effect,
+						sourceEffectKey: sourceEffectKey + ":save:" + index,
+					}),
+				),
+			);
+		case "attack": {
+			const categories = effect.damage.map((damage) =>
+				assessEnemyEffect({ ...input, effect: damage }),
+			);
+			effect.attackRiders.forEach((rider, riderIndex) =>
+				rider.effects.forEach((child, index) =>
+					categories.push(
+						assessEnemyEffect({
+							...input,
+							effect: child,
+							sourceEffectKey:
+								sourceEffectKey + ":rider:" + riderIndex + ":effect:" + index,
+						}),
+					),
+				),
+			);
+			return getPreferredSkillCategory(categories);
+		}
+		case "weaponAttack":
 			return assessEnemyWeaponAttack(enemy, player, {
 				effect,
 				source,
@@ -126,9 +154,6 @@ export function assessEnemyEffect(input: AssessEnemyEffectInput): EnemySkillCate
 				!hasActiveSourceEffect(target, source, sourceEffectKey)
 				? "setup"
 				: null;
-
-		case "removeStatus":
-			return null;
 	}
 }
 

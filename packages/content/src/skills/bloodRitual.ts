@@ -26,21 +26,27 @@ export default buildSkill({
 			damageType: "slashing",
 			damageClass: "physical",
 			dice: "1d6",
-			requiresAttackRoll: false,
 		},
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			dice: "10d10",
-			attribute: "intelligence",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						dice: "10d10",
+						attribute: "intelligence",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 	],
 	tags: [],

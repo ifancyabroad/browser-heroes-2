@@ -13,14 +13,22 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "attack",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "10d10",
 			attribute: "strength",
-			requiresAttackRoll: true,
+			proficient: true,
+			damage: [
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "fire",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "10d10",
+					attribute: "strength",
+				},
+			],
+			attackRiders: [],
 		},
 		{
 			type: "applyStatus",

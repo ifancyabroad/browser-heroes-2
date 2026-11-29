@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-
+import { savingThrowEffectSchema } from "@app/content";
 import {
 	formatActiveEffectDetail,
-	formatItemModifier,
-	formatRiderEffect,
+	formatModifier,
+	formatEffect,
 	formatSavingThrow,
 	formatSavingThrowModifier,
-	formatSkillEffect,
 	getActiveEffectTone,
 } from "./effects";
 
@@ -22,19 +21,17 @@ const activeEffectBase = {
 	},
 	duration: { unit: "turns", remaining: 3 },
 } as const;
-
 describe("effect presentation", () => {
 	it("describes percentage healing without a dice roll or attribute bonus", () => {
 		const effect = { type: "heal", target: "self", percent: 0.25 } as const;
-		expect(formatSkillEffect(effect)).toBe("Heal for 25% of maximum health.");
-		expect(formatRiderEffect(effect)).toBe("Heal for 25% of maximum health.");
+		expect(formatEffect(effect)).toBe("Heal for 25% of maximum health.");
 	});
 
 	it("retains dice and attribute details in healing descriptions", () => {
 		const effect = { type: "heal", target: "self", dice: "1d8", attribute: "wisdom" } as const;
-		expect(formatSkillEffect(effect)).toBe("Heal for 1d8 + WIS.");
-		expect(formatRiderEffect(effect)).toBe("Heal for 1d8 + WIS.");
+		expect(formatEffect(effect)).toBe("Heal for 1d8 + WIS.");
 	});
+
 	it.each([
 		["stunned", "Stunned", "negative"],
 		["silenced", "Silenced", "negative"],
@@ -52,8 +49,7 @@ describe("effect presentation", () => {
 			target: "self" as const,
 			duration: { unit: "turns" as const, value: 2 },
 		};
-		expect(formatSkillEffect(effect)).toBe("Hasten yourself for 2 turns.");
-		expect(formatRiderEffect(effect)).toBe("Hasten yourself for 2 turns.");
+		expect(formatEffect(effect)).toBe("Hasten yourself for 2 turns.");
 	});
 
 	it.each([
@@ -65,15 +61,14 @@ describe("effect presentation", () => {
 		["maxHpBonus", "Maximum HP"],
 	] as const)("uses the same full %s label in modifiers and active effects", (stat, label) => {
 		const modifier = { type: "modifyStat", stat, value: 2 } as const;
-		expect(formatItemModifier(modifier)).toBe(`+2 ${label}`);
+		expect(formatModifier(modifier)).toBe(`+2 ${label}`);
 		expect(formatActiveEffectDetail({ ...activeEffectBase, ...modifier })).toBe(`+2 ${label}`);
 		const effect = {
 			...modifier,
 			target: "self",
 			duration: { unit: "turns", value: 3 },
 		} as const;
-		expect(formatSkillEffect(effect)).toBe(`Increase your ${label} by 2 for 3 turns.`);
-		expect(formatRiderEffect(effect)).toBe(`Increase your ${label} by 2 for 3 turns.`);
+		expect(formatEffect(effect)).toBe(`Increase your ${label} by 2 for 3 turns.`);
 	});
 
 	it.each([
@@ -111,9 +106,9 @@ describe("effect presentation", () => {
 		expect(
 			formatActiveEffectDetail({ ...activeEffectBase, ...modifier, operation: "remove" }),
 		).toBe("Fire resistance removed");
-		expect(formatItemModifier(modifier)).toBe("Gain fire resistance");
+		expect(formatModifier(modifier)).toBe("Gain fire resistance");
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				...modifier,
 				target: "self",
 				duration: { unit: "turns", value: 3 },
@@ -153,11 +148,11 @@ describe("effect presentation", () => {
 	});
 
 	it("formats Initiative through the existing stat labels", () => {
-		expect(formatItemModifier({ type: "modifyStat", stat: "initiative", value: 2 })).toBe(
+		expect(formatModifier({ type: "modifyStat", stat: "initiative", value: 2 })).toBe(
 			"+2 Initiative",
 		);
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "modifyStat",
 				target: "self",
 				stat: "initiative",
@@ -169,7 +164,7 @@ describe("effect presentation", () => {
 
 	it("distinguishes typed amplification from added rider damage", () => {
 		expect(
-			formatItemModifier({
+			formatModifier({
 				type: "modifyDamage",
 				damageType: "fire",
 				damageClass: "magical",
@@ -178,13 +173,12 @@ describe("effect presentation", () => {
 			}),
 		).toBe("+2 to magical fire damage dealt");
 		expect(
-			formatRiderEffect({
+			formatEffect({
 				type: "damage",
 				target: "enemy",
 				damageType: "fire",
 				damageClass: "magical",
 				dice: "1d4",
-				requiresAttackRoll: false,
 			}),
 		).toBe("Deal 1d4 fire damage.");
 	});
@@ -192,7 +186,6 @@ describe("effect presentation", () => {
 	it("keeps saving throws concise while identifying both relevant attributes", () => {
 		const save = {
 			attribute: "dexterity" as const,
-			onSuccess: "halfDamage" as const,
 			dc: {
 				base: 11,
 				attribute: "constitution" as const,
@@ -200,46 +193,90 @@ describe("effect presentation", () => {
 				bonus: 3,
 			},
 		};
-
 		expect(formatSavingThrow(save)).toBe("DEX save");
 		expect(formatSavingThrowModifier(save)).toBe("Uses your CON modifier.");
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "damage",
 				target: "enemy",
 				damageType: "fire",
 				damageClass: "magical",
 				dice: "10d6",
-				requiresAttackRoll: false,
-				save,
 			}),
-		).toBe("Deal 10d6 fire damage. DEX save: half damage. Uses your CON modifier.");
+		).toBe("Deal 10d6 fire damage.");
+	});
+
+	it("describes half damage without repeating damage rolls or implying other effects exist", () => {
+		const effect = savingThrowEffectSchema.parse({
+			type: "savingThrow",
+			check: { attribute: "dexterity", dc: { base: 15, includeProficiency: false } },
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						dice: "2d6",
+						damageType: "fire",
+						damageClass: "magical",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
+		});
+		expect(formatEffect(effect)).toBe(
+			"Failed DEX save: deal 2d6 fire damage. Successful save: Half damage. Base DC 15.",
+		);
+	});
+
+	it("identifies which damage is halved when other consequences are prevented", () => {
+		const effect = savingThrowEffectSchema.parse({
+			type: "savingThrow",
+			check: { attribute: "constitution", dc: { base: 15, includeProficiency: false } },
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						dice: "2d6",
+						damageType: "fire",
+						damageClass: "magical",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "silenced",
+						duration: { unit: "turns", value: 2 },
+					},
+				},
+			],
+		});
+		expect(formatEffect(effect)).toBe(
+			"Failed CON save: deal 2d6 fire damage. Silence the enemy for 2 turns. Successful save: Half fire damage; other effects are prevented. Base DC 15.",
+		);
 	});
 
 	it("describes an attribute-free saving throw as a base DC", () => {
 		const save = {
 			attribute: "constitution" as const,
-			onSuccess: "noEffect" as const,
 			dc: {
 				base: 15,
 				includeProficiency: false,
 				bonus: 0,
 			},
 		};
-
 		expect(formatSavingThrowModifier(save)).toBe("Base DC 15.");
 	});
 
 	it("leads negated effects with the failed save", () => {
 		expect(
-			formatSkillEffect({
-				type: "applyStatus",
+			formatEffect({
+				type: "savingThrow",
 				target: "enemy",
-				statusId: "stunned",
-				duration: { unit: "turns", value: 1 },
-				save: {
+				check: {
 					attribute: "constitution",
-					onSuccess: "noEffect",
 					dc: {
 						base: 8,
 						attribute: "dexterity",
@@ -247,20 +284,33 @@ describe("effect presentation", () => {
 						bonus: 0,
 					},
 				},
+				effects: [
+					{
+						effect: {
+							type: "applyStatus",
+							target: "enemy",
+							statusId: "stunned",
+							duration: { unit: "turns", value: 1 },
+						},
+						onSuccess: "noEffect",
+					},
+				],
 			}),
-		).toBe("Failed CON save: stun the enemy for 1 turn. Uses your DEX modifier.");
+		).toBe(
+			"Failed CON save: stun the enemy for 1 turn. Successful save: No effect. Uses your DEX modifier.",
+		);
 	});
 
 	it("describes universal damage and round healing multipliers clearly", () => {
-		expect(formatItemModifier({ type: "modifyDamage", operation: "add", value: 1 })).toBe(
+		expect(formatModifier({ type: "modifyDamage", operation: "add", value: 1 })).toBe(
 			"+1 to all damage dealt",
 		);
-		expect(formatItemModifier({ type: "modifyHealing", multiplier: 1.4 })).toBe("+40% healing");
+		expect(formatModifier({ type: "modifyHealing", multiplier: 1.4 })).toBe("+40% healing");
 	});
 
 	it("describes charged automatic roll outcomes", () => {
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "modifyRoll",
 				target: "enemy",
 				roll: "savingThrow",
@@ -274,7 +324,7 @@ describe("effect presentation", () => {
 
 	it("describes ongoing automatic saves without redundant wording", () => {
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "modifyRoll",
 				target: "self",
 				roll: "savingThrow",
@@ -287,7 +337,7 @@ describe("effect presentation", () => {
 
 	it("uses gain for self roll benefits and receives for enemy roll penalties", () => {
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "modifyRoll",
 				target: "self",
 				roll: "savingThrow",
@@ -296,7 +346,7 @@ describe("effect presentation", () => {
 			}),
 		).toBe("Gain advantage on your saves for 1 battle.");
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "modifyRoll",
 				target: "enemy",
 				roll: "savingThrow",
@@ -305,7 +355,7 @@ describe("effect presentation", () => {
 			}),
 		).toBe("The enemy receives disadvantage on saves for 1 battle.");
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "modifyRoll",
 				target: "self",
 				roll: "savingThrow",
@@ -318,21 +368,29 @@ describe("effect presentation", () => {
 
 	it("describes damage rolls as attacks", () => {
 		expect(
-			formatSkillEffect({
-				type: "damage",
+			formatEffect({
+				type: "attack",
 				target: "enemy",
-				damageType: "piercing",
-				damageClass: "physical",
-				dice: "1d8",
 				attribute: "dexterity",
-				requiresAttackRoll: true,
+				proficient: true,
+				damage: [
+					{
+						type: "damage",
+						target: "enemy",
+						damageType: "piercing",
+						damageClass: "physical",
+						dice: "1d8",
+						attribute: "dexterity",
+					},
+				],
+				attackRiders: [],
 			}),
-		).toBe("Attack for 1d8 + DEX piercing damage.");
+		).toBe("Attack using DEX: Deal 1d8 + DEX piercing damage.");
 	});
 
 	it("describes battle-duration effects with singular and plural labels", () => {
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "modifyStat",
 				target: "self",
 				stat: "armourClass",
@@ -341,7 +399,7 @@ describe("effect presentation", () => {
 			}),
 		).toBe("Increase your Armour Class by 6 for 3 battles.");
 		expect(
-			formatSkillEffect({
+			formatEffect({
 				type: "shield",
 				target: "self",
 				amount: 4,
@@ -367,7 +425,6 @@ describe("effect presentation", () => {
 			roll: "attack" as const,
 			mode: "automaticCritical" as const,
 		};
-
 		expect(formatActiveEffectDetail(effect)).toBe("Automatic critical hits");
 		expect(getActiveEffectTone(effect)).toBe("positive");
 	});

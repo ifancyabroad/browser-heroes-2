@@ -28,31 +28,40 @@ export default buildWeapon({
 	attackRiders: [
 		{
 			timing: "onCrit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "damageOverTime",
+					type: "savingThrow",
 					target: "enemy",
-					damageType: "slashing",
-					damageClass: "physical",
-					dice: "3d4",
-					duration: { unit: "turns", value: 3 },
-				},
-				{
-					type: "modifyDamageAffinity",
-					target: "enemy",
-					affinity: "vulnerability",
-					operation: "add",
-					damageType: "slashing",
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "damageOverTime",
+								target: "enemy",
+								damageType: "slashing",
+								damageClass: "physical",
+								dice: "3d4",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+						{
+							effect: {
+								type: "modifyDamageAffinity",
+								target: "enemy",
+								affinity: "vulnerability",
+								operation: "add",
+								damageType: "slashing",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},

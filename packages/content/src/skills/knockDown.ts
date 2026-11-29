@@ -13,7 +13,7 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			damageTypeOverride: "crushing",
@@ -22,15 +22,23 @@ export default buildSkill({
 					timing: "onHit",
 					effects: [
 						{
-							type: "applyStatus",
+							type: "savingThrow",
 							target: "enemy",
-							statusId: "stunned",
-							duration: { unit: "turns", value: 2 },
-							save: {
+							check: {
 								attribute: "strength",
-								onSuccess: "noEffect",
 								dc: { attribute: "strength" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "applyStatus",
+										target: "enemy",
+										statusId: "stunned",
+										duration: { unit: "turns", value: 2 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},

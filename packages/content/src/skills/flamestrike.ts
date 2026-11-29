@@ -13,45 +13,67 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "radiant",
-			damageClass: "magical",
-			dice: "2d6",
-			attribute: "wisdom",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "radiant",
+						damageClass: "magical",
+						dice: "2d6",
+						attribute: "wisdom",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			dice: "2d6",
-			attribute: "wisdom",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						dice: "2d6",
+						attribute: "wisdom",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "damageOverTime",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			dice: "1d6",
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						dice: "1d6",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

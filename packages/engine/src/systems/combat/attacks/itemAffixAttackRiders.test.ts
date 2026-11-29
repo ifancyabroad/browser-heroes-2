@@ -1,6 +1,5 @@
 import type { AttackRider } from "@app/content";
 import { describe, expect, it } from "vitest";
-
 import { createInitialRngState } from "../../../core/rng";
 import { createTestCombat } from "../../../test/createTestCombat";
 import { resolveBasicAttack } from "./resolveBasicAttack";
@@ -14,7 +13,6 @@ const MULTI_EFFECT_RIDER: AttackRider = {
 			damageType: "lightning",
 			damageClass: "magical",
 			dice: "1d4",
-			requiresAttackRoll: false,
 		},
 		{
 			type: "modifyRoll",
@@ -25,18 +23,15 @@ const MULTI_EFFECT_RIDER: AttackRider = {
 		},
 	],
 };
-
 describe("basic attack riders", () => {
 	it("resolves every effect on a matching rider", () => {
 		const combat = createGuaranteedCriticalCombat(MULTI_EFFECT_RIDER);
 		const initialHp = combat.enemy.currentHp;
-
 		const result = resolveBasicAttack({
 			combat,
 			attackerSide: "player",
 			rngState: createInitialRngState("multi-effect-rider"),
 		});
-
 		expect(result.value.enemy.currentHp).toBeLessThan(initialHp);
 		expect(result.value.enemy.activeEffects).toContainEqual(
 			expect.objectContaining({
@@ -62,7 +57,6 @@ describe("basic attack riders", () => {
 			attackerSide: "player",
 			rngState: createInitialRngState("multi-effect-rider"),
 		});
-
 		expect(
 			secondResult.value.enemy.activeEffects.filter((effect) => effect.type === "modifyRoll"),
 		).toHaveLength(1);
@@ -71,13 +65,11 @@ describe("basic attack riders", () => {
 
 function createGuaranteedCriticalCombat(rider: AttackRider) {
 	const combat = createTestCombat();
-
 	combat.player.basicAttack.attackRiders = [rider];
 	combat.player.combatStats.attackRollBonus = 100;
 	combat.player.combatStats.criticalRangeBonus = 19;
 	combat.enemy.combatStats.armourClass = 0;
-	combat.enemy.maxHp = 10_000;
-	combat.enemy.currentHp = 10_000;
-
+	combat.enemy.maxHp = 10000;
+	combat.enemy.currentHp = 10000;
 	return combat;
 }

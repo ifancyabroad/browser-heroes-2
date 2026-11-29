@@ -38,23 +38,30 @@ export default buildWeapon({
 		},
 		{
 			timing: "onCrit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyDamageAffinity",
+					type: "savingThrow",
 					target: "enemy",
-					affinity: "vulnerability",
-					operation: "add",
-					damageType: "slashing",
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyDamageAffinity",
+								target: "enemy",
+								affinity: "vulnerability",
+								operation: "add",
+								damageType: "slashing",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},

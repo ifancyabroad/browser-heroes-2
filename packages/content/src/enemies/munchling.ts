@@ -49,16 +49,24 @@ export default buildEnemy({
 							dice: "1d8",
 						},
 						{
-							type: "modifyRoll",
+							type: "savingThrow",
 							target: "enemy",
-							roll: "attack",
-							mode: "disadvantage",
-							duration: { unit: "turns", value: 2 },
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "noEffect",
 								dc: { attribute: "strength" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "modifyRoll",
+										target: "enemy",
+										roll: "attack",
+										mode: "disadvantage",
+										duration: { unit: "turns", value: 2 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},

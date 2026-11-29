@@ -18,19 +18,26 @@ export default buildSkill({
 			damageType: "necrotic",
 			damageClass: "magical",
 			dice: "1d6",
-			requiresAttackRoll: false,
 		},
 		{
-			type: "modifyDamage",
+			type: "savingThrow",
 			target: "enemy",
-			operation: "multiply",
-			value: 0.5,
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "charisma" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamage",
+						target: "enemy",
+						operation: "multiply",
+						value: 0.5,
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

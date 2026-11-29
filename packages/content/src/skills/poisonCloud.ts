@@ -13,15 +13,10 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "poison",
-			damageClass: "magical",
-			dice: "4d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "dexterity",
@@ -29,19 +24,39 @@ export default buildSkill({
 					bonus: 3,
 				},
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "poison",
+						damageClass: "magical",
+						dice: "4d6",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "damageOverTime",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "poison",
-			damageClass: "magical",
-			dice: "2d4",
-			duration: { unit: "turns", value: 4 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "poison",
+						damageClass: "magical",
+						dice: "2d4",
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

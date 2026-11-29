@@ -13,30 +13,45 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "1d4",
-			attribute: "dexterity",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "halfDamage",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "physical",
+						attackRange: "melee",
+						dice: "1d4",
+						attribute: "dexterity",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

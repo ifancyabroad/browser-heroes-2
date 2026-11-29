@@ -12,7 +12,7 @@ import {
 	damageClassLabels,
 	itemRarityLabels,
 } from "../../../presentation/labels";
-import { formatItemModifier, getModifierTextClassName } from "../../../presentation/effects";
+import { formatModifier, getModifierTextClassName } from "../../../presentation/effects";
 import { IconLock } from "@tabler/icons-react";
 import {
 	getItemKindLabel,
@@ -287,7 +287,7 @@ function ModifierPreview({ slot }: { slot: TownShopSlotView }) {
 					key={`${modifier.type}-${index}`}
 					className={clsx("min-w-0", getModifierTextClassName(modifier))}
 				>
-					{formatItemModifier(modifier)}
+					{formatModifier(modifier)}
 				</li>
 			))}
 		</ul>

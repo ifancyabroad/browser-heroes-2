@@ -13,15 +13,10 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "lightning",
-			damageClass: "magical",
-			dice: "5d10",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "constitution",
@@ -29,17 +24,24 @@ export default buildSkill({
 					bonus: 0,
 				},
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						dice: "5d10",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "magical",
-			dice: "5d10",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "constitution",
@@ -47,17 +49,37 @@ export default buildSkill({
 					bonus: 0,
 				},
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "magical",
+						dice: "5d10",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "noEffect",
 				dc: { attribute: "constitution" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

@@ -12,32 +12,46 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			attackRange: "ranged",
-			dice: "8d10",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						attackRange: "ranged",
+						dice: "8d10",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			attackRange: "ranged",
-			dice: "8d10",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						attackRange: "ranged",
+						dice: "8d10",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 	],
 	tags: [],

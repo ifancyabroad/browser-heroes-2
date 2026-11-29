@@ -8,7 +8,6 @@ const explosiveEffect = {
 	dice: "3d6",
 	damageType: "fire",
 	damageClass: "other",
-	requiresAttackRoll: false,
 } as const;
 describe("resolveDamageEffect", () => {
 	it("rolls exactly 3d6 with no attack, save, attribute, critical, or level scaling", () => {
@@ -21,14 +20,12 @@ describe("resolveDamageEffect", () => {
 		combat.enemy.combatStats.armourClass = 1000;
 		combat.enemy.combatStats.savingThrowBonus = 1000;
 		const before = structuredClone(combat);
-
 		const result = resolveDamageEffect({
 			combat,
 			actorSide: "player",
 			effect: explosiveEffect,
 			rngState: { value: 0 },
 		});
-
 		// Seed 0 rolls 2, 5, 4; the next RNG state proves no extra checks were rolled.
 		expect(result.rngState).toEqual({ value: 2245583870 });
 		expect(result.value.combat.enemy.currentHp).toBe(89);

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-
-import { modifyRollEffectSchema, type ModifyRollEffect } from "@app/content";
-
+import {
+	modifyRollEffectSchema,
+	savingThrowEffectSchema,
+	type SavingThrowEffect,
+} from "@app/content";
 import { createTestCombatState } from "../../../../test/createTestRunState";
 import { applyTemporaryModifierEffect } from "./applyTemporaryModifierEffect";
+import { resolveOutcomeEffect } from "./resolveOutcomeEffect";
 
 const source = {
 	type: "skill",
@@ -12,35 +15,50 @@ const source = {
 	sourceEffectKey: "effect:0",
 } as const;
 
-describe("applyTemporaryModifierEffect", () => {
+function createEffect(base: number): SavingThrowEffect {
+	return {
+		type: "savingThrow",
+		target: "enemy",
+		check: { attribute: "wisdom", dc: { base, includeProficiency: false, bonus: 0 } },
+		effects: [
+			{
+				effect: {
+					type: "modifyRoll",
+					target: "enemy",
+					roll: "attack",
+					mode: "disadvantage",
+					duration: { unit: "turns", value: 3 },
+				},
+				onSuccess: "noEffect",
+			},
+		],
+	};
+}
+
+describe("temporary modifiers", () => {
 	it("rejects half-damage outcomes for non-damage saving throws", () => {
 		expect(
-			modifyRollEffectSchema.safeParse({
+			savingThrowEffectSchema.safeParse({
 				...createEffect(8),
-				save: { ...createEffect(8).save, onSuccess: "halfDamage" },
+				effects: [{ effect: createEffect(8).effects[0].effect, onSuccess: "halfDamage" }],
 			}).success,
 		).toBe(false);
 	});
 
-	it("allows duration-only automatic outcomes with a compatible roll type", () => {
+	it("allows automatic outcomes only for compatible roll types", () => {
+		const effect = {
+			type: "modifyRoll",
+			target: "enemy",
+			roll: "attack",
+			mode: "automaticFailure",
+			duration: { unit: "turns", value: 3 },
+		};
+		expect(modifyRollEffectSchema.safeParse(effect).success).toBe(true);
 		expect(
 			modifyRollEffectSchema.safeParse({
-				type: "modifyRoll",
-				target: "enemy",
-				roll: "attack",
-				mode: "automaticFailure",
-				duration: { unit: "turns", value: 3 },
-			}).success,
-		).toBe(true);
-
-		expect(
-			modifyRollEffectSchema.safeParse({
-				type: "modifyRoll",
-				target: "enemy",
+				...effect,
 				roll: "savingThrow",
 				mode: "automaticCritical",
-				charges: 1,
-				duration: { unit: "turns", value: 3 },
 			}).success,
 		).toBe(false);
 	});
@@ -52,18 +70,13 @@ describe("applyTemporaryModifierEffect", () => {
 			roll: "attack",
 			mode: "disadvantage",
 		};
-
 		expect(
-			modifyRollEffectSchema.safeParse({
-				...effect,
-				duration: { unit: "battles", value: 2 },
-			}).success,
+			modifyRollEffectSchema.safeParse({ ...effect, duration: { unit: "battles", value: 2 } })
+				.success,
 		).toBe(true);
 		expect(
-			modifyRollEffectSchema.safeParse({
-				...effect,
-				duration: { unit: "battles", value: 0 },
-			}).success,
+			modifyRollEffectSchema.safeParse({ ...effect, duration: { unit: "battles", value: 0 } })
+				.success,
 		).toBe(false);
 		expect(modifyRollEffectSchema.safeParse({ ...effect, durationTurns: 2 }).success).toBe(
 			false,
@@ -86,7 +99,6 @@ describe("applyTemporaryModifierEffect", () => {
 			source,
 			rngState: { value: 0 },
 		});
-
 		expect(result.value.combat.player.activeEffects).toContainEqual(
 			expect.objectContaining({
 				type: "modifyRoll",
@@ -96,63 +108,21 @@ describe("applyTemporaryModifierEffect", () => {
 		);
 	});
 
-	it("does not apply a hostile modifier when its saving throw succeeds", () => {
+	it.each([
+		[1, true],
+		[1000, false],
+	] as const)("gates hostile modifiers with a DC %s saving throw", (base, success) => {
 		const combat = structuredClone(createTestCombatState().combat!);
-		combat.enemy.attributes.wisdom = 30;
-		combat.enemy.savingThrowProficiencies = ["wisdom"];
-
-		const result = applyTemporaryModifierEffect({
+		const result = resolveOutcomeEffect({
 			combat,
 			actorSide: "player",
-			effect: createEffect(1),
+			effect: createEffect(base),
 			source,
 			rngState: { value: 0 },
 		});
-
-		expect(result.value.combat.enemy.activeEffects).toEqual(combat.enemy.activeEffects);
-		expect(result.value.outcomes).toContainEqual(
-			expect.objectContaining({ type: "resisted", targetName: combat.enemy.name }),
-		);
-	});
-
-	it("applies a hostile modifier when its saving throw fails", () => {
-		const combat = structuredClone(createTestCombatState().combat!);
-		combat.enemy.attributes.wisdom = 1;
-		combat.enemy.savingThrowProficiencies = [];
-
-		const result = applyTemporaryModifierEffect({
-			combat,
-			actorSide: "player",
-			effect: createEffect(30),
-			source,
-			rngState: { value: 0 },
-		});
-
-		expect(result.value.combat.enemy.activeEffects).toContainEqual(
-			expect.objectContaining({ type: "modifyRoll", mode: "disadvantage" }),
-		);
-		expect(result.value.outcomes).toContainEqual(
-			expect.objectContaining({ type: "modifier", targetName: combat.enemy.name }),
+		expect(result.value.outcomes[0].type).toBe(success ? "resisted" : "modifier");
+		expect(result.value.combat.enemy.activeEffects.length).toBe(
+			combat.enemy.activeEffects.length + (success ? 0 : 1),
 		);
 	});
 });
-
-function createEffect(dcBase: number): ModifyRollEffect {
-	return {
-		type: "modifyRoll",
-		target: "enemy",
-		roll: "attack",
-		mode: "disadvantage",
-		duration: { unit: "turns", value: 3 },
-		save: {
-			attribute: "wisdom",
-			onSuccess: "noEffect",
-			dc: {
-				base: dcBase,
-				attribute: "strength",
-				includeProficiency: true,
-				bonus: 0,
-			},
-		},
-	};
-}

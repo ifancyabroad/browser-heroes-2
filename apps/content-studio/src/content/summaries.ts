@@ -1,4 +1,10 @@
-import type { AttackRider, HealEffect, PassiveModifier, RiderEffect } from "@app/content";
+import type {
+	AttackRider,
+	HealEffect,
+	PassiveModifier,
+	OutcomeEffect,
+	SavingThrowEffect,
+} from "@app/content";
 
 import { formatDuration } from "./presentation";
 
@@ -55,12 +61,13 @@ function formatModifier(modifier: PassiveModifier): string {
 
 function formatRider(rider: AttackRider) {
 	const effects = rider.effects.map(formatRiderEffect).join(" + ");
-	const save = rider.save ? ` · ${rider.save.attribute.toUpperCase()} save` : "";
-	return `${timingLabels[rider.timing]}: ${effects}${save}`;
+	return `${timingLabels[rider.timing]}: ${effects}`;
 }
 
-function formatRiderEffect(effect: RiderEffect): string {
+function formatRiderEffect(effect: OutcomeEffect): string {
 	switch (effect.type) {
+		case "savingThrow":
+			return formatSavingThrowEffect(effect);
 		case "damage":
 			return `${effect.dice} ${effect.damageType}`;
 		case "heal":
@@ -86,6 +93,19 @@ function formatRiderEffect(effect: RiderEffect): string {
 		case "shield":
 			return `${effect.amount} shield · ${formatDuration(effect.duration)}`;
 	}
+}
+
+function formatSavingThrowEffect(effect: SavingThrowEffect): string {
+	const effects = effect.effects
+		.map((entry) => {
+			const description = formatRiderEffect(entry.effect);
+			return entry.onSuccess === "halfDamage"
+				? `${description} (half on success)`
+				: description;
+		})
+		.join(" + ");
+
+	return `${effects} · ${effect.check.attribute.toUpperCase()} save`;
 }
 
 function formatHealEffect(effect: HealEffect): string {

@@ -36,7 +36,6 @@ export default buildWeapon({
 					damageType: "radiant",
 					damageClass: "magical",
 					dice: "2d6",
-					requiresAttackRoll: false,
 				},
 			],
 		},

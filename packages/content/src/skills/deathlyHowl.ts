@@ -13,30 +13,45 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			dice: "6d6",
-			attribute: "constitution",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "halfDamage",
 				dc: { attribute: "constitution" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						dice: "6d6",
+						attribute: "constitution",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "modifyRoll",
+			type: "savingThrow",
 			target: "enemy",
-			roll: "attack",
-			mode: "disadvantage",
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "constitution" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyRoll",
+						target: "enemy",
+						roll: "attack",
+						mode: "disadvantage",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

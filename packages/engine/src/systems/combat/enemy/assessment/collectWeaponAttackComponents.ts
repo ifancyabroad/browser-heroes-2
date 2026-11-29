@@ -1,9 +1,9 @@
 import type {
-	AttackDamageEffect,
+	WeaponAttackEffect,
 	AttackRider,
 	DamageType,
 	FeatId,
-	RiderEffect,
+	OutcomeEffect,
 	SkillId,
 } from "@app/content";
 import type { CombatantBasicAttack, CombatantState } from "../../../../schemas";
@@ -17,14 +17,14 @@ export type EnemyEffectSource =
 type WeaponAttackComponents = {
 	damageTypes: DamageType[];
 	riderEffects: {
-		effect: RiderEffect;
+		effect: OutcomeEffect;
 		source: EnemyEffectSource;
 		sourceEffectKey: string;
 	}[];
 };
 
 export type WeaponSkillEffect = {
-	effect: AttackDamageEffect;
+	effect: WeaponAttackEffect;
 	source: EnemyEffectSource;
 	sourceEffectKey: string;
 };
@@ -39,10 +39,6 @@ export function collectWeaponAttackComponents(
 	if (enemy.offHandBasicAttack) {
 		damageTypes.push(enemy.offHandBasicAttack.damage.type);
 	}
-	if (skill?.effect.extraDamageType) {
-		damageTypes.push(skill.effect.extraDamageType);
-	}
-
 	const attackRiders = getWeaponAttacks(enemy).flatMap(({ attack, sourceKey }) =>
 		attack.attackRiders.map(
 			(rider, riderIndex): ResolvedRider => ({

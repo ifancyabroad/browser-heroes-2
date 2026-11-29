@@ -4,7 +4,7 @@ import {
 	damageClassLabels,
 	itemRarityLabels,
 } from "../../presentation/labels";
-import { formatItemModifier, getModifierTextClassName } from "../../presentation/effects";
+import { formatModifier, getModifierTextClassName } from "../../presentation/effects";
 import {
 	groupItemModifiers,
 	getItemKindLabel,
@@ -58,7 +58,7 @@ export function ItemTooltipContent({ item }: ItemTooltipContentProps) {
 									key={`${modifier.type}-${index}`}
 									className={getModifierTextClassName(modifier)}
 								>
-									{formatItemModifier(modifier)}
+									{formatModifier(modifier)}
 								</li>
 							))}
 						</ul>

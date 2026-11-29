@@ -13,31 +13,46 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			attackRange: "ranged",
-			dice: "3d8",
-			attribute: "intelligence",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						attackRange: "ranged",
+						dice: "3d8",
+						attribute: "intelligence",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "modifyRoll",
+			type: "savingThrow",
 			target: "enemy",
-			roll: "savingThrow",
-			mode: "disadvantage",
-			duration: { unit: "turns", value: 4 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyRoll",
+						target: "enemy",
+						roll: "savingThrow",
+						mode: "disadvantage",
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

@@ -28,45 +28,59 @@ export default buildWeapon({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "damageOverTime",
+					type: "savingThrow",
 					target: "enemy",
-					damageType: "poison",
-					damageClass: "magical",
-					dice: "2d4",
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "damageOverTime",
+								target: "enemy",
+								damageType: "poison",
+								damageClass: "magical",
+								dice: "2d4",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},
 		{
 			timing: "onCrit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyDamageAffinity",
+					type: "savingThrow",
 					target: "enemy",
-					affinity: "vulnerability",
-					operation: "add",
-					damageType: "poison",
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyDamageAffinity",
+								target: "enemy",
+								affinity: "vulnerability",
+								operation: "add",
+								damageType: "poison",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},

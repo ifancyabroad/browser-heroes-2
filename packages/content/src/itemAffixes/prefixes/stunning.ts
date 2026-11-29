@@ -24,21 +24,28 @@ export default buildItemAffix({
 	attackRiders: [
 		{
 			timing: "onCrit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 17,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "applyStatus",
+					type: "savingThrow",
 					target: "enemy",
-					statusId: "stunned",
-					duration: { unit: "turns", value: 1 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 17,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "applyStatus",
+								target: "enemy",
+								statusId: "stunned",
+								duration: { unit: "turns", value: 1 },
+							},
+						},
+					],
 				},
 			],
 		},

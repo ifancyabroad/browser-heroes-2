@@ -13,30 +13,45 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "other",
-			dice: "12d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "constitution" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "other",
+						dice: "12d6",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "damageOverTime",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "other",
-			dice: "1d6",
-			duration: { unit: "turns", value: 2 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "constitution" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "other",
+						dice: "1d6",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

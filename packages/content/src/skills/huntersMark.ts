@@ -20,17 +20,25 @@ export default buildSkill({
 			duration: { unit: "battles", value: 1 },
 		},
 		{
-			type: "modifyDamageAffinity",
+			type: "savingThrow",
 			target: "enemy",
-			affinity: "vulnerability",
-			operation: "add",
-			damageType: "piercing",
-			duration: { unit: "battles", value: 1 },
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamageAffinity",
+						target: "enemy",
+						affinity: "vulnerability",
+						operation: "add",
+						damageType: "piercing",
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

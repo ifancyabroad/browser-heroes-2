@@ -12,19 +12,26 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "lightning",
-			damageClass: "magical",
-			attackRange: "ranged",
-			dice: "3d10",
-			attribute: "intelligence",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						attackRange: "ranged",
+						dice: "3d10",
+						attribute: "intelligence",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 	],
 	tags: [],

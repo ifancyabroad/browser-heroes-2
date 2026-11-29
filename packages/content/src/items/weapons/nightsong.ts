@@ -41,7 +41,6 @@ export default buildWeapon({
 					damageType: "necrotic",
 					damageClass: "magical",
 					dice: "1d8",
-					requiresAttackRoll: false,
 				},
 			],
 		},

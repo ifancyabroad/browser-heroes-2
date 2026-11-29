@@ -1,10 +1,6 @@
 import type { AttackRider } from "@app/content";
 import { Badge } from "../Badge";
-import {
-	formatRiderEffect,
-	formatSavingThrow,
-	formatSavingThrowModifier,
-} from "../../presentation/effects";
+import { formatEffect } from "../../presentation/effects";
 
 type AttackRiderTooltipListProps = {
 	riders: readonly AttackRider[];
@@ -14,40 +10,19 @@ export function AttackRiderTooltipList({ riders }: AttackRiderTooltipListProps) 
 	return (
 		<ul className="grid gap-1">
 			{riders.map((rider, riderIndex) => (
-				<AttackRiderTooltipItem
-					key={`${rider.timing}-${riderIndex}`}
-					rider={rider}
-					index={riderIndex}
-				/>
+				<AttackRiderTooltipItem key={`${rider.timing}-${riderIndex}`} rider={rider} />
 			))}
 		</ul>
 	);
 }
 
-function AttackRiderTooltipItem({ rider, index }: { rider: AttackRider; index: number }) {
+function AttackRiderTooltipItem({ rider }: { rider: AttackRider }) {
 	const trigger = rider.timing === "onHit" ? "On hit" : "On crit";
-	const effects = rider.effects.map(formatRiderEffect).join(" ");
-	const effectText = formatSavedRiderEffects(rider, effects);
+	const effects = rider.effects.map(formatEffect).join(" ");
 
 	return (
-		<li key={`${rider.timing}-${index}`}>
-			<Badge label={trigger} className="text-primary" /> <span>{effectText}</span>
+		<li>
+			<Badge label={trigger} className="text-primary" /> <span>{effects}</span>
 		</li>
 	);
-}
-
-function formatSavedRiderEffects(rider: AttackRider, effects: string) {
-	if (!rider.save) {
-		return effects;
-	}
-
-	if (rider.save.onSuccess === "noEffect") {
-		return `Failed ${formatSavingThrow(rider.save)}: ${lowercaseFirst(effects)} ${formatSavingThrowModifier(rider.save)}`;
-	}
-
-	return `${effects} ${formatSavingThrow(rider.save)}: half damage. ${formatSavingThrowModifier(rider.save)}`;
-}
-
-function lowercaseFirst(value: string) {
-	return `${value.charAt(0).toLowerCase()}${value.slice(1)}`;
 }

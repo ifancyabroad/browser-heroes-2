@@ -17,7 +17,6 @@ export default buildSkill({
 			damageType: "radiant",
 			damageClass: "magical",
 			dice: "3d12",
-			requiresAttackRoll: false,
 		},
 	],
 	tags: [],

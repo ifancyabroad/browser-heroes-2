@@ -28,44 +28,58 @@ export default buildWeapon({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyStat",
+					type: "savingThrow",
 					target: "enemy",
-					stat: "armourClass",
-					value: -2,
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyStat",
+								target: "enemy",
+								stat: "armourClass",
+								value: -2,
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},
 		{
 			timing: "onCrit",
-			save: {
-				attribute: "constitution",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyDamageAffinity",
+					type: "savingThrow",
 					target: "enemy",
-					affinity: "vulnerability",
-					operation: "add",
-					damageType: "crushing",
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "constitution",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyDamageAffinity",
+								target: "enemy",
+								affinity: "vulnerability",
+								operation: "add",
+								damageType: "crushing",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},

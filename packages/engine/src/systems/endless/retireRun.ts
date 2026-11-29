@@ -1,6 +1,6 @@
 import type { EngineResult, RunState } from "../../schemas";
 import { failureResult, successResult } from "../../core/result";
-import { isFinalBossVictory } from "../endless/endlessProgression";
+import { isFinalBossVictory } from "./endlessProgression";
 
 export function retireRun(state: RunState): EngineResult {
 	if (

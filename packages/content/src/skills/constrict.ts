@@ -13,16 +13,10 @@ export default buildSkill({
 	maxUses: 5,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "4d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "strength",
@@ -30,30 +24,59 @@ export default buildSkill({
 					bonus: 3,
 				},
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "physical",
+						attackRange: "melee",
+						dice: "4d8",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "modifyStat",
+			type: "savingThrow",
 			target: "enemy",
-			stat: "armourClass",
-			value: -4,
-			duration: { unit: "turns", value: 4 },
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "noEffect",
 				dc: { attribute: "strength" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "armourClass",
+						value: -4,
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
-			type: "modifyStat",
+			type: "savingThrow",
 			target: "enemy",
-			stat: "initiative",
-			value: -4,
-			duration: { unit: "turns", value: 4 },
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "noEffect",
 				dc: { attribute: "strength" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "initiative",
+						value: -4,
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

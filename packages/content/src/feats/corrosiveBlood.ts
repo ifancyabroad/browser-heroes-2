@@ -33,21 +33,29 @@ export default buildFeat({
 					dice: "2d4",
 				},
 				{
-					type: "modifyStat",
+					type: "savingThrow",
 					target: "enemy",
-					stat: "armourClass",
-					value: -2,
-					duration: {
-						unit: "turns",
-						value: 2,
-					},
-					save: {
+					check: {
 						attribute: "constitution",
 						dc: {
 							attribute: "constitution",
 						},
-						onSuccess: "noEffect",
 					},
+					effects: [
+						{
+							effect: {
+								type: "modifyStat",
+								target: "enemy",
+								stat: "armourClass",
+								value: -2,
+								duration: {
+									unit: "turns",
+									value: 2,
+								},
+							},
+							onSuccess: "noEffect",
+						},
+					],
 				},
 			],
 		},

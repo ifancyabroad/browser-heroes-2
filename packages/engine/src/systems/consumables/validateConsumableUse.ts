@@ -2,6 +2,8 @@ import { CONSUMABLES_BY_ID, type ConsumableId } from "@app/content";
 import type { CombatState, EngineErrorCode, HeroState } from "../../schemas";
 import { canTargetCombatant } from "../combat/combatants/canTargetCombatant";
 
+import { effectTargetsEnemy } from "../combat/effects/targeting/effectTargetsEnemy";
+
 type ValidateConsumableUseResult = { ok: true } | { ok: false; error: EngineErrorCode };
 
 export function validateConsumableUse(
@@ -16,7 +18,7 @@ export function validateConsumableUse(
 		return { ok: false, error: "NO_CONSUMABLES_AVAILABLE" };
 	}
 	if (
-		CONSUMABLES_BY_ID[consumableType].effects.some((effect) => effect.target === "enemy") &&
+		CONSUMABLES_BY_ID[consumableType].effects.some(effectTargetsEnemy) &&
 		!canTargetCombatant(combat.player, combat.enemy)
 	) {
 		return { ok: false, error: "TARGET_NOT_AVAILABLE" };

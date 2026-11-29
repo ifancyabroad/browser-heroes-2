@@ -13,24 +13,31 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: { attribute: "dexterity" },
-					},
 					effects: [
 						{
-							type: "modifyRoll",
+							type: "savingThrow",
 							target: "enemy",
-							roll: "attack",
-							mode: "disadvantage",
-							duration: { unit: "turns", value: 4 },
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "dexterity" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "modifyRoll",
+										target: "enemy",
+										roll: "attack",
+										mode: "disadvantage",
+										duration: { unit: "turns", value: 4 },
+									},
+								},
+							],
 						},
 					],
 				},

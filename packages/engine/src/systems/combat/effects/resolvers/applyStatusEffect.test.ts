@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTestCombat } from "../../../../test/createTestCombat";
 import { formatActionOutcome } from "../../logs/formatActionLog";
-import { applyStatusEffect } from "./applyStatusEffect";
+import { resolveOutcomeEffect } from "./resolveOutcomeEffect";
 import { hasActiveStatus } from "../statuses/hasActiveStatus";
 
 const skillSource = {
@@ -10,11 +10,10 @@ const skillSource = {
 	sourceName: "Test status",
 	sourceEffectKey: "effect:0",
 } as const;
-
 describe("shared status application", () => {
 	it("applies Haste to an enemy acting on itself", () => {
 		const combat = createTestCombat();
-		const result = applyStatusEffect({
+		const result = resolveOutcomeEffect({
 			combat,
 			actorSide: "enemy",
 			source: skillSource,
@@ -36,21 +35,29 @@ describe("shared status application", () => {
 		["haste", "hastened"],
 	] as const)("resists %s using the correct wording", (statusId, adjective) => {
 		const combat = createTestCombat();
-		const result = applyStatusEffect({
+		const result = resolveOutcomeEffect({
 			combat,
 			actorSide: "player",
 			source: skillSource,
 			rngState: { value: 0 },
 			effect: {
-				type: "applyStatus",
+				type: "savingThrow",
 				target: "enemy",
-				statusId,
-				duration: { unit: "turns", value: 2 },
-				save: {
+				check: {
 					attribute: "wisdom",
-					onSuccess: "noEffect",
 					dc: { base: 0, includeProficiency: false, bonus: 0 },
 				},
+				effects: [
+					{
+						effect: {
+							type: "applyStatus",
+							target: "enemy",
+							statusId,
+							duration: { unit: "turns", value: 2 },
+						},
+						onSuccess: "noEffect",
+					},
+				],
 			},
 		});
 		expect(result.value.combat.enemy.activeEffects).toEqual([]);
@@ -68,17 +75,25 @@ describe("shared status application", () => {
 		(statusId, adjective, name) => {
 			const combat = createTestCombat();
 			const effect = {
-				type: "applyStatus" as const,
+				type: "savingThrow" as const,
 				target: "enemy" as const,
-				statusId,
-				duration: { unit: "turns" as const, value: 2 },
-				save: {
+				check: {
 					attribute: "wisdom" as const,
-					onSuccess: "noEffect" as const,
 					dc: { base: 1000, includeProficiency: false, bonus: 0 },
 				},
+				effects: [
+					{
+						effect: {
+							type: "applyStatus" as const,
+							target: "enemy" as const,
+							statusId,
+							duration: { unit: "turns" as const, value: 2 },
+						},
+						onSuccess: "noEffect" as const,
+					},
+				],
 			};
-			const first = applyStatusEffect({
+			const first = resolveOutcomeEffect({
 				combat,
 				actorSide: "player",
 				source: skillSource,
@@ -89,7 +104,7 @@ describe("shared status application", () => {
 			expect(formatActionOutcome(first.value.outcomes[0]).message).toBe(
 				`Test enemy is ${adjective} for 2 turns.`,
 			);
-			const second = applyStatusEffect({
+			const second = resolveOutcomeEffect({
 				combat: first.value.combat,
 				actorSide: "player",
 				source: skillSource,

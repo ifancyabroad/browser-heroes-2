@@ -13,7 +13,7 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			damageTypeOverride: "crushing",
@@ -32,18 +32,25 @@ export default buildSkill({
 				},
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: { attribute: "strength" },
-					},
 					effects: [
 						{
-							type: "modifyStat",
+							type: "savingThrow",
 							target: "enemy",
-							stat: "initiative",
-							value: -2,
-							duration: { unit: "turns", value: 2 },
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "strength" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "modifyStat",
+										target: "enemy",
+										stat: "initiative",
+										value: -2,
+										duration: { unit: "turns", value: 2 },
+									},
+								},
+							],
 						},
 					],
 				},

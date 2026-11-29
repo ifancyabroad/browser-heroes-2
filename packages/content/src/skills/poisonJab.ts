@@ -13,37 +13,46 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: {
-							attribute: "dexterity",
-						},
-					},
 					effects: [
 						{
-							type: "damage",
+							type: "savingThrow",
 							target: "enemy",
-							damageType: "poison",
-							damageClass: "other",
-							dice: "1d4",
-						},
-						{
-							type: "damageOverTime",
-							target: "enemy",
-							damageType: "poison",
-							damageClass: "other",
-							dice: "1d4",
-							duration: {
-								unit: "turns",
-								value: 2,
+							check: {
+								attribute: "constitution",
+								dc: {
+									attribute: "dexterity",
+								},
 							},
+							effects: [
+								{
+									effect: {
+										type: "damage",
+										target: "enemy",
+										damageType: "poison",
+										damageClass: "other",
+										dice: "1d4",
+									},
+								},
+								{
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "poison",
+										damageClass: "other",
+										dice: "1d4",
+										duration: {
+											unit: "turns",
+											value: 2,
+										},
+									},
+								},
+							],
 						},
 					],
 				},

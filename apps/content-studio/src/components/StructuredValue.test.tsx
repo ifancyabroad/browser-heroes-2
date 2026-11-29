@@ -6,7 +6,7 @@ import { StructuredValue } from "./StructuredValue";
 describe("structured mechanics", () => {
 	it("uses the behaviour view for riders nested inside generic combat data", () => {
 		const ravage = skills.find((skill) => skill.id === "ravage")!;
-		const weapon = ravage.effects.find((effect) => effect.type === "attackDamage")!;
+		const weapon = ravage.effects.find((effect) => effect.type === "weaponAttack")!;
 		render(
 			<StructuredValue
 				value={{ combat: { attack: { attackRiders: weapon.attackRiders } } }}

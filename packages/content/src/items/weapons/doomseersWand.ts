@@ -29,44 +29,58 @@ export default buildWeapon({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "wisdom",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyRoll",
+					type: "savingThrow",
 					target: "enemy",
-					roll: "attack",
-					mode: "disadvantage",
-					duration: { unit: "turns", value: 2 },
+					check: {
+						attribute: "wisdom",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyRoll",
+								target: "enemy",
+								roll: "attack",
+								mode: "disadvantage",
+								duration: { unit: "turns", value: 2 },
+							},
+						},
+					],
 				},
 			],
 		},
 		{
 			timing: "onCrit",
-			save: {
-				attribute: "wisdom",
-				dc: {
-					base: 18,
-					includeProficiency: false,
-					bonus: 0,
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyDamageAffinity",
+					type: "savingThrow",
 					target: "enemy",
-					affinity: "vulnerability",
-					operation: "add",
-					damageType: "necrotic",
-					duration: { unit: "turns", value: 3 },
+					check: {
+						attribute: "wisdom",
+						dc: {
+							base: 18,
+							includeProficiency: false,
+							bonus: 0,
+						},
+					},
+					effects: [
+						{
+							effect: {
+								type: "modifyDamageAffinity",
+								target: "enemy",
+								affinity: "vulnerability",
+								operation: "add",
+								damageType: "necrotic",
+								duration: { unit: "turns", value: 3 },
+							},
+						},
+					],
 				},
 			],
 		},

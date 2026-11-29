@@ -1,5 +1,5 @@
 import { selectAvailableActions } from "../../../selectors/selectAvailableActions";
-import type { RiderEffect } from "@app/content";
+import type { OutcomeEffect } from "@app/content";
 import { describe, expect, it } from "vitest";
 import { applyAction } from "../../../actions";
 import type { CombatantSide, EngineAction, RunState } from "../../../schemas";
@@ -43,7 +43,7 @@ function createRoundState(enemyInitiative = 11) {
 	return state;
 }
 
-function addRider(state: RunState, side: CombatantSide, ...effects: RiderEffect[]) {
+function addRider(state: RunState, side: CombatantSide, ...effects: OutcomeEffect[]) {
 	state.combat![side].basicAttack.attackRiders.push({ timing: "onHit", effects });
 }
 
@@ -58,12 +58,12 @@ function attackOrder(state: RunState, turnNumber = 1) {
 const attack = { type: "PLAYER_BASIC_ATTACK" } as const;
 const skill = { type: "PLAYER_USE_SKILL", skillId: "armour" } as const;
 const potion = { type: "PLAYER_USE_CONSUMABLE", consumableType: "healingPotion" } as const;
-
 const explosivePotion = {
 	type: "PLAYER_USE_CONSUMABLE",
 	consumableType: "explosivePotion",
 } as const;
 const speedPotion = { type: "PLAYER_USE_CONSUMABLE", consumableType: "speedPotion" } as const;
+
 function createConsumableRoundState(
 	consumableType: "speedPotion" | "explosivePotion",
 	enemyFirst = false,
@@ -81,7 +81,6 @@ describe("resolveCombatRound", () => {
 		[11, ["enemy", "player"]],
 	])("orders Initiative 10 against %i", (initiative, expected) => {
 		const result = applyAction(createRoundState(initiative), attack);
-
 		expect(result.ok).toBe(true);
 		expect(attackOrder(result.state)).toEqual(expected);
 		expect(result.state.combat).toMatchObject({ activeActor: "player", turnNumber: 2 });
@@ -100,11 +99,8 @@ describe("resolveCombatRound", () => {
 			value,
 			duration: { unit: "turns", value: 2 },
 		});
-
 		const first = applyAction(state, attack);
-
 		const second = applyAction(first.state, attack);
-
 		expect(attackOrder(first.state)).toEqual(
 			value > 0 ? ["enemy", "player"] : ["player", "enemy"],
 		);
@@ -115,7 +111,6 @@ describe("resolveCombatRound", () => {
 
 	it("supports Initiative skill effects and keeps the current order when the buff expires", () => {
 		const state = createRoundState();
-
 		const buff = resolveSkillEffects({
 			combat: state.combat!,
 			actorSide: "player",
@@ -134,16 +129,12 @@ describe("resolveCombatRound", () => {
 		});
 		state.combat = buff.value;
 		state.rngState = buff.rngState;
-
 		const first = applyAction(state, attack);
-
 		expect(attackOrder(first.state)).toEqual(["player", "enemy"]);
 		expect(
 			first.state.combat!.player.activeEffects.some((effect) => effect.type === "modifyStat"),
 		).toBe(false);
-
 		const second = applyAction(first.state, attack);
-
 		expect(attackOrder(second.state, 2)).toEqual(["enemy", "player"]);
 	});
 
@@ -160,9 +151,7 @@ describe("resolveCombatRound", () => {
 				statusId: "stunned",
 				duration: { unit: "turns", value: 1 },
 			});
-
 			const result = applyAction(state, action);
-
 			expect(result.ok).toBe(true);
 			expect(result.state.combat!.status).toBe("active");
 			expect(attackOrder(result.state)).toEqual(["enemy"]);
@@ -191,7 +180,6 @@ describe("resolveCombatRound", () => {
 			).toBe(false);
 		},
 	);
-
 	it("falls back to a basic attack when the faster enemy silences a selected skill", () => {
 		const state = createRoundState();
 		state.combat!.enemy.currentHp = 1;
@@ -201,9 +189,7 @@ describe("resolveCombatRound", () => {
 			statusId: "silenced",
 			duration: { unit: "turns", value: 1 },
 		});
-
 		const result = applyAction(state, skill);
-
 		expect(attackOrder(result.state)).toEqual(["enemy", "player"]);
 		expect(result.state.combat!.player.skills).toEqual(state.combat!.player.skills);
 		expect(result.events.some((event) => event.type === "SKILL_USED")).toBe(false);
@@ -223,11 +209,8 @@ describe("resolveCombatRound", () => {
 			dice: "1d4",
 			damageType: "necrotic",
 			damageClass: "magical",
-			requiresAttackRoll: false,
 		});
-
 		const result = applyAction(state, attack);
-
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
 				finishingPlayerAction: { type: "basic_attack", targetStartedAtFullHp: false },
@@ -243,9 +226,7 @@ describe("resolveCombatRound", () => {
 			statusId: "stunned",
 			duration: { unit: "turns", value: 1 },
 		});
-
 		const result = applyAction(state, attack);
-
 		expect(attackOrder(result.state)).toEqual(["player"]);
 		expect(result.state.combat!.log).toContainEqual(
 			expect.objectContaining({ actor: "enemy", eventType: "turn_skipped" }),
@@ -257,7 +238,6 @@ describe("resolveCombatRound", () => {
 
 	it("leaves an explicit skip unchanged when the enemy acts first", () => {
 		const result = applyAction(createRoundState(), { type: "PLAYER_SKIP_TURN" });
-
 		expect(attackOrder(result.state)).toEqual(["enemy"]);
 		expect(result.state.combat!.log).toContainEqual(
 			expect.objectContaining({
@@ -270,15 +250,12 @@ describe("resolveCombatRound", () => {
 
 	it("consumes a skill charge and emits one usage event only when the skill resolves", () => {
 		const result = applyAction(createRoundState(), skill);
-
 		expect(result.ok).toBe(true);
 		expect(result.state.combat!.player.skills[0].chargesRemaining).toBe(1);
 		expect(result.events.filter((event) => event.type === "SKILL_USED")).toHaveLength(1);
-
 		const buff = result.state.combat!.player.activeEffects.find(
 			(effect) => effect.type === "modifyStat",
 		);
-
 		expect(buff?.duration).toEqual({ unit: "battles", remaining: 5 });
 	});
 
@@ -291,7 +268,6 @@ describe("resolveCombatRound", () => {
 				? total + outcome.hpDamage
 				: total;
 		}, 0);
-
 		expect(result.ok).toBe(true);
 		expect(damageTaken).toBeGreaterThan(0);
 		expect(player.currentHp).toBe(player.maxHp);
@@ -315,9 +291,7 @@ describe("resolveCombatRound", () => {
 				state.hero.consumables[action.consumableType] = 2;
 			}
 			state.combat!.player.currentHp = 1;
-
 			const result = applyAction(state, action);
-
 			expect(result.state.phase).toBe("dead");
 			expect(result.ok).toBe(true);
 			expect(result.state.combat!.status).toBe("enemy_won");
@@ -337,13 +311,10 @@ describe("resolveCombatRound", () => {
 			]);
 		},
 	);
-
 	it.each([9, 11])("awards victory once with enemy Initiative %i", (initiative) => {
 		const state = createRoundState(initiative);
 		state.combat!.enemy.currentHp = 1;
-
 		const result = applyAction(state, attack);
-
 		expect(result.ok).toBe(true);
 		expect(result.state.kills).toBe(state.kills + 1);
 		expect(result.events.filter((event) => event.type === "COMBAT_ENDED")).toEqual([
@@ -379,15 +350,12 @@ describe("resolveCombatRound", () => {
 					sourceEffectKey: "dot",
 				},
 			});
-
 			const result = applyAction(state, attack);
-
 			expect(attackOrder(result.state)).toEqual([side]);
 			expect(result.state.combat!.status).toBe(
 				side === "player" ? "enemy_won" : "player_won",
 			);
 			expect(result.events.filter((event) => event.type === "COMBAT_ENDED")).toHaveLength(1);
-
 			if (side === "enemy") {
 				expect(result.events).toContainEqual(
 					expect.objectContaining({ finishingPlayerAction: null }),
@@ -395,7 +363,6 @@ describe("resolveCombatRound", () => {
 			}
 		},
 	);
-
 	it("does not advance a newly applied self effect on the action that applies it", () => {
 		const state = createRoundState();
 		state.combat!.enemy.currentHp = 50;
@@ -405,13 +372,10 @@ describe("resolveCombatRound", () => {
 			dice: "1d4",
 			duration: { unit: "turns", value: 2 },
 		});
-
 		const result = applyAction(state, attack);
-
 		const effect = result.state.combat!.enemy.activeEffects.find(
 			(effect) => effect.type === "healOverTime",
 		);
-
 		expect(effect?.duration).toEqual({ unit: "turns", remaining: 2 });
 		expect(
 			result.state.combat!.log.some(
@@ -427,15 +391,11 @@ describe("resolveCombatRound", () => {
 		const state = createRoundState();
 		const original = structuredClone(state);
 		const invalid: EngineAction = { type: "PLAYER_USE_SKILL", skillId: "heavy_strike" };
-
 		const result = applyAction(state, invalid);
-
 		expect(result.ok).toBe(false);
 		expect(result.state).toEqual(original);
-
 		const first = applyAction(state, attack);
 		const second = applyAction(state, attack);
-
 		expect(first.ok).toBe(true);
 		expect(second.ok).toBe(true);
 		expect(first).toEqual(second);
@@ -452,7 +412,6 @@ describe("resolveCombatRound", () => {
 				consumableType: "healingPotion",
 			}),
 		).toMatchObject({ ok: false, error: "NO_CONSUMABLES_AVAILABLE" });
-
 		const stunned = addPlayerStatus(createTestCombatState(), "stunned");
 		expect(
 			applyAction(stunned, {
@@ -533,7 +492,6 @@ describe("resolveCombatRound", () => {
 				message: "Test player is hastened for 1 battle.",
 			}),
 		);
-
 		const second = applyAction(first.state, { type: "PLAYER_SKIP_TURN" });
 		expect(second.ok).toBe(true);
 		expect(
@@ -588,7 +546,6 @@ describe("resolveCombatRound", () => {
 		);
 	});
 });
-
 describe("resolveCombatRound invisibility", () => {
 	function invisibleState(remaining = 3) {
 		const state = createRoundState(9);
@@ -597,7 +554,6 @@ describe("resolveCombatRound invisibility", () => {
 		);
 		return state;
 	}
-
 	it.each([9, 11])(
 		"takes effect when the potion executes against enemy Initiative %i",
 		(initiative) => {
@@ -613,7 +569,6 @@ describe("resolveCombatRound invisibility", () => {
 			expect(attackOrder(result.state)).toEqual(initiative > 10 ? ["enemy"] : []);
 		},
 	);
-
 	it("advances duration on skipped turns and allows targeting after expiration", () => {
 		const first = applyAction(invisibleState(2), { type: "PLAYER_SKIP_TURN" });
 		expect(hasActiveStatus(first.state.combat!.player, "invisible")).toBe(true);
@@ -647,7 +602,6 @@ describe("resolveCombatRound invisibility", () => {
 			expect(attackOrder(result.state).filter((side) => side === "enemy")).toEqual([]);
 		},
 	);
-
 	it("reveals an attacking hero even when the attack misses", () => {
 		const state = invisibleState();
 		const attackRoll = state.combat!.player.activeEffects.find(

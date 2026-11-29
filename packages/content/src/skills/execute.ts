@@ -13,7 +13,7 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 2.5,
 			attackRiders: [
@@ -21,17 +21,25 @@ export default buildSkill({
 					timing: "onHit",
 					effects: [
 						{
-							type: "damageOverTime",
+							type: "savingThrow",
 							target: "enemy",
-							damageType: "slashing",
-							damageClass: "physical",
-							dice: "2d4",
-							duration: { unit: "turns", value: 4 },
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "noEffect",
 								dc: { attribute: "strength" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "slashing",
+										damageClass: "physical",
+										dice: "2d4",
+										duration: { unit: "turns", value: 4 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},

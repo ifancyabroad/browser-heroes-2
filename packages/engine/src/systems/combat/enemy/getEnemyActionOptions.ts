@@ -22,7 +22,7 @@ export function getEnemyActionOptions(
 		if (!validation.ok) {
 			continue;
 		}
-		const category = assessEnemySkill(validation.value.effects, enemy, player, skillId);
+		const category = assessEnemySkill(validation.value.skill.effects, enemy, player, skillId);
 		if (category !== null) {
 			candidates.push({ action: { type: "skill", skillId }, category });
 		}

@@ -75,7 +75,7 @@ export function resolvePlayerTurn(
 				action.skillId,
 			),
 			actorSide: "player",
-			effects: validation.value.effects,
+			effects: validation.value.skill.effects,
 			skillId: action.skillId,
 			skillName: validation.value.skill.name,
 			rngState,

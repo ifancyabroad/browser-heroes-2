@@ -12,17 +12,25 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damageOverTime",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "poison",
-			damageClass: "magical",
-			dice: "4d8",
-			duration: { unit: "turns", value: 5 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "poison",
+						damageClass: "magical",
+						dice: "4d8",
+						duration: { unit: "turns", value: 5 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

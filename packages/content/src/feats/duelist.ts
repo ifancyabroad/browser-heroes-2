@@ -18,24 +18,31 @@ export default buildFeat({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "dexterity",
-				dc: {
-					attribute: "dexterity",
-				},
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "modifyRoll",
+					type: "savingThrow",
 					target: "enemy",
-					roll: "attack",
-					mode: "disadvantage",
-					charges: 1,
-					duration: {
-						unit: "turns",
-						value: 1,
+					check: {
+						attribute: "dexterity",
+						dc: {
+							attribute: "dexterity",
+						},
 					},
+					effects: [
+						{
+							effect: {
+								type: "modifyRoll",
+								target: "enemy",
+								roll: "attack",
+								mode: "disadvantage",
+								charges: 1,
+								duration: {
+									unit: "turns",
+									value: 1,
+								},
+							},
+						},
+					],
 				},
 			],
 		},
