@@ -86,14 +86,14 @@ describe("EffectTooltipContent", () => {
 
 		render(<EffectTooltipContent effect={effect} />);
 
-		expect(screen.getByText("Failed CON save").parentElement).toHaveTextContent(
-			"Then Failed CON save",
-		);
-		expect(screen.getByText("Failed CON save").parentElement).toHaveTextContent(
+		expect(screen.getByText("CON save").parentElement).toHaveTextContent(
 			"Stun the enemy for 2 turns.",
 		);
 		expect(screen.getByText("On success").parentElement).toHaveTextContent(
-			"DEX save: half damage only.",
+			"On success Half damage only.",
+		);
+		expect(screen.getByText("On success").parentElement?.parentElement).toBe(
+			screen.getByText("2d8 cold damage.").parentElement,
 		);
 		expect(screen.getAllByText("On success")).toHaveLength(1);
 	});

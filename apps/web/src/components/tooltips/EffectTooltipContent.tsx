@@ -7,15 +7,7 @@ import {
 	formatSavingThrowSuccess,
 } from "../../presentation/effects";
 
-export function EffectTooltipContent({
-	effect,
-	nested = false,
-	prefix,
-}: {
-	effect: Effect;
-	nested?: boolean;
-	prefix?: ReactNode;
-}) {
+export function EffectTooltipContent({ effect, prefix }: { effect: Effect; prefix?: ReactNode }) {
 	if (effect.type !== "savingThrow") {
 		return (
 			<p>
@@ -27,20 +19,15 @@ export function EffectTooltipContent({
 
 	const success = formatSavingThrowSuccess(effect);
 	const save = formatSavingThrow(effect.check);
-	const hasNestedSave = effect.effects.some((entry) => entry.effect.type === "savingThrow");
 	const header = (
 		<>
 			{prefix && <>{prefix} </>}
-			{nested && "Then "}
-			<Badge label={nested ? `Failed ${save}` : save} textTone="bright" />
+			<Badge label={save} textTone="bright" />
 		</>
 	);
 	const successOutcome = success && (
 		<p>
-			<Badge label="On success" textTone="bright" />{" "}
-			{hasNestedSave
-				? `${save}: ${success.charAt(0).toLowerCase() + success.slice(1)}`
-				: success}
+			<Badge label="On success" textTone="bright" /> {success}
 		</p>
 	);
 
@@ -49,7 +36,6 @@ export function EffectTooltipContent({
 			effects={effect.effects.map((entry) => entry.effect)}
 			header={header}
 			footer={successOutcome}
-			nested
 		/>
 	);
 }
@@ -58,17 +44,15 @@ export function EffectTooltipGroup({
 	effects,
 	header,
 	footer,
-	nested = false,
 }: {
 	effects: readonly Effect[];
 	header: ReactNode;
 	footer?: ReactNode;
-	nested?: boolean;
 }) {
 	if (effects.length === 1) {
 		return (
 			<div className="grid gap-1">
-				<EffectTooltipContent effect={effects[0]} nested={nested} prefix={header} />
+				<EffectTooltipContent effect={effects[0]} prefix={header} />
 				{footer}
 			</div>
 		);
@@ -79,7 +63,7 @@ export function EffectTooltipGroup({
 			<p>{header}</p>
 			<div className="grid gap-1 border-l-2 border-border-secondary pl-2">
 				{effects.map((effect, index) => (
-					<EffectTooltipContent key={index} effect={effect} nested={nested} />
+					<EffectTooltipContent key={index} effect={effect} />
 				))}
 				{footer}
 			</div>
