@@ -5,7 +5,7 @@ import {
 	formatModifier,
 	formatEffect,
 	formatSavingThrow,
-	formatSavingThrowModifier,
+	formatSavingThrowSuccess,
 	getActiveEffectTone,
 } from "./effects";
 
@@ -113,8 +113,39 @@ describe("effect presentation", () => {
 				target: "self",
 				duration: { unit: "turns", value: 3 },
 			}),
-		).toBe("Grant fire resistance to yourself for 3 turns.");
+		).toBe("Gain resistance to fire damage for 3 turns.");
 	});
+
+	it.each([
+		["self", "add", "resistance", "Gain resistance to slashing damage for 1 battle."],
+		["self", "remove", "immunity", "Lose immunity to slashing damage for 1 battle."],
+		[
+			"enemy",
+			"add",
+			"vulnerability",
+			"Give the enemy vulnerability to slashing damage for 1 battle.",
+		],
+		[
+			"enemy",
+			"remove",
+			"resistance",
+			"Remove resistance to slashing damage from the enemy for 1 battle.",
+		],
+	] as const)(
+		"describes affinity changes for %s/%s/%s naturally",
+		(target, operation, affinity, expected) => {
+			expect(
+				formatEffect({
+					type: "modifyDamageAffinity",
+					target,
+					operation,
+					affinity,
+					damageType: "slashing",
+					duration: { unit: "battles", value: 1 },
+				}),
+			).toBe(expected);
+		},
+	);
 
 	it("uses sentence case for damage descriptions without adding recurring damage classes", () => {
 		expect(
@@ -180,10 +211,10 @@ describe("effect presentation", () => {
 				damageClass: "magical",
 				dice: "1d4",
 			}),
-		).toBe("Deal 1d4 fire damage.");
+		).toBe("1d4 fire damage.");
 	});
 
-	it("keeps saving throws concise while identifying both relevant attributes", () => {
+	it("labels saving throws using the defender's attribute", () => {
 		const save = {
 			attribute: "dexterity" as const,
 			dc: {
@@ -194,7 +225,6 @@ describe("effect presentation", () => {
 			},
 		};
 		expect(formatSavingThrow(save)).toBe("DEX save");
-		expect(formatSavingThrowModifier(save)).toBe("Uses your CON modifier.");
 		expect(
 			formatEffect({
 				type: "damage",
@@ -203,7 +233,7 @@ describe("effect presentation", () => {
 				damageClass: "magical",
 				dice: "10d6",
 			}),
-		).toBe("Deal 10d6 fire damage.");
+		).toBe("10d6 fire damage.");
 	});
 
 	it("describes half damage without repeating damage rolls or implying other effects exist", () => {
@@ -223,9 +253,7 @@ describe("effect presentation", () => {
 				},
 			],
 		});
-		expect(formatEffect(effect)).toBe(
-			"Deal 2d6 fire damage. DEX save: half damage. Base DC 15.",
-		);
+		expect(formatSavingThrowSuccess(effect)).toBe("Half damage.");
 	});
 
 	it("identifies which damage is halved when other consequences are prevented", () => {
@@ -253,50 +281,7 @@ describe("effect presentation", () => {
 				},
 			],
 		});
-		expect(formatEffect(effect)).toBe(
-			"Failed CON save: deal 2d6 fire damage. Silence the enemy for 2 turns. Successful save: Half fire damage; other effects are prevented. Base DC 15.",
-		);
-	});
-
-	it("describes an attribute-free saving throw as a base DC", () => {
-		const save = {
-			attribute: "constitution" as const,
-			dc: {
-				base: 15,
-				includeProficiency: false,
-				bonus: 0,
-			},
-		};
-		expect(formatSavingThrowModifier(save)).toBe("Base DC 15.");
-	});
-
-	it("leads negated effects with the failed save", () => {
-		expect(
-			formatEffect({
-				type: "savingThrow",
-				target: "enemy",
-				check: {
-					attribute: "constitution",
-					dc: {
-						base: 8,
-						attribute: "dexterity",
-						includeProficiency: true,
-						bonus: 0,
-					},
-				},
-				effects: [
-					{
-						effect: {
-							type: "applyStatus",
-							target: "enemy",
-							statusId: "stunned",
-							duration: { unit: "turns", value: 1 },
-						},
-						onSuccess: "noEffect",
-					},
-				],
-			}),
-		).toBe("Failed CON save: stun the enemy for 1 turn. Uses your DEX modifier.");
+		expect(formatSavingThrowSuccess(effect)).toBe("Half damage only.");
 	});
 
 	it("describes universal damage and round healing multipliers clearly", () => {
@@ -428,34 +413,6 @@ describe("effect presentation", () => {
 		});
 		expect(formatEffect(effect)).toBe(
 			"Attack using INT for 1d6 + INT fire damage and 1d4 cold damage.",
-		);
-	});
-
-	it("keeps grouped consequences under one failed save without repeating the successful outcome", () => {
-		const effect = savingThrowEffectSchema.parse({
-			type: "savingThrow",
-			check: { attribute: "constitution", dc: { attribute: "dexterity" } },
-			effects: [
-				{
-					effect: {
-						type: "applyStatus",
-						target: "enemy",
-						statusId: "stunned",
-						duration: { unit: "turns", value: 1 },
-					},
-				},
-				{
-					effect: {
-						type: "applyStatus",
-						target: "enemy",
-						statusId: "silenced",
-						duration: { unit: "turns", value: 2 },
-					},
-				},
-			],
-		});
-		expect(formatEffect(effect)).toBe(
-			"Failed CON save: stun the enemy for 1 turn. Silence the enemy for 2 turns. Uses your DEX modifier.",
 		);
 	});
 

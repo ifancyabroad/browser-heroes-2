@@ -7,6 +7,7 @@ import type {
 	DamageModifierOperation,
 	PassiveModifier,
 	SavingThrow,
+	SavingThrowEffect,
 	EffectDuration,
 } from "@app/content";
 import { isBeneficialStatus, type ActiveCombatEffect } from "@app/engine";
@@ -93,10 +94,8 @@ export function getToneTextClassName(tone: ModifierTone, neutralClassName = "tex
 	return neutralClassName;
 }
 
-export function formatEffect(effect: Effect): string {
+export function formatEffect(effect: Exclude<Effect, SavingThrowEffect>): string {
 	switch (effect.type) {
-		case "savingThrow":
-			return formatSavingThrowEffect(effect);
 		case "attack":
 			return formatAttackEffect(effect);
 
@@ -145,7 +144,7 @@ export function formatEffect(effect: Effect): string {
 		case "modifyRoll":
 			return formatRollEffect(effect);
 		case "damageOverTime":
-			return `${effect.target === "self" ? "Take" : "Deal"} ${effect.dice} ${damageTypeLabels[effect.damageType].toLowerCase()} damage per turn for ${formatEffectDuration(effect.duration)}.`;
+			return `${effect.target === "self" ? "Take " : ""}${effect.dice} ${damageTypeLabels[effect.damageType].toLowerCase()} damage/turn for ${formatEffectDuration(effect.duration)}.`;
 		case "healOverTime":
 			return `Heal for ${effect.dice} per turn for ${formatEffectDuration(effect.duration)}.`;
 		case "shield":
@@ -216,12 +215,6 @@ export function formatSavingThrow(save: SavingThrow) {
 	return `${attributeShortLabels[save.attribute]} save`;
 }
 
-export function formatSavingThrowModifier(save: SavingThrow) {
-	return save.dc.attribute
-		? `Uses your ${attributeShortLabels[save.dc.attribute]} modifier.`
-		: `Base DC ${save.dc.base}.`;
-}
-
 export function getDamageAffinityTone(
 	operation: "add" | "remove",
 	affinity: "resistance" | "immunity" | "vulnerability",
@@ -272,28 +265,28 @@ export function getNumberTone(value: number): ModifierTone {
 	return "neutral";
 }
 
-function formatSavingThrowEffect(effect: Extract<Effect, { type: "savingThrow" }>): string {
-	const failure = effect.effects.map((entry) => formatEffect(entry.effect)).join(" ");
+export function formatSavingThrowSuccess(effect: SavingThrowEffect): string | undefined {
 	const halfDamage = effect.effects.flatMap((entry) =>
 		entry.onSuccess === "halfDamage" && entry.effect.type === "damage" ? [entry.effect] : [],
 	);
-	const save = formatSavingThrow(effect.check);
-	const modifier = formatSavingThrowModifier(effect.check);
-
-	if (halfDamage.length === effect.effects.length) {
-		return `${failure} ${save}: half damage. ${modifier}`;
+	if (halfDamage.length === 0) {
+		return undefined;
 	}
 
-	const failedSave = `Failed ${save}: ${lowercaseFirst(failure)}`;
-	if (halfDamage.length === 0) {
-		return `${failedSave} ${modifier}`;
+	if (halfDamage.length === effect.effects.length) {
+		return "Half damage.";
+	}
+
+	const damage = effect.effects.filter((entry) => entry.effect.type === "damage");
+	if (halfDamage.length === damage.length) {
+		return "Half damage only.";
 	}
 
 	const damageTypes = [
 		...new Set(halfDamage.map((damage) => damageTypeLabels[damage.damageType].toLowerCase())),
 	];
 
-	return `${failedSave} Successful save: Half ${damageTypes.join(" and ")} damage; other effects are prevented. ${modifier}`;
+	return `Half ${damageTypes.join(" and ")} damage only.`;
 }
 
 function formatAttackEffect(effect: Extract<Effect, { type: "attack" }>): string {
@@ -325,7 +318,7 @@ function formatHealEffect(effect: HealEffect): string {
 }
 
 function formatDamageEffect(effect: DamageEffect) {
-	return `${effect.target === "self" ? "Take" : "Deal"} ${formatDamageAmount(effect)}.`;
+	return `${effect.target === "self" ? "Take " : ""}${formatDamageAmount(effect)}.`;
 }
 
 function formatDamageAmount(effect: DamageEffect) {
@@ -333,7 +326,15 @@ function formatDamageAmount(effect: DamageEffect) {
 }
 
 function formatDamageAffinityEffect(effect: Extract<Effect, { type: "modifyDamageAffinity" }>) {
-	return `${effect.operation === "add" ? "Grant" : "Remove"} ${damageTypeLabels[effect.damageType].toLowerCase()} ${damageAffinityLabels[effect.affinity]} ${effect.operation === "add" ? "to" : "from"} ${formatTargetObject(effect.target)} for ${formatEffectDuration(effect.duration)}.`;
+	const affinity = `${damageAffinityLabels[effect.affinity]} to ${damageTypeLabels[effect.damageType].toLowerCase()} damage`;
+	const duration = formatEffectDuration(effect.duration);
+	if (effect.target === "self") {
+		return `${effect.operation === "add" ? "Gain" : "Lose"} ${affinity} for ${duration}.`;
+	}
+
+	return effect.operation === "add"
+		? `Give the enemy ${affinity} for ${duration}.`
+		: `Remove ${affinity} from the enemy for ${duration}.`;
 }
 
 function formatRollEffect(effect: Extract<Effect, { type: "modifyRoll" }>) {
@@ -433,10 +434,6 @@ export function formatEffectDuration(duration: EffectDuration) {
 
 function formatDurationSuffix(duration: EffectDuration) {
 	return ` for ${formatEffectDuration(duration)}`;
-}
-
-function lowercaseFirst(value: string) {
-	return `${value.charAt(0).toLowerCase()}${value.slice(1)}`;
 }
 
 function formatTargetObject(target: "self" | "enemy") {
