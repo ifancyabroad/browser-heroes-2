@@ -9,7 +9,7 @@ const sections = [
 	},
 	{
 		title: "COMBAT",
-		body: "Combat is turn-based. Use attacks, skills and healing potions to defeat enemies. You cannot retreat once a battle begins.",
+		body: "Combat is turn-based. Use attacks, skills and potions to defeat enemies. Retreat requires invisibility.",
 	},
 	{
 		title: "LEVEL UP",
@@ -17,7 +17,7 @@ const sections = [
 	},
 	{
 		title: "TOWN",
-		body: "Buy equipment at the shop and healing potions at the alchemist. Rest at the tavern to restore health and skill uses.",
+		body: "Buy equipment and potions in town. Rest at the tavern to restore health and skill uses.",
 	},
 	{
 		title: "STREAKS",

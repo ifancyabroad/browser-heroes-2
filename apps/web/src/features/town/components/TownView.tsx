@@ -154,11 +154,6 @@ export function TownView({ run }: TownViewProps) {
 	}
 
 	const canRest = availableActionTypes.has("REST_AT_TOWN");
-	const availableConsumableIds = new Set(
-		availableActions.flatMap((action) =>
-			action.type === "BUY_CONSUMABLE" ? [action.consumableType] : [],
-		),
-	);
 	return (
 		<GameLayout>
 			<GameMainPanel>
@@ -168,8 +163,8 @@ export function TownView({ run }: TownViewProps) {
 					</GamePanelContainer>
 				</header>
 				<div className="min-h-0 flex-1 overflow-y-auto">
-					<GamePanelContainer className="flex min-h-full flex-col">
-						<div className="grid flex-1 items-start gap-3 md:grid-cols-[20rem_minmax(0,1fr)] md:gap-6">
+					<GamePanelContainer className="flex min-h-full flex-col gap-6">
+						<div className="grid flex-1 items-start gap-6 md:grid-cols-[20rem_minmax(0,1fr)]">
 							<div className="grid gap-4 md:sticky md:top-0">
 								<HeroSummary run={run} />
 								<dl className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Run">
@@ -189,13 +184,23 @@ export function TownView({ run }: TownViewProps) {
 									isPending={applyRunAction.isPending}
 									canEnterCombat={availableActionTypes.has("ENTER_COMBAT")}
 									canRest={canRest}
-									availableConsumableIds={availableConsumableIds}
 									onRest={handleRest}
 									onBuyConsumable={handleBuyConsumable}
 									onContinue={handleEnterCombat}
 								/>
 							</div>
 							<section aria-label="Shop" className="min-w-0">
+								<div className="mb-6 flex items-center gap-3 md:hidden">
+									<span
+										className="h-0.5 flex-1 bg-border-secondary"
+										aria-hidden="true"
+									/>
+									<h2 className="shrink-0 text-text-bright">SHOP</h2>
+									<span
+										className="h-0.5 flex-1 bg-border-secondary"
+										aria-hidden="true"
+									/>
+								</div>
 								<TownShopGrid
 									shopSlots={townView.shopSlots}
 									isPending={applyRunAction.isPending}

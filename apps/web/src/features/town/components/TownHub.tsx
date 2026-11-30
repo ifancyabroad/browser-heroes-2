@@ -6,13 +6,13 @@ import { formatTitle } from "../../../presentation/effects";
 import { ZONE_BACKGROUNDS } from "../../../presentation/zones";
 import tavernIcon from "../../../assets/images/town/tavern.png";
 import healingPotionIcon from "../../../assets/images/actions/Res_49_health.png";
+import { TownPotions } from "./TownPotions";
 
 type TownHubProps = {
 	town: TownView;
 	isPending: boolean;
 	canEnterCombat: boolean;
 	canRest: boolean;
-	availableConsumableIds: ReadonlySet<ConsumableId>;
 	onRest: () => void;
 	onBuyConsumable: (consumableType: ConsumableId) => void;
 	onContinue: () => void;
@@ -26,7 +26,6 @@ export function TownHub({
 	isPending,
 	canEnterCombat,
 	canRest,
-	availableConsumableIds,
 	onRest,
 	onBuyConsumable,
 	onContinue,
@@ -48,51 +47,20 @@ export function TownHub({
 			onClick: onRest,
 		},
 		{
-			id: "alchemist",
-			name: "Alchemist",
+			id: "healing",
+			name: "Healing",
 			icon: healingPotionIcon,
 			status: `${potion.quantity}/${potion.maxCarry}`,
 			variant: potionsFull ? "success" : potion.quantity === 0 ? "error" : "warning",
 			price: potion.price,
 			canAfford: potion.canAfford,
 			label: "Buy one healing potion",
-			disabled: isPending || !availableConsumableIds.has("healingPotion"),
+			disabled: isPending || !potion.canBuy,
 			onClick: () => onBuyConsumable("healingPotion"),
 		},
 	] as const;
 	return (
 		<div className="grid grid-cols-2 gap-3" aria-label="Town destinations">
-			{services.map((service) => (
-				<article key={service.id} aria-labelledby={`town-${service.id}`}>
-					<button
-						type="button"
-						className={`${tileClassName} items-center justify-end gap-2 p-3`}
-						aria-label={service.label}
-						disabled={service.disabled}
-						onClick={service.onClick}
-					>
-						<img
-							src={service.icon}
-							alt=""
-							className="size-18 shrink-0 object-contain group-disabled:grayscale"
-						/>
-						<span
-							className={`absolute left-2 top-2 tabular-nums ${service.canAfford ? "text-text-bright" : "text-error"}`}
-						>
-							{service.price}g
-						</span>
-						<Badge
-							label={service.status}
-							variant={service.variant}
-							textTone="bright"
-							className="absolute right-2 top-2 bg-bg-panel"
-						/>
-						<span id={`town-${service.id}`} className="shrink-0">
-							{service.name}
-						</span>
-					</button>
-				</article>
-			))}
 			<section aria-label="Next battle" className="col-span-2">
 				<button
 					type="button"
@@ -126,6 +94,44 @@ export function TownHub({
 					</span>
 				</button>
 			</section>
+			{services.map((service) => (
+				<article key={service.id} aria-labelledby={`town-${service.id}`}>
+					<button
+						type="button"
+						className={`${tileClassName} items-center justify-end gap-2 p-3`}
+						aria-label={service.label}
+						disabled={service.disabled}
+						onClick={service.onClick}
+					>
+						<img
+							src={service.icon}
+							alt=""
+							className="size-18 shrink-0 object-contain group-disabled:grayscale"
+						/>
+						<span
+							className={`absolute left-2 top-2 tabular-nums ${service.canAfford ? "text-text-bright" : "text-error"}`}
+						>
+							{service.price}g
+						</span>
+						<Badge
+							label={service.status}
+							variant={service.variant}
+							textTone="bright"
+							className="absolute right-2 top-2 bg-bg-panel"
+						/>
+						<span id={`town-${service.id}`} className="shrink-0">
+							{service.name}
+						</span>
+					</button>
+				</article>
+			))}
+			<div className="col-span-2">
+				<TownPotions
+					consumables={town.consumables}
+					isPending={isPending}
+					onBuyConsumable={onBuyConsumable}
+				/>
+			</div>
 		</div>
 	);
 }

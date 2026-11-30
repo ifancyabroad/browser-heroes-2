@@ -16,7 +16,7 @@ The main run is a 100-battle ladder. Every 10th battle is a boss encounter. Defe
 
 The run has four phases:
 
-- Town: the starting phase and an optional checkpoint after victory for shopping, resting, rerolling shop inventory, inspecting the hero, and entering combat.
+- Town: the starting phase and an optional checkpoint after victory or escape for shopping, resting, rerolling shop inventory, inspecting the hero, and entering combat.
 - Combat: a turn-based encounter between the hero and one enemy.
 - Dead: the run has ended after player defeat.
 - Retired: the hero ended the run after defeating the final boss.
@@ -29,7 +29,7 @@ State transitions are explicit and engine-owned:
 - Combat -> Dead
 - Combat -> Retired
 
-After a victorious combat, the player may continue directly to the next combat or return to town. Continuing preserves and increases run momentum through the active streak and carries surviving battle-duration effects on the hero into the next encounter. Returning to town resets that streak and clears all active effects.
+After a victorious combat, the player may continue directly to the next combat or return to town. During active combat, an invisible hero may escape to town unless stunned. Continuing preserves and increases run momentum through the active streak and carries surviving battle-duration effects on the hero into the next encounter. Returning to town resets that streak and clears all active effects.
 
 ## 3. Hero and Build Rules
 
@@ -127,13 +127,13 @@ confirmation.
 
 Items persist during a run but do not carry between runs unless a future meta system explicitly allows it.
 
-Healing potions can be bought in town up to the carrying limit and used during combat. Swappable one-handed weapons can also exchange their equipped hands while in town.
+Potions can be bought in town up to each type's carrying limit and used during combat. Swappable one-handed weapons can also exchange their equipped hands while in town.
 
 ## 9. Town Rules
 
 Town is the starting point of a run and a strategic checkpoint between encounters.
 
-Town allows the player to inspect the hero, enter combat, buy equipment and healing potions, swap eligible hand weapons, rest to full HP, and reroll the shop.
+Town allows the player to inspect the hero, enter combat, buy equipment and potions, swap eligible hand weapons, rest to full HP, and reroll the shop.
 
 Town state includes:
 
@@ -141,7 +141,7 @@ Town state includes:
 - shop level following the current cumulative zone
 - rest cost and rest count
 - reroll cost and reroll count
-- healing potion cost
+- potion costs
 
 Each unpurchased equipment slot in the shop can be locked for free. A locked slot preserves
 its exact item and price through shop rerolls and future town visits until it is unlocked or
@@ -149,9 +149,9 @@ purchased. Buying a locked item clears its lock. Reroll cost is unaffected by lo
 with every slot locked still charges the normal cost and increases the visit-local reroll count,
 but does not change inventory.
 
-Town pricing is engine-owned. Current costs are affected by the hero's charisma modifier through a town discount multiplier. Rest costs increase with each rest across the full run. Healing potion costs scale with the cumulative zone number. The stored shop level follows that zone number, drives reroll costs and item quality, and rerolls also increase with repeated use during the current town visit. Shop and boss-reward item quality increases through the first zone cycle, then remains at its highest tier while pricing and enemy levels continue scaling.
+Town pricing is engine-owned. Current costs are affected by the hero's charisma modifier through a town discount multiplier. Rest costs increase with each rest across the full run. Potion prices may stay fixed or scale with the cumulative zone number, as defined by content. The stored shop level follows that zone number, drives reroll costs and item quality, and rerolls also increase with repeated use during the current town visit. Shop and boss-reward item quality increases through the first zone cycle, then remains at its highest tier while pricing and enemy levels continue scaling.
 
-Returning to town after a victory creates fresh town state for the current run position and resets the active streak and town-local reroll count. It does not reset the current day or rest-price escalation. Continuing directly to the next combat preserves momentum and increases the streak.
+Returning to town resets the active streak. After victory, it creates fresh town state and resets the town-local reroll count. Escaping leaves the battle number unchanged and reuses any existing town state, including purchases and reroll count. Neither resets the current day or rest-price escalation. Continuing directly to the next combat preserves momentum and increases the streak.
 
 Each battle and reroll has a seed-derived baseline shop inventory and price schedule. Locks,
 purchases, and class eligibility intentionally affect the inventory visible to an individual hero.
