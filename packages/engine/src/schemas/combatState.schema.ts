@@ -137,6 +137,11 @@ export const activeStatusEffectSchema = activeCombatEffectBaseSchema.extend({
 	statusId: statusEffectSchema,
 });
 
+export const activeTraitModifierSchema = activeCombatEffectBaseSchema.extend({
+	type: z.literal("grantTrait"),
+	trait: traitSchema,
+});
+
 export const activeDamageOverTimeEffectSchema = activeCombatEffectBaseSchema.extend({
 	type: z.literal("damageOverTime"),
 	damageType: damageTypeSchema,
@@ -162,6 +167,7 @@ export const activeCombatEffectSchema = z.discriminatedUnion("type", [
 	activeDamageAffinityModifierSchema,
 	activeRollModifierSchema,
 	activeStatusEffectSchema,
+	activeTraitModifierSchema,
 	activeDamageOverTimeEffectSchema,
 	activeHealOverTimeEffectSchema,
 	activeShieldEffectSchema,
@@ -251,6 +257,7 @@ export type ActiveDamageTakenModifier = z.infer<typeof activeDamageTakenModifier
 export type ActiveDamageAffinityModifier = z.infer<typeof activeDamageAffinityModifierSchema>;
 export type ActiveRollModifier = z.infer<typeof activeRollModifierSchema>;
 export type ActiveStatusEffect = z.infer<typeof activeStatusEffectSchema>;
+export type ActiveTraitModifier = z.infer<typeof activeTraitModifierSchema>;
 export type ActiveDamageOverTimeEffect = z.infer<typeof activeDamageOverTimeEffectSchema>;
 export type ActiveHealOverTimeEffect = z.infer<typeof activeHealOverTimeEffectSchema>;
 export type ActiveShieldEffect = z.infer<typeof activeShieldEffectSchema>;

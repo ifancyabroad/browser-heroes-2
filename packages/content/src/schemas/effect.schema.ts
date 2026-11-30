@@ -12,6 +12,7 @@ import {
 	damageAffinityOperationSchema,
 	damageModifierOperationSchema,
 	combatStatSchema,
+	traitSchema,
 } from "./modifier.schema";
 
 export const saveOutcomeSchema = z.enum(["noEffect", "halfDamage"]);
@@ -167,6 +168,13 @@ export const modifyRollEffectSchema = z
 		}
 	});
 
+export const grantTraitEffectSchema = z.object({
+	type: z.literal("grantTrait"),
+	target: skillTargetSchema,
+	trait: traitSchema,
+	duration: effectDurationSchema,
+});
+
 export const damageOverTimeEffectSchema = z.object({
 	type: z.literal("damageOverTime"),
 	target: skillTargetSchema,
@@ -199,6 +207,7 @@ const nonDamageEffectSchema = z.discriminatedUnion("type", [
 	modifyDamageTakenEffectSchema,
 	modifyDamageAffinityEffectSchema,
 	modifyRollEffectSchema,
+	grantTraitEffectSchema,
 	damageOverTimeEffectSchema,
 	healOverTimeEffectSchema,
 	shieldEffectSchema,
@@ -311,6 +320,7 @@ export type ModifyDamageEffect = z.infer<typeof modifyDamageEffectSchema>;
 export type ModifyDamageTakenEffect = z.infer<typeof modifyDamageTakenEffectSchema>;
 export type ModifyDamageAffinityEffect = z.infer<typeof modifyDamageAffinityEffectSchema>;
 export type ModifyRollEffect = z.infer<typeof modifyRollEffectSchema>;
+export type GrantTraitEffect = z.infer<typeof grantTraitEffectSchema>;
 export type DamageOverTimeEffect = z.infer<typeof damageOverTimeEffectSchema>;
 export type HealOverTimeEffect = z.infer<typeof healOverTimeEffectSchema>;
 export type ShieldEffect = z.infer<typeof shieldEffectSchema>;

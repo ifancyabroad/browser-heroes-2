@@ -5,6 +5,7 @@ import { applyAction } from "../../../actions";
 import type { CombatantSide, EngineAction, RunState } from "../../../schemas";
 import { createTestCombat, createTestStatus } from "../../../test/createTestCombat";
 import { hasActiveStatus } from "../effects/statuses/hasActiveStatus";
+import { hasTrait } from "../combatants/hasTrait";
 import {
 	createTestCombatState,
 	addPlayerStatus,
@@ -75,6 +76,35 @@ function createConsumableRoundState(
 }
 
 describe("resolveCombatRound", () => {
+	it("keeps a newly granted trait for the next action and logs its expiration", () => {
+		const state = createRoundState(9);
+		addRider(state, "player", {
+			type: "grantTrait",
+			target: "self",
+			trait: "stunImmunity",
+			duration: { unit: "turns", value: 1 },
+		});
+		addRider(state, "enemy", {
+			type: "applyStatus",
+			target: "enemy",
+			statusId: "stunned",
+			duration: { unit: "turns", value: 2 },
+		});
+
+		const first = applyAction(state, attack);
+		expect(first.ok).toBe(true);
+		expect(hasTrait(first.state.combat!.player, "stunImmunity")).toBe(true);
+		expect(hasActiveStatus(first.state.combat!.player, "stunned")).toBe(false);
+		first.state.combat!.player.basicAttack.attackRiders = [];
+		const second = applyAction(first.state, attack);
+		expect(second.ok).toBe(true);
+		expect(hasTrait(second.state.combat!.player, "stunImmunity")).toBe(false);
+		expect(hasActiveStatus(second.state.combat!.player, "stunned")).toBe(true);
+		expect(second.state.combat!.log.some((entry) => entry.eventType === "effect_expired")).toBe(
+			true,
+		);
+	});
+
 	it.each([
 		[9, ["player", "enemy"]],
 		[10, ["player", "enemy"]],

@@ -1,4 +1,5 @@
 import type {
+	GrantTraitEffect,
 	ModifyDamageAffinityEffect,
 	ModifyDamageEffect,
 	ModifyDamageTakenEffect,
@@ -29,7 +30,8 @@ type TemporaryModifierEffect =
 	| ModifyDamageEffect
 	| ModifyDamageTakenEffect
 	| ModifyDamageAffinityEffect
-	| ModifyRollEffect;
+	| ModifyRollEffect
+	| GrantTraitEffect;
 
 type ApplyTemporaryModifierEffectInput = {
 	combat: CombatState;
@@ -97,6 +99,13 @@ function createActiveCombatEffect(input: {
 	};
 
 	switch (input.effect.type) {
+		case "grantTrait":
+			return {
+				...base,
+				type: "grantTrait",
+				trait: input.effect.trait,
+			};
+
 		case "modifyStat":
 			return {
 				...base,

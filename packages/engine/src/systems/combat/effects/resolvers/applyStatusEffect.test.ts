@@ -4,6 +4,8 @@ import { formatActionOutcome } from "../../logs/formatActionLog";
 import { resolveOutcomeEffect } from "./resolveOutcomeEffect";
 import { hasActiveStatus } from "../statuses/hasActiveStatus";
 import { applyStatusEffect } from "./applyStatusEffect";
+import { applyTemporaryModifierEffect } from "./applyTemporaryModifierEffect";
+import { advanceActiveEffects, getActiveEffectIds } from "../lifecycle/advanceActiveEffects";
 
 const skillSource = {
 	type: "skill",
@@ -12,6 +14,46 @@ const skillSource = {
 	sourceEffectKey: "effect:0",
 } as const;
 describe("shared status application", () => {
+	it.each([
+		["stunned", "stunImmunity"],
+		["silenced", "silenceImmunity"],
+	] as const)("prevents %s until its temporary immunity expires", (statusId, trait) => {
+		const combat = createTestCombat();
+		const protectedCombat = applyTemporaryModifierEffect({
+			combat,
+			actorSide: "player",
+			source: skillSource,
+			rngState: { value: 7 },
+			effect: {
+				type: "grantTrait",
+				target: "enemy",
+				trait,
+				duration: { unit: "turns", value: 1 },
+			},
+		}).value.combat;
+		const input = {
+			combat: protectedCombat,
+			actorSide: "player" as const,
+			source: skillSource,
+			rngState: { value: 7 },
+			effect: {
+				type: "applyStatus" as const,
+				target: "enemy" as const,
+				statusId,
+				duration: { unit: "turns" as const, value: 2 },
+			},
+		};
+
+		const blocked = applyStatusEffect(input);
+		expect(hasActiveStatus(blocked.value.combat.enemy, statusId)).toBe(false);
+		const enemy = advanceActiveEffects(
+			protectedCombat.enemy,
+			getActiveEffectIds(protectedCombat.enemy),
+		).combatant;
+		const allowed = applyStatusEffect({ ...input, combat: { ...protectedCombat, enemy } });
+		expect(hasActiveStatus(allowed.value.combat.enemy, statusId)).toBe(true);
+	});
+
 	it.each([
 		["stunned", "stunImmunity"],
 		["silenced", "silenceImmunity"],

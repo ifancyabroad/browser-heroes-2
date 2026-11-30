@@ -23,6 +23,22 @@ describe("deserializeRunState", () => {
 			"stunImmunity",
 			"silenceImmunity",
 		];
+		state.combat.enemy.activeEffects = [
+			{
+				id: "temporary-trait",
+				type: "grantTrait",
+				trait: "silenceImmunity",
+				sourceCombatantId: state.combat.enemy.id,
+				sourceSide: "enemy",
+				source: {
+					type: "skill",
+					skillId: "armour",
+					sourceName: "Test Trait",
+					sourceEffectKey: "effect:0",
+				},
+				duration: { unit: "battles", remaining: 2 },
+			},
+		];
 
 		const restored = deserializeRunStateJson(JSON.stringify(state));
 

@@ -83,6 +83,8 @@ function formatRiderEffect(effect: OutcomeEffect): string {
 			return formatHealEffect(effect);
 		case "applyStatus":
 			return `${effect.statusId} · ${formatDuration(effect.duration)}`;
+		case "grantTrait":
+			return `${traitLabels[effect.trait]} · ${formatDuration(effect.duration)}`;
 		case "modifyStat":
 			return `${signed(effect.value)} ${statLabels[effect.stat]} · ${formatDuration(effect.duration)}`;
 		case "modifyHealing":

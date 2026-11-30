@@ -3,6 +3,7 @@ import type { EffectDuration, ModifiableStat, RollModifierMode } from "@app/cont
 import type { CombatLogEntryContent } from "../../../schemas/log.schema";
 import type { ActionOutcome } from "./actionOutcome";
 import { statusLabels } from "./statusLabels";
+import { traitLabels } from "./traitLabels";
 
 const statLabels: Record<ModifiableStat, string> = {
 	strength: "Strength",
@@ -130,6 +131,11 @@ function formatModifierOutcome(outcome: Extract<ActionOutcome, { type: "modifier
 	const duration = formatEffectDuration(effect.duration);
 
 	switch (effect.type) {
+		case "grantTrait":
+			return refreshed
+				? `${targetName}'s ${traitLabels[effect.trait]} is refreshed for ${duration}.`
+				: `${targetName} gains ${traitLabels[effect.trait]} for ${duration}.`;
+
 		case "modifyStat":
 			if (refreshed) {
 				return `${targetName}'s ${statLabels[effect.stat]} ${effect.value < 0 ? "reduction" : "increase"} of ${Math.abs(effect.value)} is refreshed for ${duration}.`;

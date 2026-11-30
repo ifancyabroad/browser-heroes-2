@@ -109,6 +109,7 @@ export type {
 	ActiveHealingModifier,
 	ActiveRollModifier,
 	ActiveStatusEffect,
+	ActiveTraitModifier,
 	ActiveDamageOverTimeEffect,
 	ActiveHealOverTimeEffect,
 	ActiveShieldEffect,

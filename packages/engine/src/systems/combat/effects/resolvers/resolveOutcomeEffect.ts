@@ -42,6 +42,7 @@ export function resolveOutcomeEffect(
 		case "modifyDamageTaken":
 		case "modifyDamageAffinity":
 		case "modifyRoll":
+		case "grantTrait":
 			return applyTemporaryModifierEffect({ ...input, effect });
 		case "damageOverTime":
 		case "healOverTime":

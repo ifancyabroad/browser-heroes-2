@@ -2,8 +2,49 @@ import { describe, expect, it } from "vitest";
 import { createTestCombat } from "../../../test/createTestCombat";
 import type { CombatantState } from "../../../schemas";
 import { resolveAttackRoll } from "./resolveAttackRoll";
+import { applyTemporaryModifierEffect } from "../effects/resolvers/applyTemporaryModifierEffect";
+import {
+	advanceActiveEffects,
+	getActiveEffectIds,
+} from "../effects/lifecycle/advanceActiveEffects";
 
 describe("resolveAttackRoll", () => {
+	it("suppresses critical hits until a temporary immunity expires", () => {
+		const combat = createTestCombat();
+		const grant = applyTemporaryModifierEffect({
+			combat,
+			actorSide: "enemy",
+			rngState: { value: 7 },
+			source: {
+				type: "skill",
+				skillId: "armour",
+				sourceName: "Test Trait",
+				sourceEffectKey: "effect:0",
+			},
+			effect: {
+				type: "grantTrait",
+				target: "self",
+				trait: "criticalHitImmunity",
+				duration: { unit: "turns", value: 1 },
+			},
+		});
+		const defender = grant.value.combat.enemy;
+		const input = {
+			attacker: combat.player,
+			defender,
+			attribute: "strength" as const,
+			proficient: true,
+			rngState: { value: 36 },
+		};
+
+		expect(resolveAttackRoll(input).value).toMatchObject({ hit: true, critical: false });
+		const expired = advanceActiveEffects(defender, getActiveEffectIds(defender)).combatant;
+		expect(resolveAttackRoll({ ...input, defender: expired }).value).toMatchObject({
+			hit: true,
+			critical: true,
+		});
+	});
+
 	it.each([
 		{ name: "natural twenty", seed: 36, expanded: false, forced: false, expectedHit: true },
 		{ name: "expanded range", seed: 0, expanded: true, forced: false, expectedHit: true },

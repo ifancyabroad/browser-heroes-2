@@ -459,6 +459,26 @@ describe("effect presentation", () => {
 });
 
 describe("trait presentation", () => {
+	it("describes temporary grants using existing effect presentation", () => {
+		const effect = {
+			type: "grantTrait",
+			target: "self",
+			trait: "silenceImmunity",
+			duration: { unit: "battles", value: 2 },
+		} as const;
+		expect(formatEffect(effect)).toBe("Gain silence immunity for 2 battles.");
+		expect(formatEffect({ ...effect, target: "enemy" })).toBe(
+			"Give the enemy silence immunity for 2 battles.",
+		);
+		const active = {
+			...activeEffectBase,
+			type: "grantTrait",
+			trait: "silenceImmunity",
+		} as const;
+		expect(formatActiveEffectDetail(active)).toBe("Silence immunity");
+		expect(getActiveEffectTone(active)).toBe("positive");
+	});
+
 	it("describes a passive trait", () => {
 		expect(formatModifier({ type: "grantTrait", trait: "criticalHitImmunity" })).toBe(
 			"Critical hit immunity",

@@ -1,4 +1,5 @@
 import type {
+	GrantTraitEffect,
 	ApplyStatusEffect,
 	DamageOverTimeEffect,
 	DamageType,
@@ -39,7 +40,8 @@ export type ActionOutcome =
 				| ModifyDamageEffect
 				| ModifyDamageTakenEffect
 				| ModifyDamageAffinityEffect
-				| ModifyRollEffect;
+				| ModifyRollEffect
+				| GrantTraitEffect;
 			refreshed: boolean;
 	  }
 	| {

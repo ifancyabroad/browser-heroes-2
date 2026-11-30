@@ -3,8 +3,34 @@ import { describe, expect, it } from "vitest";
 import type { ActiveCombatEffect } from "../../../../schemas";
 import { createTestCombatState } from "../../../../test/createTestRunState";
 import { carryBattleEffects } from "./carryBattleEffects";
+import { hasTrait } from "../../combatants/hasTrait";
 
 describe("carryBattleEffects", () => {
+	it("carries trait grants until their final battle without changing passive traits", () => {
+		const previous = createTestCombatState().combat!.player;
+		previous.activeEffects = [
+			createEffect({ id: "trait", type: "grantTrait", trait: "silenceImmunity" }),
+		];
+		const next = {
+			...previous,
+			id: "next-player",
+			activeEffects: [],
+			combatStats: { ...previous.combatStats, traits: ["stunImmunity" as const] },
+		};
+
+		const secondBattle = carryBattleEffects(previous, next);
+		expect(hasTrait(secondBattle, "silenceImmunity")).toBe(true);
+		expect(secondBattle.activeEffects[0]).toMatchObject({
+			sourceCombatantId: next.id,
+			duration: { unit: "battles", remaining: 2 },
+		});
+		const thirdBattle = carryBattleEffects(secondBattle, next);
+		expect(hasTrait(thirdBattle, "silenceImmunity")).toBe(true);
+		const fourthBattle = carryBattleEffects(thirdBattle, next);
+		expect(hasTrait(fourthBattle, "silenceImmunity")).toBe(false);
+		expect(hasTrait(fourthBattle, "stunImmunity")).toBe(true);
+	});
+
 	it("preserves effect-specific state and reconciles temporary maximum HP", () => {
 		const previousPlayer = createTestCombatState().combat!.player;
 		const nextPlayer = {
@@ -58,6 +84,7 @@ describe("carryBattleEffects", () => {
 
 function createEffect(
 	effect:
+		| Pick<Extract<ActiveCombatEffect, { type: "grantTrait" }>, "id" | "type" | "trait">
 		| Pick<Extract<ActiveCombatEffect, { type: "shield" }>, "id" | "type" | "remainingAmount">
 		| Pick<
 				Extract<ActiveCombatEffect, { type: "modifyRoll" }>,

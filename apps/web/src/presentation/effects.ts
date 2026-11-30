@@ -113,6 +113,8 @@ export function formatEffect(effect: Exclude<Effect, SavingThrowEffect>): string
 			return formatHealEffect(effect);
 		case "applyStatus":
 			return `${statusEffectVerbs[effect.statusId]} ${formatTargetObject(effect.target)} for ${formatEffectDuration(effect.duration)}.`;
+		case "grantTrait":
+			return formatGrantTraitEffect(effect);
 		case "modifyStat":
 			return formatTemporaryModifier(
 				effect.target,
@@ -164,6 +166,8 @@ export function formatActiveEffectDetail(effect: ActiveCombatEffect): string {
 	switch (effect.type) {
 		case "status":
 			return statusEffectDescriptions[effect.statusId];
+		case "grantTrait":
+			return traitLabels[effect.trait];
 		case "modifyStat":
 			return `${formatModifierValue("add", effect.value)} ${modifiableStatFullLabels[effect.stat]}`;
 		case "modifyHealing":
@@ -211,6 +215,7 @@ export function getActiveEffectTone(effect: ActiveCombatEffect): ModifierTone {
 				: "negative";
 		case "healOverTime":
 		case "shield":
+		case "grantTrait":
 			return "positive";
 		default:
 			return assertNever(effect);
@@ -329,6 +334,14 @@ function formatDamageEffect(effect: DamageEffect) {
 
 function formatDamageAmount(effect: DamageEffect) {
 	return `${formatDiceFormula(effect.dice, effect.attribute)} ${damageTypeLabels[effect.damageType].toLowerCase()} damage`;
+}
+
+function formatGrantTraitEffect(effect: Extract<Effect, { type: "grantTrait" }>) {
+	const action = effect.target === "self" ? "Gain" : "Give the enemy";
+	const trait = traitLabels[effect.trait].toLowerCase();
+	const duration = formatEffectDuration(effect.duration);
+
+	return `${action} ${trait} for ${duration}.`;
 }
 
 function formatDamageAffinityEffect(effect: Extract<Effect, { type: "modifyDamageAffinity" }>) {
