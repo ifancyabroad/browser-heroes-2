@@ -3,13 +3,13 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "shocking_grasp",
 	name: "Shocking Grasp",
-	description: "Make a melee attack that deals lightning damage.",
+	description: "Make a melee spell attack that deals lightning damage.",
 	icon: "skills/wizard/sparks.png",
 	pool: "wizard",
 	kind: "spellAttack",
 	category: "damage",
 	rarity: "common",
-	maxUses: 20,
+	maxUses: 12,
 	effects: [
 		{
 			type: "attack",
@@ -23,7 +23,7 @@ export default buildSkill({
 					damageType: "lightning",
 					damageClass: "magical",
 					attackRange: "melee",
-					dice: "1d10",
+					dice: "2d8",
 					attribute: "intelligence",
 				},
 			],
