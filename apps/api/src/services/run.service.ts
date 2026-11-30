@@ -7,7 +7,7 @@ import { env } from "../config/env";
 import { RunModel } from "../models/run.model";
 import { RunActionModel } from "../models/runAction.model";
 import { toRunSummary } from "./projection.service";
-import { recordWorldLog, publishWorldLog } from "./worldLog.service";
+import { recordAndPublishWorldLog } from "./worldLog.service";
 import { recordAndPublishAdminActivity } from "./adminActivity.service";
 
 function createHeroNameError(message: string): Error & { status: number } {
@@ -124,16 +124,7 @@ async function createRunRecord(params: {
 			{ session },
 		);
 
-		const worldLogEntries = await recordWorldLog({
-			sequence: 0,
-			events,
-			runId,
-			userId: params.userId,
-			mode: params.mode,
-			state,
-			session,
-		});
-		const adminActivity = {
+		const activity = {
 			sequence: 0,
 			events,
 			runId,
@@ -142,12 +133,12 @@ async function createRunRecord(params: {
 			state,
 		};
 
-		return { response: run, worldLogEntries, adminActivity };
+		return { response: run, activity };
 	});
 
-	const { response, worldLogEntries, adminActivity } = committed;
-	void recordAndPublishAdminActivity(adminActivity);
-	await publishWorldLog(worldLogEntries);
+	const { response, activity } = committed;
+	void recordAndPublishAdminActivity(activity);
+	void recordAndPublishWorldLog(activity);
 
 	return response;
 }

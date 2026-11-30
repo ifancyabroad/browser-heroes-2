@@ -3,7 +3,8 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "acid_bomb",
 	name: "Acid Bomb",
-	description: "Deal fire and acid damage to the enemy and reduce their Armour Class.",
+	description:
+		"Deal fire and acid damage to the enemy. A failed Dexterity saving throw also reduces their Armour Class.",
 	icon: "skills/thief/acid_bomb.png",
 	pool: "thief",
 	kind: "technique",
@@ -12,37 +13,44 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "other",
-			dice: "4d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "dexterity" },
 			},
-		},
-		{
-			type: "damage",
-			target: "enemy",
-			damageType: "acid",
-			damageClass: "other",
-			dice: "4d6",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "dexterity",
-				onSuccess: "halfDamage",
-				dc: { attribute: "dexterity" },
-			},
-		},
-		{
-			type: "modifyStat",
-			target: "enemy",
-			stat: "armourClass",
-			value: -3,
-			duration: { unit: "turns", value: 3 },
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "other",
+						dice: "4d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "acid",
+						damageClass: "other",
+						dice: "4d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "armourClass",
+						value: -3,
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

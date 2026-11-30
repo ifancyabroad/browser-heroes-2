@@ -41,7 +41,6 @@ export default buildWeapon({
 					damageType: "lightning",
 					damageClass: "magical",
 					dice: "2d8",
-					requiresAttackRoll: false,
 				},
 			],
 		},

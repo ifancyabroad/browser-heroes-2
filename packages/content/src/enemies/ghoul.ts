@@ -42,15 +42,23 @@ export default buildEnemy({
 					timing: "onHit",
 					effects: [
 						{
-							type: "applyStatus",
+							type: "savingThrow",
 							target: "enemy",
-							statusId: "stunned",
-							duration: { unit: "turns", value: 1 },
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "noEffect",
 								dc: { attribute: "constitution" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "applyStatus",
+										target: "enemy",
+										statusId: "stunned",
+										duration: { unit: "turns", value: 1 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},

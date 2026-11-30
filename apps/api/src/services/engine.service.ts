@@ -20,7 +20,7 @@ import { toRunSummary } from "./projection.service";
 import { processRunActionAchievements, type AchievementSource } from "./achievement.service";
 import { recordLifetimeProgress } from "./lifetimeProgress.service";
 import { recordBestiaryProgress } from "./bestiary.service";
-import { recordWorldLog, publishWorldLog } from "./worldLog.service";
+import { recordAndPublishWorldLog } from "./worldLog.service";
 import { recordAndPublishAdminActivity } from "./adminActivity.service";
 
 const FIRST_GHOST_ENCOUNTER_BATTLE = 11;
@@ -164,16 +164,7 @@ export async function applyRunAction(input: ApplyRunActionInput) {
 			{ session },
 		);
 
-		const worldLogEntries = await recordWorldLog({
-			runId: input.runId,
-			userId: input.userId,
-			mode: run.mode,
-			state: result.state,
-			sequence,
-			events,
-			session,
-		});
-		const adminActivity = {
+		const activity = {
 			runId: input.runId,
 			userId: input.userId,
 			mode: run.mode,
@@ -184,14 +175,13 @@ export async function applyRunAction(input: ApplyRunActionInput) {
 
 		return {
 			response: { run, result, unlockedAchievements },
-			worldLogEntries,
-			adminActivity,
+			activity,
 		};
 	});
 
-	const { response, worldLogEntries, adminActivity } = committed;
-	void recordAndPublishAdminActivity(adminActivity);
-	await publishWorldLog(worldLogEntries);
+	const { response, activity } = committed;
+	void recordAndPublishAdminActivity(activity);
+	void recordAndPublishWorldLog(activity);
 
 	return response;
 }

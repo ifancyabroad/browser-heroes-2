@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "engulf",
 	name: "Engulf",
 	description:
-		"Deal fire damage to the enemy. A failed Constitution saving throw also causes fire damage over time.",
+		"Deal fire damage to the enemy. A failed Dexterity saving throw also causes fire damage over time.",
 	icon: "skills/unique/engulf.png",
 	pool: "unique",
 	kind: "spell",
@@ -13,30 +13,35 @@ export default buildSkill({
 	maxUses: 5,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			dice: "4d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "constitution" },
 			},
-		},
-		{
-			type: "damageOverTime",
-			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			dice: "2d6",
-			duration: { unit: "turns", value: 3 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "constitution" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						dice: "4d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						dice: "2d6",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

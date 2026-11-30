@@ -1,38 +1,50 @@
 import type { EngineEvent, RunState } from "@app/engine";
 import { WORLD_LOG_LIMIT, type RunMode, type WorldLogEntry } from "@app/shared";
-import type { ClientSession, Types } from "mongoose";
+import type { Types } from "mongoose";
 import { WorldLogModel, type WorldLogRecord } from "../models/worldLog.model";
 import { getRegisteredDisplayName } from "./publicIdentity.service";
 import { mapWorldLogEvents } from "./worldLog.events";
 import { notifyWorldLogEntry } from "../notifications/worldLog";
 
-export async function recordWorldLog(input: {
+type WorldLogInput = {
 	runId: string;
 	userId: string;
 	mode: RunMode;
 	state: RunState;
 	sequence: number;
 	events: readonly EngineEvent[];
-	session: ClientSession;
-}): Promise<WorldLogEntry[]> {
+};
+
+// Best effort: callers start this after commit without awaiting it. Restarts can leave feed gaps.
+export async function recordAndPublishWorldLog(input: WorldLogInput): Promise<void> {
+	try {
+		const entries = await recordWorldLog(input);
+		await publishWorldLog(entries);
+	} catch (error) {
+		console.error("World log recording failed", error);
+	}
+}
+
+export async function recordWorldLog(input: WorldLogInput): Promise<WorldLogEntry[]> {
 	const events = mapWorldLogEvents(input.events, input.state);
 
 	if (!events.length) {
 		return [];
 	}
 
+	const createdAt = new Date();
 	const displayName = await getRegisteredDisplayName(input.userId);
 	const records = await WorldLogModel.create(
 		events.map(({ index, event }) => ({
 			sourceKey: `${input.runId}:${input.sequence}:${index}`,
-			createdAt: new Date(),
+			createdAt,
 			heroName: input.state.hero.name,
 			classId: input.state.hero.classId,
 			displayName,
 			mode: input.mode,
 			event,
 		})),
-		{ session: input.session, ordered: true },
+		{ ordered: true },
 	);
 
 	return records.map(toWorldLogEntry);

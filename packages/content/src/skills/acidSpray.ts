@@ -13,15 +13,10 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "acid",
-			damageClass: "magical",
-			dice: "4d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "dexterity",
@@ -29,18 +24,28 @@ export default buildSkill({
 					bonus: 1,
 				},
 			},
-		},
-		{
-			type: "modifyStat",
-			target: "enemy",
-			stat: "armourClass",
-			value: -4,
-			duration: { unit: "turns", value: 4 },
-			save: {
-				attribute: "dexterity",
-				onSuccess: "noEffect",
-				dc: { attribute: "dexterity" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "acid",
+						damageClass: "magical",
+						dice: "4d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "armourClass",
+						value: -4,
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

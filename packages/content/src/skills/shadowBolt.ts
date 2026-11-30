@@ -12,14 +12,22 @@ export default buildSkill({
 	maxUses: 20,
 	effects: [
 		{
-			type: "damage",
+			type: "attack",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			attackRange: "ranged",
-			dice: "1d10",
 			attribute: "intelligence",
-			requiresAttackRoll: true,
+			proficient: true,
+			damage: [
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "necrotic",
+					damageClass: "magical",
+					attackRange: "ranged",
+					dice: "1d10",
+					attribute: "intelligence",
+				},
+			],
+			attackRiders: [],
 		},
 	],
 	tags: [],

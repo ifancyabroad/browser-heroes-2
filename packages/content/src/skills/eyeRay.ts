@@ -13,41 +13,64 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			attackRange: "ranged",
-			dice: "5d10",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						attackRange: "ranged",
+						dice: "5d10",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "applyStatus",
+			type: "savingThrow",
 			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "intelligence", includeProficiency: false },
 			},
+			effects: [
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 		{
-			type: "modifyRoll",
+			type: "savingThrow",
 			target: "enemy",
-			roll: "attack",
-			mode: "disadvantage",
-			duration: { unit: "turns", value: 2 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "intelligence" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyRoll",
+						target: "enemy",
+						roll: "attack",
+						mode: "disadvantage",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

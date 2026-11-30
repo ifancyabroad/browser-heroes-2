@@ -250,8 +250,10 @@ const skillEntries: CatalogEntry[] = skills.map((skill) => {
 	const rollModes = effectRollModes(skill.effects);
 	const durations = durationSummary(skill.effects);
 	const durationUnits = unique(effectDurations(skill.effects).map(({ unit }) => unit));
-	const hasSave = hasPropertyValue(skill.effects, "save");
-	const attackRoll = hasPropertyValue(skill.effects, "requiresAttackRoll", true);
+	const hasSave = hasPropertyValue(skill.effects, "type", "savingThrow");
+	const attackRoll =
+		hasPropertyValue(skill.effects, "type", "attack") ||
+		hasPropertyValue(skill.effects, "type", "weaponAttack");
 	return {
 		id: skill.id,
 		name: skill.name,

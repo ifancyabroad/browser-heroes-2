@@ -13,16 +13,10 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "6d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "strength",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "strength",
@@ -30,17 +24,28 @@ export default buildSkill({
 					bonus: 0,
 				},
 			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 2 },
-			save: {
-				attribute: "strength",
-				onSuccess: "noEffect",
-				dc: { attribute: "strength" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "physical",
+						attackRange: "melee",
+						dice: "6d8",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

@@ -19,14 +19,12 @@ vi.mock("@app/content", async (importOriginal) => {
 						dice: "1d4",
 						damageType: "fire",
 						damageClass: "other",
-						requiresAttackRoll: false,
 					},
 				],
 			},
 		},
 	};
 });
-
 describe("validateConsumableUse", () => {
 	it("checks every effect target and rejects an entire mixed potion without consuming it", () => {
 		const { hero } = createTestRunState();

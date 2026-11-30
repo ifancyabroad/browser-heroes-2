@@ -1,6 +1,11 @@
-import type { AttackDamageEffect, AttackRider, DamageType, SkillId } from "@app/content";
+import type { WeaponAttackEffect, AttackRider, DamageType, SkillId } from "@app/content";
 
-import type { CombatantBasicAttack, CombatantSide, CombatState } from "../../../schemas";
+import type {
+	ActiveEffectSource,
+	CombatantBasicAttack,
+	CombatantSide,
+	CombatState,
+} from "../../../schemas";
 
 import type { RngResult, RngState } from "../../../core/rng";
 
@@ -8,13 +13,13 @@ import { resolveAttackRoll } from "../checks/resolveAttackRoll";
 import { applyDamage } from "../damage/applyDamage";
 import { calculateDamage } from "../damage/calculateDamage";
 import { getCombatant, getOpponent, replaceCombatant } from "../combatants/combatantSelectors";
-import { resolveAttackRiders, type AttackRiderSourceContext } from "./resolveAttackRiders";
+import { resolveAttackRiders } from "./resolveAttackRiders";
 import type { ActionResolution } from "../logs/actionOutcome";
 import { resolveFeatAttackRiders } from "./resolveFeatAttackRiders";
 import { consumeCombatantRollModifierCharges } from "../effects/modifiers/consumeRollModifierCharges";
 
 type WeaponSkillEnhancement = {
-	effect: AttackDamageEffect;
+	effect: WeaponAttackEffect;
 	effectIndex: number;
 	skillId: SkillId;
 	skillName: string;
@@ -119,7 +124,7 @@ function resolveWeaponAttackPart(
 
 	const appliedMainDamage = applyDamage(target, mainDamage.value);
 
-	let updatedTarget = appliedMainDamage.combatant;
+	const updatedTarget = appliedMainDamage.combatant;
 	const outcomes: ActionResolution["outcomes"] = [
 		{
 			type: "damage",
@@ -134,62 +139,30 @@ function resolveWeaponAttackPart(
 		},
 	];
 
-	if (input.skill?.effect.extraDice) {
-		const extraDamage = calculateDamage({
-			rngState,
-			attacker: actor,
-			defender: updatedTarget,
-			dice: input.skill.effect.extraDice,
-			damageType: input.skill.effect.extraDamageType ?? damageType,
-			damageClass: input.skill.effect.extraDamageClass!,
-			attackRange: input.skill?.effect.attackRangeOverride ?? input.attack.attackRange,
-			critical: attackRoll.value.critical,
-		});
-
-		rngState = extraDamage.rngState;
-
-		const appliedExtraDamage = applyDamage(updatedTarget, extraDamage.value);
-
-		updatedTarget = appliedExtraDamage.combatant;
-		outcomes.push({
-			type: "damage",
-			targetId: target.id,
-			targetName: target.name,
-			damageType: extraDamage.value.damageType,
-			hpDamage: appliedExtraDamage.hpDamage,
-			absorbedDamage: appliedExtraDamage.absorbedDamage,
-			affinity: extraDamage.value.affinity,
-			critical: attackRoll.value.critical,
-			halfDamageSave: false,
-		});
-	}
-
 	let resolvedCombat = replaceCombatant(combatAfterRoll, updatedTarget);
 
-	const riderGroups: { riders: AttackRider[]; context: AttackRiderSourceContext }[] = [];
+	const riderGroups: { riders: AttackRider[]; source: ActiveEffectSource }[] = [];
+
 	if (input.skill) {
 		riderGroups.push({
 			riders: input.skill.effect.attackRiders,
-			context: {
-				source: {
-					type: "skill",
-					skillId: input.skill.skillId,
-					sourceName: input.skill.skillName,
-				},
-				sourceEffectKeyPrefix: `effect:${input.skill.effectIndex}`,
+			source: {
+				type: "skill",
+				skillId: input.skill.skillId,
+				sourceName: input.skill.skillName,
+				sourceEffectKey: `effect:${input.skill.effectIndex}`,
 			},
 		});
 	}
+
 	riderGroups.push({
 		riders: input.attack.attackRiders,
-		context: {
-			source: {
-				type: "basicAttack",
-				sourceDefinitionId: `${actor.sourceId}:${input.hand}`,
-				sourceName: input.attack.name,
-				sourceIcon: input.attack.icon,
-			},
-			sourceEffectKeyPrefix: `basicAttack:${input.hand}`,
+		source: {
+			type: "basicAttack",
+			sourceDefinitionId: `${actor.sourceId}:${input.hand}`,
+			sourceName: input.attack.name,
+			sourceIcon: input.attack.icon,
+			sourceEffectKey: `basicAttack:${input.hand}`,
 		},
 	});
 
@@ -202,10 +175,10 @@ function resolveWeaponAttackPart(
 				combat: resolvedCombat,
 				actorSide: input.actorSide,
 				effects: rider.effects,
-				save: rider.save,
-				sourceContext: {
-					...group.context,
-					sourceEffectKeyPrefix: `${group.context.sourceEffectKeyPrefix}:rider:${riderIndex}`,
+				critical: attackRoll.value.critical,
+				source: {
+					...group.source,
+					sourceEffectKey: `${group.source.sourceEffectKey}:rider:${riderIndex}`,
 				},
 				rngState,
 			});

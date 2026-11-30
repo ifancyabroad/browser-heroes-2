@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "flash_freeze",
 	name: "Flash Freeze",
 	description:
-		"Deal cold damage to the enemy, halved on a successful Constitution saving throw. A separate failed Constitution saving throw stuns them.",
+		"Deal cold damage to the enemy. A failed Constitution saving throw also stuns them.",
 	icon: "skills/unique/flash_freeze.png",
 	pool: "unique",
 	kind: "technique",
@@ -13,28 +13,33 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "cold",
-			damageClass: "other",
-			dice: "6d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: { attribute: "constitution" },
 			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "constitution" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "cold",
+						damageClass: "other",
+						dice: "6d8",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

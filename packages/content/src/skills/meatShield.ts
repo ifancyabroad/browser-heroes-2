@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "meat_shield",
 	name: "Meat Shield",
 	description:
-		"Deal crushing damage to the enemy and gain a temporary shield that absorbs incoming damage, but temporarily reduce all damage you deal.",
+		"Strike the enemy with a grabbed creature and gain a temporary shield, but temporarily reduce all damage you deal.",
 	icon: "skills/unique/meat_shield.png",
 	pool: "unique",
 	kind: "technique",
@@ -13,19 +13,22 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "attack",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "4d8",
 			attribute: "strength",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "strength",
-				onSuccess: "halfDamage",
-				dc: { attribute: "strength" },
-			},
+			proficient: true,
+			damage: [
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "crushing",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "4d8",
+					attribute: "strength",
+				},
+			],
+			attackRiders: [],
 		},
 		{
 			type: "shield",

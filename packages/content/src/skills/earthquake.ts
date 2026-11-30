@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "earthquake",
 	name: "Earthquake",
 	description:
-		"Deal crushing damage to the enemy. A failed Strength saving throw also stuns them.",
+		"Deal crushing damage to the enemy. A failed Dexterity saving throw also stuns them.",
 	icon: "skills/common/earthquake.png",
 	pool: "common",
 	kind: "spell",
@@ -13,15 +13,10 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "magical",
-			dice: "6d12",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "constitution",
@@ -29,17 +24,27 @@ export default buildSkill({
 					bonus: 0,
 				},
 			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 2 },
-			save: {
-				attribute: "strength",
-				onSuccess: "noEffect",
-				dc: { attribute: "constitution" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "magical",
+						dice: "6d12",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

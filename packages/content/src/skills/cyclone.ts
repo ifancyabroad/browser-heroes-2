@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "cyclone",
 	name: "Cyclone",
 	description:
-		"Deal lightning and crushing damage to the enemy. A failed Strength saving throw also stuns them.",
+		"Deal lightning and crushing damage to the enemy. After a failed Constitution saving throw, a failed Strength saving throw also stuns them.",
 	icon: "skills/common/cyclone.png",
 	pool: "common",
 	kind: "spell",
@@ -13,15 +13,10 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "lightning",
-			damageClass: "magical",
-			dice: "5d10",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "constitution",
@@ -29,35 +24,50 @@ export default buildSkill({
 					bonus: 0,
 				},
 			},
-		},
-		{
-			type: "damage",
-			target: "enemy",
-			damageType: "crushing",
-			damageClass: "magical",
-			dice: "5d10",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "constitution",
-				onSuccess: "halfDamage",
-				dc: {
-					base: 8,
-					attribute: "constitution",
-					includeProficiency: true,
-					bonus: 0,
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						dice: "5d10",
+					},
+					onSuccess: "halfDamage",
 				},
-			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
-				attribute: "strength",
-				onSuccess: "noEffect",
-				dc: { attribute: "constitution" },
-			},
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "magical",
+						dice: "5d10",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "savingThrow",
+						target: "enemy",
+						check: {
+							attribute: "strength",
+							dc: { attribute: "constitution" },
+						},
+						effects: [
+							{
+								effect: {
+									type: "applyStatus",
+									target: "enemy",
+									statusId: "stunned",
+									duration: { unit: "turns", value: 1 },
+								},
+								onSuccess: "noEffect",
+							},
+						],
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

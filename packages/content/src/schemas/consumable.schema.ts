@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sharedEffectSchema } from "./effect.schema";
+import { outcomeEffectSchema } from "./effect.schema";
 
 export const consumableSchema = z.object({
 	id: z.string().nonempty(),
@@ -10,9 +10,9 @@ export const consumableSchema = z.object({
 	// Base-price increase per additional zone: 0 is fixed, 1 scales with the zone.
 	priceScaling: z.number().nonnegative(),
 	maxCarry: z.number().int().positive(),
-	effects: z.array(sharedEffectSchema).min(1),
+	effects: z.array(outcomeEffectSchema).min(1),
 });
 
-export type ConsumableEffect = z.infer<typeof sharedEffectSchema>;
+export type ConsumableEffect = z.infer<typeof outcomeEffectSchema>;
 export type ConsumableDefinition = z.infer<typeof consumableSchema>;
 export type ConsumableDefinitionInput = z.input<typeof consumableSchema>;

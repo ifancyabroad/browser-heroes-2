@@ -42,29 +42,45 @@ export default buildEnemy({
 					timing: "onHit",
 					effects: [
 						{
-							type: "damage",
+							type: "savingThrow",
 							target: "enemy",
-							damageType: "poison",
-							damageClass: "other",
-							dice: "3d4",
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "halfDamage",
 								dc: { attribute: "constitution" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "damage",
+										target: "enemy",
+										damageType: "poison",
+										damageClass: "other",
+										dice: "3d4",
+									},
+									onSuccess: "halfDamage",
+								},
+							],
 						},
 						{
-							type: "damageOverTime",
+							type: "savingThrow",
 							target: "enemy",
-							damageType: "poison",
-							damageClass: "other",
-							dice: "2d4",
-							duration: { unit: "turns", value: 4 },
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "noEffect",
 								dc: { attribute: "constitution" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "poison",
+										damageClass: "other",
+										dice: "2d4",
+										duration: { unit: "turns", value: 4 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},

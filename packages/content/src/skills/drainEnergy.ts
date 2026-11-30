@@ -20,16 +20,24 @@ export default buildSkill({
 			duration: { unit: "battles", value: 1 },
 		},
 		{
-			type: "modifyDamage",
+			type: "savingThrow",
 			target: "enemy",
-			operation: "multiply",
-			value: 0.75,
-			duration: { unit: "battles", value: 1 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamage",
+						target: "enemy",
+						operation: "multiply",
+						value: 0.75,
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

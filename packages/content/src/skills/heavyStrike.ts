@@ -12,7 +12,7 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1.5,
 			attackRiders: [],

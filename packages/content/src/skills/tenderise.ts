@@ -13,26 +13,33 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			damageTypeOverride: "crushing",
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: { attribute: "strength" },
-					},
 					effects: [
 						{
-							type: "modifyDamageTaken",
+							type: "savingThrow",
 							target: "enemy",
-							damageClass: "physical",
-							operation: "multiply",
-							value: 1.5,
-							duration: { unit: "turns", value: 3 },
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "strength" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "modifyDamageTaken",
+										target: "enemy",
+										damageClass: "physical",
+										operation: "multiply",
+										value: 1.5,
+										duration: { unit: "turns", value: 3 },
+									},
+								},
+							],
 						},
 					],
 				},

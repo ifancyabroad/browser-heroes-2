@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "inferno",
 	name: "Inferno",
 	description:
-		"Deal fire damage to the enemy. A failed Constitution saving throw also makes them vulnerable to fire damage.",
+		"Deal fire damage to the enemy. After a failed Dexterity saving throw, a failed Constitution saving throw also makes them vulnerable to fire damage.",
 	icon: "skills/common/inferno.png",
 	pool: "common",
 	kind: "spell",
@@ -13,31 +13,49 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			dice: "8d6",
-			attribute: "intelligence",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
-		},
-		{
-			type: "modifyDamageAffinity",
-			target: "enemy",
-			affinity: "vulnerability",
-			operation: "add",
-			damageType: "fire",
-			duration: { unit: "turns", value: 3 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "intelligence" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						dice: "8d6",
+						attribute: "intelligence",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "savingThrow",
+						target: "enemy",
+						check: {
+							attribute: "constitution",
+							dc: { attribute: "intelligence" },
+						},
+						effects: [
+							{
+								effect: {
+									type: "modifyDamageAffinity",
+									target: "enemy",
+									affinity: "vulnerability",
+									operation: "add",
+									damageType: "fire",
+									duration: { unit: "turns", value: 3 },
+								},
+								onSuccess: "noEffect",
+							},
+						],
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

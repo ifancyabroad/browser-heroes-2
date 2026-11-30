@@ -12,7 +12,7 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 4,
 			rollMode: "advantage",

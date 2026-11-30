@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "tail_swipe",
 	name: "Tail Swipe",
 	description:
-		"Deal crushing damage to the enemy, halved on a successful Dexterity saving throw. A separate failed Dexterity saving throw stuns them for 1 turn.",
+		"Deal crushing damage to the enemy. A failed Dexterity saving throw also stuns them.",
 	icon: "skills/common/tail_swipe.png",
 	pool: "common",
 	kind: "technique",
@@ -13,30 +13,35 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "3d8",
-			attribute: "strength",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "strength" },
 			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
-				attribute: "dexterity",
-				onSuccess: "noEffect",
-				dc: { attribute: "strength" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "physical",
+						attackRange: "melee",
+						dice: "3d8",
+						attribute: "strength",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

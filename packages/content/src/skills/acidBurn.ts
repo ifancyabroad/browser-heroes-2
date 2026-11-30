@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "acid_burn",
 	name: "Acid Burn",
 	description:
-		"Deal acid damage to the enemy immediately and over time, and reduce their Armour Class.",
+		"Deal acid damage to the enemy. A failed Dexterity saving throw also reduces their Armour Class and causes acid damage over time.",
 	icon: "skills/thief/acid_burn.png",
 	pool: "thief",
 	kind: "technique",
@@ -13,32 +13,45 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "acid",
-			damageClass: "other",
-			dice: "2d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "dexterity" },
 			},
-		},
-		{
-			type: "modifyStat",
-			target: "enemy",
-			stat: "armourClass",
-			value: -3,
-			duration: { unit: "turns", value: 2 },
-		},
-		{
-			type: "damageOverTime",
-			target: "enemy",
-			damageType: "acid",
-			damageClass: "other",
-			dice: "2d6",
-			duration: { unit: "turns", value: 3 },
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "acid",
+						damageClass: "other",
+						dice: "2d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "armourClass",
+						value: -6,
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "acid",
+						damageClass: "other",
+						dice: "2d6",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

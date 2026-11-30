@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ClientSession } from "mongoose";
 import type { EngineEvent } from "@app/engine";
 import { toWorldLogEvent } from "./worldLog.events";
 import { subscribeToWorldLog } from "../notifications/worldLog";
@@ -16,7 +15,14 @@ vi.mock("./publicIdentity.service", () => ({
 	getRegisteredDisplayName: vi.fn().mockResolvedValue("Edgar"),
 }));
 
-import { getWorldLog, pruneWorldLog, publishWorldLog, recordWorldLog } from "./worldLog.service";
+import { getRegisteredDisplayName } from "./publicIdentity.service";
+import {
+	recordAndPublishWorldLog,
+	getWorldLog,
+	pruneWorldLog,
+	publishWorldLog,
+	recordWorldLog,
+} from "./worldLog.service";
 
 const state = createTestCombatState();
 const victory: EngineEvent = {
@@ -32,13 +38,11 @@ const victory: EngineEvent = {
 	finishingPlayerAction: null,
 	reward: { gold: 1, xp: 1 },
 };
-const session = {} as ClientSession;
 const input = {
 	runId: "run",
 	userId: "owner",
 	mode: "dailyChallenge" as const,
 	state: createTestRunState(),
-	session,
 	sequence: 0,
 	events: [{ type: "RUN_STARTED" }] as EngineEvent[],
 };
@@ -141,7 +145,7 @@ describe("world log", () => {
 		).toBeNull();
 	});
 
-	it("persists public identity snapshots in the supplied transaction with stable source keys", async () => {
+	it("persists public identity snapshots without a gameplay session with stable source keys", async () => {
 		const entries = await recordWorldLog({
 			...input,
 			sequence: 4,
@@ -155,7 +159,7 @@ describe("world log", () => {
 					mode: "dailyChallenge",
 				}),
 			],
-			{ session, ordered: true },
+			{ ordered: true },
 		);
 		expect(entries[0]).toMatchObject({ id: "0", displayName: "Edgar" });
 		expect(entries[0]).not.toHaveProperty("sourceKey");
@@ -176,6 +180,62 @@ describe("world log", () => {
 		model.create.mockClear();
 		expect(await recordWorldLog({ ...input, sequence: 1, events: [] })).toEqual([]);
 		expect(model.create).not.toHaveBeenCalled();
+	});
+
+	it("records, broadcasts and prunes saved entries in the background task", async () => {
+		const listener = vi.fn();
+		const unsubscribe = subscribeToWorldLog(listener);
+		try {
+			await recordAndPublishWorldLog(input);
+			expect(listener).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({ id: "0", event: { type: "hero_created" } }),
+			);
+			expect(model.findOne).toHaveBeenCalledOnce();
+		} finally {
+			unsubscribe();
+		}
+	});
+
+	it.each(["identity", "storage"])(
+		"catches background %s failures without broadcasting unsaved events",
+		async (failure) => {
+			const log = vi.spyOn(console, "error").mockImplementation(() => {});
+			const error = new Error(failure);
+			const listener = vi.fn();
+			const unsubscribe = subscribeToWorldLog(listener);
+			try {
+				if (failure === "identity") {
+					vi.mocked(getRegisteredDisplayName).mockRejectedValueOnce(error);
+				} else {
+					model.create.mockRejectedValueOnce(error);
+				}
+				await expect(recordAndPublishWorldLog(input)).resolves.toBeUndefined();
+				expect(listener).not.toHaveBeenCalled();
+				expect(model.findOne).not.toHaveBeenCalled();
+				expect(log).toHaveBeenCalledExactlyOnceWith("World log recording failed", error);
+			} finally {
+				unsubscribe();
+				log.mockRestore();
+			}
+		},
+	);
+
+	it("keeps saved announcements when background cleanup fails", async () => {
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+		const error = new Error("cleanup");
+		model.findOne.mockImplementationOnce(() => {
+			throw error;
+		});
+		const listener = vi.fn();
+		const unsubscribe = subscribeToWorldLog(listener);
+		try {
+			await expect(recordAndPublishWorldLog(input)).resolves.toBeUndefined();
+			expect(listener).toHaveBeenCalledOnce();
+			expect(log).toHaveBeenCalledExactlyOnceWith("World log cleanup failed", error);
+		} finally {
+			unsubscribe();
+			log.mockRestore();
+		}
 	});
 
 	it("bounds reads and returns chronological public entries", async () => {

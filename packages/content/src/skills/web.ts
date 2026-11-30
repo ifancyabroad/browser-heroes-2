@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "web",
 	name: "Web",
 	description:
-		"Reduce the enemy's Initiative and give them disadvantage on Dexterity saving throws, each requiring a separate failed Dexterity saving throw.",
+		"On a failed Dexterity saving throw, reduce the enemy's Initiative and give them disadvantage on Dexterity saving throws.",
 	icon: "skills/common/web.png",
 	pool: "common",
 	kind: "technique",
@@ -13,29 +13,35 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "modifyStat",
+			type: "savingThrow",
 			target: "enemy",
-			stat: "initiative",
-			value: -4,
-			duration: { unit: "battles", value: 1 },
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "noEffect",
 				dc: { attribute: "dexterity" },
 			},
-		},
-		{
-			type: "modifyRoll",
-			target: "enemy",
-			roll: "savingThrow",
-			attribute: "dexterity",
-			mode: "disadvantage",
-			duration: { unit: "battles", value: 1 },
-			save: {
-				attribute: "dexterity",
-				onSuccess: "noEffect",
-				dc: { attribute: "dexterity" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "initiative",
+						value: -4,
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+				{
+					effect: {
+						type: "modifyRoll",
+						target: "enemy",
+						roll: "savingThrow",
+						attribute: "dexterity",
+						mode: "disadvantage",
+						duration: { unit: "battles", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

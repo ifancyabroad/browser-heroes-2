@@ -22,7 +22,6 @@ import { upsertActiveCombatEffect } from "../state/upsertActiveCombatEffect";
 import { isSameActiveEffectSource } from "../state/activeEffectSource";
 import { createActiveEffectDuration } from "../state/createActiveEffectDuration";
 import type { ActionResolution } from "../../logs/actionOutcome";
-import { resolveCombatSavingThrow } from "../../checks/resolveCombatSavingThrow";
 
 type TemporaryModifierEffect =
 	| ModifyStatEffect
@@ -43,41 +42,12 @@ type ApplyTemporaryModifierEffectInput = {
 export function applyTemporaryModifierEffect(
 	input: ApplyTemporaryModifierEffectInput,
 ): RngResult<ActionResolution> {
-	let combat = input.combat;
+	const combat = input.combat;
 	const actor = getCombatant(input.combat, input.actorSide);
 
 	const target =
 		input.effect.target === "self" ? actor : getOpponent(input.combat, input.actorSide);
-	let rngState = input.rngState;
-
-	if (input.effect.save) {
-		const savingThrow = resolveCombatSavingThrow({
-			combat,
-			rngState,
-			attackerSide: actor.side,
-			defenderSide: target.side,
-			save: input.effect.save,
-		});
-
-		rngState = savingThrow.rngState;
-		combat = savingThrow.value.combat;
-
-		if (savingThrow.value.success) {
-			return {
-				value: {
-					combat,
-					outcomes: [
-						{
-							type: "resisted",
-							targetName: target.name,
-							subject: `${input.source.sourceName}'s effect`,
-						},
-					],
-				},
-				rngState,
-			};
-		}
-	}
+	const rngState = input.rngState;
 
 	const activeEffect = createActiveCombatEffect({
 		combat,

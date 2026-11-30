@@ -12,30 +12,34 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "lightning",
-			damageClass: "magical",
-			dice: "6d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: { attribute: "constitution" },
 			},
-		},
-		{
-			type: "damage",
-			target: "enemy",
-			damageType: "radiant",
-			damageClass: "magical",
-			dice: "6d8",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "constitution",
-				onSuccess: "halfDamage",
-				dc: { attribute: "constitution" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						dice: "6d8",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "radiant",
+						damageClass: "magical",
+						dice: "6d8",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 	],
 	tags: [],

@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "acid_trap",
 	name: "Acid Trap",
 	description:
-		"Deal piercing and acid damage to the enemy, each halved on a successful Dexterity saving throw. A separate failed Dexterity saving throw stuns them for 2 turns, and a failed Constitution saving throw makes them vulnerable to acid damage for the current battle.",
+		"Deal piercing and acid damage to the enemy. A failed Dexterity saving throw also stuns them, followed by a Constitution saving throw against acid vulnerability.",
 	icon: "skills/thief/acid_trap.png",
 	pool: "thief",
 	kind: "technique",
@@ -13,54 +13,67 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "piercing",
-			damageClass: "physical",
-			dice: "2d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "dexterity" },
 			},
-		},
-		{
-			type: "damage",
-			target: "enemy",
-			damageType: "acid",
-			damageClass: "other",
-			dice: "2d8",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "dexterity",
-				onSuccess: "halfDamage",
-				dc: { attribute: "dexterity" },
-			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 2 },
-			save: {
-				attribute: "dexterity",
-				onSuccess: "noEffect",
-				dc: { attribute: "dexterity" },
-			},
-		},
-		{
-			type: "modifyDamageAffinity",
-			target: "enemy",
-			affinity: "vulnerability",
-			operation: "add",
-			damageType: "acid",
-			duration: { unit: "battles", value: 1 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "dexterity" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "piercing",
+						damageClass: "physical",
+						dice: "2d8",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "acid",
+						damageClass: "other",
+						dice: "2d8",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+				{
+					effect: {
+						type: "savingThrow",
+						target: "enemy",
+						check: {
+							attribute: "constitution",
+							dc: { attribute: "dexterity" },
+						},
+						effects: [
+							{
+								effect: {
+									type: "modifyDamageAffinity",
+									target: "enemy",
+									affinity: "vulnerability",
+									operation: "add",
+									damageType: "acid",
+									duration: { unit: "battles", value: 1 },
+								},
+								onSuccess: "noEffect",
+							},
+						],
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

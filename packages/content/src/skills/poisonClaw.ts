@@ -13,24 +13,31 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: { attribute: "constitution" },
-					},
 					effects: [
 						{
-							type: "damage",
+							type: "savingThrow",
 							target: "enemy",
-							damageType: "poison",
-							damageClass: "other",
-							dice: "1d4",
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "constitution" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "damage",
+										target: "enemy",
+										damageType: "poison",
+										damageClass: "other",
+										dice: "1d4",
+									},
+								},
+							],
 						},
 					],
 				},

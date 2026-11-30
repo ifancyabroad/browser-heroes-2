@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { StructuredValue } from "./StructuredValue";
 
 const skill = (id: string) => skills.find((entry) => entry.id === id)!;
-
 describe("effect behaviour view", () => {
 	it("groups both Ravage consequences under one shared save without gating weapon damage", () => {
 		render(<StructuredValue value={skill("ravage").effects} field="effects" />);
@@ -18,9 +17,7 @@ describe("effect behaviour view", () => {
 			within(failed).getByText("1d4 physical slashing damage per turn."),
 		).toBeInTheDocument();
 		expect(within(save).getByText("One save for all consequences below.")).toBeInTheDocument();
-		expect(
-			within(save).getByText("No effect — prevents all consequences above."),
-		).toBeInTheDocument();
+		expect(within(save).getByText("No effect.")).toBeInTheDocument();
 		expect(
 			within(save).queryByText("1× weapon damage, converted to slashing."),
 		).not.toBeInTheDocument();
@@ -38,47 +35,79 @@ describe("effect behaviour view", () => {
 	});
 
 	it("keeps separate saves separate even when their attributes and DCs match", () => {
-		render(<StructuredValue value={skill("acid_trap").effects} field="effects" />);
+		const effects: Effect[] = (["stunned", "silenced"] as const).map((statusId) => ({
+			type: "savingThrow",
+			target: "enemy",
+			check: {
+				attribute: "constitution",
+				dc: { base: 8, bonus: 0, includeProficiency: false },
+			},
+			effects: [
+				{
+					onSuccess: "noEffect",
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId,
+						duration: { unit: "turns", value: 1 },
+					},
+				},
+			],
+		}));
+		render(<StructuredValue value={effects} field="effects" />);
 		const saves = screen.getAllByRole("region", { name: /saving throw$/ });
-		expect(saves).toHaveLength(4);
+		expect(saves).toHaveLength(2);
 		expect(
 			saves.map(
 				(save) => within(save).getByRole("group", { name: "On failed save" }).textContent,
 			),
 		).toEqual([
-			expect.stringContaining("2d8 physical piercing damage."),
-			expect.stringContaining("2d8 other acid damage."),
 			expect.stringContaining("Apply stunned."),
-			expect.stringContaining("Grant vulnerability to acid damage."),
+			expect.stringContaining("Apply silenced."),
 		]);
-		expect(screen.getAllByText("Half damage.")).toHaveLength(2);
 		expect(screen.getAllByText("No effect.")).toHaveLength(2);
 	});
 
 	it("keeps a consequence's own save inside the rider's shared save", () => {
 		const effect: Effect = {
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			attackRiders: [
 				{
 					timing: "onCrit",
-					save: {
-						attribute: "constitution",
-						dc: { base: 8, bonus: 0, includeProficiency: true },
-						onSuccess: "noEffect",
-					},
 					effects: [
 						{
-							type: "applyStatus",
+							type: "savingThrow",
 							target: "enemy",
-							statusId: "stunned",
-							duration: { unit: "turns", value: 1 },
-							save: {
-								attribute: "wisdom",
-								dc: { base: 8, bonus: 0, includeProficiency: false },
-								onSuccess: "noEffect",
+							check: {
+								attribute: "constitution",
+								dc: { base: 8, bonus: 0, includeProficiency: true },
 							},
+							effects: [
+								{
+									onSuccess: "noEffect",
+									effect: {
+										type: "savingThrow",
+										target: "enemy",
+										check: {
+											attribute: "wisdom",
+											dc: { base: 8, bonus: 0, includeProficiency: false },
+										},
+										effects: [
+											{
+												onSuccess: "noEffect",
+												effect: {
+													type: "applyStatus",
+													target: "enemy",
+													statusId: "stunned",
+													duration: { unit: "turns", value: 1 },
+												},
+											},
+										],
+									},
+								},
+							],
 						},
 					],
 				},

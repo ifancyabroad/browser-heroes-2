@@ -17,20 +17,26 @@ export default buildSkill({
 			damageType: "fire",
 			damageClass: "other",
 			dice: "15d12",
-			requiresAttackRoll: false,
 		},
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "other",
-			dice: "15d12",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "constitution" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "other",
+						dice: "15d12",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 	],
 	tags: [],

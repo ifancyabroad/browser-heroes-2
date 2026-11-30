@@ -13,16 +13,24 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "modifyDamageTaken",
+			type: "savingThrow",
 			target: "enemy",
-			operation: "multiply",
-			value: 1.5,
-			duration: { unit: "battles", value: 3 },
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamageTaken",
+						target: "enemy",
+						operation: "multiply",
+						value: 1.5,
+						duration: { unit: "battles", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

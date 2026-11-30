@@ -1,8 +1,7 @@
 import { recordAndPublishAdminActivity } from "./adminActivity.service";
-import type { WorldLogEntry } from "@app/shared";
 import mongoose from "mongoose";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { recordWorldLog, publishWorldLog } from "./worldLog.service";
+import { recordAndPublishWorldLog } from "./worldLog.service";
 import { recordBestiaryProgress } from "./bestiary.service";
 import {
 	createDeadTestRunState,
@@ -31,8 +30,7 @@ vi.mock("./adminActivity.service", () => ({
 }));
 
 vi.mock("./worldLog.service", () => ({
-	recordWorldLog: vi.fn().mockResolvedValue([]),
-	publishWorldLog: vi.fn().mockResolvedValue(undefined),
+	recordAndPublishWorldLog: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("../models/run.model", () => ({ RunModel: models.run }));
@@ -109,21 +107,9 @@ describe("engine.service", () => {
 		engine.applyAction
 			.mockReturnValueOnce({ ok: true, state: abortedState, events: [] })
 			.mockReturnValueOnce({ ok: true, state: committedState, events: [] });
-		const entry: WorldLogEntry = {
-			id: "committed",
-			createdAt: "2026-01-01T00:00:00.000Z",
-			heroName: "Mira",
-			classId: "mage",
-			displayName: null,
-			mode: "normal",
-			event: { type: "hero_rested", day: 2 },
-		};
-		vi.mocked(recordWorldLog)
-			.mockResolvedValueOnce([{ ...entry, id: "aborted" }])
-			.mockResolvedValueOnce([entry]);
 		vi.spyOn(mongoose.connection, "transaction").mockImplementation(async (callback) => {
 			await callback(session as never);
-			expect(publishWorldLog).not.toHaveBeenCalled();
+			expect(recordAndPublishWorldLog).not.toHaveBeenCalled();
 			expect(recordAndPublishAdminActivity).not.toHaveBeenCalled();
 
 			return callback(session as never);
@@ -133,9 +119,15 @@ describe("engine.service", () => {
 			runId: "run-id",
 			action: { type: "PLAYER_SKIP_TURN" },
 		});
-		expect(recordWorldLog).toHaveBeenCalledTimes(2);
-		expect(publishWorldLog).toHaveBeenCalledExactlyOnceWith([entry]);
 		expect(recordAndPublishAdminActivity).toHaveBeenCalledExactlyOnceWith({
+			runId: "run-id",
+			userId: "user-id",
+			mode: "normal",
+			state: committedState,
+			sequence: expect.any(Number),
+			events: [],
+		});
+		expect(recordAndPublishWorldLog).toHaveBeenCalledExactlyOnceWith({
 			runId: "run-id",
 			userId: "user-id",
 			mode: "normal",
@@ -159,31 +151,34 @@ describe("engine.service", () => {
 				action: { type: "PLAYER_SKIP_TURN" },
 			}),
 		).rejects.toThrow("transaction aborted");
-		expect(publishWorldLog).not.toHaveBeenCalled();
+		expect(recordAndPublishWorldLog).not.toHaveBeenCalled();
 		expect(recordAndPublishAdminActivity).not.toHaveBeenCalled();
 	});
 
-	it("returns gameplay and publishes the World Log while admin work is still pending", async () => {
-		const { run } = arrangeRun();
-		engine.applyAction.mockReturnValue({ ok: true, state: run.state, events: [] });
-		let finish!: () => void;
-		const background = new Promise<void>((resolve) => {
-			finish = resolve;
-		});
-		vi.mocked(recordAndPublishAdminActivity).mockReturnValueOnce(background);
+	it.each([recordAndPublishAdminActivity, recordAndPublishWorldLog])(
+		"returns gameplay while feed work is still pending (%#)",
+		async (record) => {
+			const { run } = arrangeRun();
+			engine.applyAction.mockReturnValue({ ok: true, state: run.state, events: [] });
+			let finish!: () => void;
+			const background = new Promise<void>((resolve) => {
+				finish = resolve;
+			});
+			vi.mocked(record).mockReturnValueOnce(background);
 
-		const response = await applyRunAction({
-			userId: "user-id",
-			runId: "run-id",
-			action: { type: "PLAYER_SKIP_TURN" },
-		});
+			const response = await applyRunAction({
+				userId: "user-id",
+				runId: "run-id",
+				action: { type: "PLAYER_SKIP_TURN" },
+			});
 
-		expect(response.run).toBe(run);
-		expect(recordAndPublishAdminActivity).toHaveBeenCalledOnce();
-		expect(publishWorldLog).toHaveBeenCalledOnce();
-		finish();
-		await background;
-	});
+			expect(response.run).toBe(run);
+			expect(recordAndPublishAdminActivity).toHaveBeenCalledOnce();
+			expect(recordAndPublishWorldLog).toHaveBeenCalledOnce();
+			finish();
+			await background;
+		},
+	);
 
 	it("loads an active run by id and owner inside the transaction", async () => {
 		const { run, sessionQuery } = arrangeRun();

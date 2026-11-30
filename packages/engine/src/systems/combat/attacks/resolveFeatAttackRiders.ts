@@ -35,14 +35,12 @@ export function resolveFeatAttackRiders(
 			combat,
 			actorSide: input.actorSide,
 			effects: rider.effects,
-			save: rider.save,
-			sourceContext: {
-				source: {
-					type: "feat",
-					featId,
-					sourceName: featName,
-				},
-				sourceEffectKeyPrefix: `feat:${featId}:rider:${riderIndex}`,
+			critical: input.critical,
+			source: {
+				type: "feat",
+				featId,
+				sourceName: featName,
+				sourceEffectKey: `feat:${featId}:rider:${riderIndex}`,
 			},
 			rngState,
 		});

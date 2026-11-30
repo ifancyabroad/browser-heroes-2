@@ -10,19 +10,26 @@ export default buildItemAffix({
 	attackRiders: [
 		{
 			timing: "onHit",
-			save: {
-				attribute: "constitution",
-				dc: { base: 15, includeProficiency: false, bonus: 0 },
-				onSuccess: "noEffect",
-			},
 			effects: [
 				{
-					type: "damageOverTime",
+					type: "savingThrow",
 					target: "enemy",
-					damageType: "fire",
-					damageClass: "magical",
-					dice: "1d6",
-					duration: { unit: "turns", value: 2 },
+					check: {
+						attribute: "constitution",
+						dc: { base: 15, includeProficiency: false, bonus: 0 },
+					},
+					effects: [
+						{
+							effect: {
+								type: "damageOverTime",
+								target: "enemy",
+								damageType: "fire",
+								damageClass: "magical",
+								dice: "1d6",
+								duration: { unit: "turns", value: 2 },
+							},
+						},
+					],
 				},
 			],
 		},

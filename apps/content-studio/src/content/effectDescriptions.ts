@@ -10,13 +10,25 @@ const selectors = (effect: { damageType?: string; damageClass?: string; attackRa
 // Describe authored inputs only; resolved amounts and roll outcomes belong to the engine.
 export function describeEffect(effect: Effect): { title: string; description: string } {
 	switch (effect.type) {
-		case "attackDamage": {
+		case "savingThrow":
+			return {
+				title: formatLabel(effect.check.attribute) + " saving throw",
+				description: "One saving throw controls the consequences below.",
+			};
+		case "attack":
+			return {
+				title: "Attack",
+				description:
+					"Attack using " +
+					formatLabel(effect.attribute) +
+					(effect.rollMode ? " with " + effect.rollMode : "") +
+					".",
+			};
+		case "weaponAttack": {
 			const notes = [
 				`${effect.multiplier}× weapon damage${effect.damageTypeOverride ? `, converted to ${effect.damageTypeOverride}` : ""}.`,
 				effect.damageClassOverride && `Damage class: ${effect.damageClassOverride}.`,
 				effect.attackRangeOverride && `Attack range: ${effect.attackRangeOverride}.`,
-				effect.extraDice &&
-					`Extra damage: ${effect.extraDice} ${effect.extraDamageType ?? effect.damageTypeOverride ?? "weapon-type"} (${effect.extraDamageClass}).`,
 				effect.rollMode && `Attack roll: ${effect.rollMode}.`,
 			].filter(Boolean);
 			return { title: "Weapon attack", description: notes.join(" ") };
@@ -24,7 +36,7 @@ export function describeEffect(effect: Effect): { title: string; description: st
 		case "damage":
 			return {
 				title: `${formatLabel(effect.damageType)} damage`,
-				description: `${effect.dice}${attributeBonus(effect.attribute)} ${selectors(effect)} damage.${effect.requiresAttackRoll ? " Requires an attack roll." : ""}`,
+				description: `${effect.dice}${attributeBonus(effect.attribute)} ${selectors(effect)} damage.`,
 			};
 		case "heal":
 			return {
@@ -51,17 +63,6 @@ export function describeEffect(effect: Effect): { title: string; description: st
 				title: formatLabel(effect.statusId),
 				description: `Apply ${effect.statusId}.`,
 			};
-		case "removeStatus": {
-			const statuses = [
-				...effect.statusIds,
-				...(effect.allNegative ? ["all negative statuses"] : []),
-				...(effect.allPositive ? ["all positive statuses"] : []),
-			];
-			return {
-				title: "Remove statuses",
-				description: `Remove ${statuses.join(", ")}. Authored effect; currently unsupported by the engine.`,
-			};
-		}
 		case "modifyStat":
 			return {
 				title: formatLabel(effect.stat),

@@ -1,6 +1,5 @@
 import type { AttackRider, PassiveModifier } from "@app/content";
 import { describe, expect, it } from "vitest";
-
 import { modifierSummary, riderSummary } from "./summaries";
 
 describe("content summaries", () => {
@@ -16,6 +15,7 @@ describe("content summaries", () => {
 		];
 		expect(riderSummary(riders)).toBe("Hit: heal 1d8 + WIS + heal 25% max HP");
 	});
+
 	it("formats modifiers without exposing schema names", () => {
 		const modifiers: PassiveModifier[] = [
 			{ type: "modifyStat", stat: "saveDcBonus", value: 3 },
@@ -26,7 +26,6 @@ describe("content summaries", () => {
 				value: 1.5,
 			},
 		];
-
 		expect(modifierSummary(modifiers)).toBe("+3 focus · +50% magical damage");
 		expect(modifierSummary(modifiers)).not.toMatch(/modify[A-Z]/);
 	});
@@ -35,24 +34,31 @@ describe("content summaries", () => {
 		const riders: AttackRider[] = [
 			{
 				timing: "onHit",
-				save: {
-					attribute: "constitution",
-					dc: { base: 12, includeProficiency: false, bonus: 0 },
-					onSuccess: "noEffect",
-				},
 				effects: [
 					{
-						type: "damageOverTime",
+						type: "savingThrow",
 						target: "enemy",
-						damageType: "poison",
-						damageClass: "other",
-						dice: "1d4",
-						duration: { unit: "turns", value: 2 },
+						check: {
+							attribute: "constitution",
+							dc: { base: 12, includeProficiency: false, bonus: 0 },
+						},
+						effects: [
+							{
+								onSuccess: "noEffect",
+								effect: {
+									type: "damageOverTime",
+									target: "enemy",
+									damageType: "poison",
+									damageClass: "other",
+									dice: "1d4",
+									duration: { unit: "turns", value: 2 },
+								},
+							},
+						],
 					},
 				],
 			},
 		];
-
 		expect(riderSummary(riders)).toBe("Hit: 1d4 poison/turn · 2 turns · CONSTITUTION save");
 		expect(riderSummary(riders)).not.toContain("damageOverTime");
 	});

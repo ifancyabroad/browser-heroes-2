@@ -13,16 +13,10 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "necrotic",
-			damageClass: "magical",
-			attackRange: "melee",
-			dice: "3d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "wisdom",
-				onSuccess: "halfDamage",
 				dc: {
 					base: 8,
 					attribute: "wisdom",
@@ -30,19 +24,40 @@ export default buildSkill({
 					bonus: 0,
 				},
 			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "necrotic",
+						damageClass: "magical",
+						attackRange: "melee",
+						dice: "3d8",
+					},
+					onSuccess: "halfDamage",
+				},
+			],
 		},
 		{
-			type: "modifyDamageAffinity",
+			type: "savingThrow",
 			target: "enemy",
-			affinity: "vulnerability",
-			operation: "add",
-			damageType: "necrotic",
-			duration: { unit: "turns", value: 3 },
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "noEffect",
 				dc: { attribute: "wisdom" },
 			},
+			effects: [
+				{
+					effect: {
+						type: "modifyDamageAffinity",
+						target: "enemy",
+						affinity: "vulnerability",
+						operation: "add",
+						damageType: "necrotic",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

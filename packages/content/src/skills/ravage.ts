@@ -13,34 +13,43 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			damageTypeOverride: "slashing",
 			attackRiders: [
 				{
 					timing: "onHit",
-					save: {
-						attribute: "constitution",
-						onSuccess: "noEffect",
-						dc: { attribute: "strength" },
-					},
 					effects: [
 						{
-							type: "modifyDamageAffinity",
+							type: "savingThrow",
 							target: "enemy",
-							affinity: "vulnerability",
-							operation: "add",
-							damageType: "slashing",
-							duration: { unit: "turns", value: 2 },
-						},
-						{
-							type: "damageOverTime",
-							target: "enemy",
-							damageType: "slashing",
-							damageClass: "physical",
-							dice: "1d4",
-							duration: { unit: "turns", value: 2 },
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "strength" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "modifyDamageAffinity",
+										target: "enemy",
+										affinity: "vulnerability",
+										operation: "add",
+										damageType: "slashing",
+										duration: { unit: "turns", value: 2 },
+									},
+								},
+								{
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "slashing",
+										damageClass: "physical",
+										dice: "1d4",
+										duration: { unit: "turns", value: 2 },
+									},
+								},
+							],
 						},
 					],
 				},

@@ -20,7 +20,6 @@ export default buildSkill({
 			attackRange: "ranged",
 			dice: "1d6",
 			attribute: "intelligence",
-			requiresAttackRoll: false,
 		},
 		{
 			type: "damage",
@@ -30,7 +29,6 @@ export default buildSkill({
 			attackRange: "ranged",
 			dice: "1d6",
 			attribute: "intelligence",
-			requiresAttackRoll: false,
 		},
 		{
 			type: "damage",
@@ -40,7 +38,6 @@ export default buildSkill({
 			attackRange: "ranged",
 			dice: "1d6",
 			attribute: "intelligence",
-			requiresAttackRoll: false,
 		},
 	],
 	tags: [],

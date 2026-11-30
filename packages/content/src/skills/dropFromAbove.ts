@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "drop_from_above",
 	name: "Drop from Above",
 	description:
-		"Deal crushing damage to the enemy. A failed Strength saving throw also stuns them.",
+		"Deal crushing damage to the enemy. A failed Dexterity saving throw also stuns them.",
 	icon: "skills/common/drop_from_above.png",
 	pool: "common",
 	kind: "technique",
@@ -13,29 +13,34 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "6d8",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "strength" },
 			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
-				attribute: "strength",
-				onSuccess: "noEffect",
-				dc: { attribute: "strength" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "physical",
+						attackRange: "melee",
+						dice: "6d8",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

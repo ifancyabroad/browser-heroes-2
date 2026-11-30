@@ -3,8 +3,7 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "consume_flesh",
 	name: "Consume Flesh",
-	description:
-		"Bite into the enemy, dealing piercing damage, halved on a successful Constitution saving throw. Restore your HP with a separate healing roll.",
+	description: "Bite the enemy, dealing piercing damage and restoring your HP on hit.",
 	icon: "skills/unique/consume_flesh.png",
 	pool: "unique",
 	kind: "technique",
@@ -13,24 +12,34 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "attack",
 			target: "enemy",
-			damageType: "piercing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "2d8",
 			attribute: "strength",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "constitution",
-				onSuccess: "halfDamage",
-				dc: { attribute: "strength" },
-			},
-		},
-		{
-			type: "heal",
-			target: "self",
-			dice: "3d6",
+			proficient: true,
+			damage: [
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "piercing",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "3d8",
+					attribute: "strength",
+				},
+			],
+			attackRiders: [
+				{
+					timing: "onHit",
+					effects: [
+						{
+							type: "heal",
+							target: "self",
+							dice: "3d6",
+							attribute: "constitution",
+						},
+					],
+				},
+			],
 		},
 	],
 	tags: [],

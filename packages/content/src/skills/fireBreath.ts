@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "fire_breath",
 	name: "Fire Breath",
 	description:
-		"Deal fire damage to the enemy. A failed Constitution saving throw also causes fire damage over time.",
+		"Deal fire damage to the enemy. A failed Dexterity saving throw also causes fire damage over time.",
 	icon: "skills/common/fire_breath.png",
 	pool: "common",
 	kind: "technique",
@@ -13,30 +13,35 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "other",
-			dice: "12d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "constitution" },
 			},
-		},
-		{
-			type: "damageOverTime",
-			target: "enemy",
-			damageType: "fire",
-			damageClass: "other",
-			dice: "1d6",
-			duration: { unit: "turns", value: 2 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "constitution" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "other",
+						dice: "12d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "other",
+						dice: "1d6",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

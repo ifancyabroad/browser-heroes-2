@@ -1,12 +1,12 @@
 import { type Skill, type SkillId } from "@app/content";
 import { skillCategoryLabels, skillPoolLabels } from "../../presentation/labels";
-import { formatSkillEffect } from "../../presentation/effects";
 import {
 	TooltipDetailList,
 	type TooltipDetailRow,
 	TooltipSection,
 } from "./TooltipContentPrimitives";
 import { AttackRiderTooltipList } from "./AttackRiderTooltipList";
+import { EffectTooltipContent } from "./EffectTooltipContent";
 import { resolveImageUrl } from "../../utils/image";
 
 type SkillTooltipContentProps = {
@@ -55,10 +55,11 @@ export function SkillTooltipContent({ definition }: SkillTooltipContentProps) {
 				<ul className="grid gap-1">
 					{definition.effects.map((effect, index) => (
 						<li key={`${effect.type}-${index}`} className="grid gap-1">
-							<p>{formatSkillEffect(effect)}</p>
-							{effect.type === "attackDamage" && effect.attackRiders.length > 0 && (
-								<AttackRiderTooltipList riders={effect.attackRiders} />
-							)}
+							<EffectTooltipContent effect={effect} />
+							{(effect.type === "weaponAttack" || effect.type === "attack") &&
+								effect.attackRiders.length > 0 && (
+									<AttackRiderTooltipList riders={effect.attackRiders} />
+								)}
 						</li>
 					))}
 				</ul>

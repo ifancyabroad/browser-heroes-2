@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "ice_blast",
 	name: "Ice Blast",
 	description:
-		"Deal cold damage to the enemy, halved on a successful Constitution saving throw. A separate failed Constitution saving throw reduces their Initiative.",
+		"Deal cold damage to the enemy. A failed Constitution saving throw also reduces their Initiative.",
 	icon: "skills/common/ice_blast.png",
 	pool: "common",
 	kind: "spell",
@@ -13,30 +13,35 @@ export default buildSkill({
 	maxUses: 6,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "cold",
-			damageClass: "magical",
-			dice: "4d6",
-			attribute: "intelligence",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "constitution",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
-		},
-		{
-			type: "modifyStat",
-			target: "enemy",
-			stat: "initiative",
-			value: -2,
-			duration: { unit: "turns", value: 2 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "intelligence" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "cold",
+						damageClass: "magical",
+						dice: "4d6",
+						attribute: "intelligence",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "modifyStat",
+						target: "enemy",
+						stat: "initiative",
+						value: -2,
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

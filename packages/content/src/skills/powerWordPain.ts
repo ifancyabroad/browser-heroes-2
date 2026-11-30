@@ -18,7 +18,6 @@ export default buildSkill({
 			damageClass: "magical",
 			dice: "5d10",
 			attribute: "wisdom",
-			requiresAttackRoll: false,
 		},
 	],
 	tags: [],

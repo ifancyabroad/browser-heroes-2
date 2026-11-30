@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "uppercut",
 	name: "Uppercut",
 	description:
-		"Deal crushing damage to the enemy, halved on a successful Constitution saving throw. A separate failed Constitution saving throw stuns them for 2 turns.",
+		"Make a melee attack that deals crushing damage. On hit, a failed Constitution saving throw stuns the enemy.",
 	icon: "skills/fighter/uppercut.png",
 	pool: "fighter",
 	kind: "technique",
@@ -13,30 +13,47 @@ export default buildSkill({
 	maxUses: 2,
 	effects: [
 		{
-			type: "damage",
+			type: "attack",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "2d8",
 			attribute: "strength",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "constitution",
-				onSuccess: "halfDamage",
-				dc: { attribute: "strength" },
-			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 2 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "strength" },
-			},
+			proficient: true,
+			damage: [
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "crushing",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "2d8",
+					attribute: "strength",
+				},
+			],
+			attackRiders: [
+				{
+					timing: "onHit",
+					effects: [
+						{
+							type: "savingThrow",
+							target: "enemy",
+							check: {
+								attribute: "constitution",
+								dc: { attribute: "strength" },
+							},
+							effects: [
+								{
+									effect: {
+										type: "applyStatus",
+										target: "enemy",
+										statusId: "stunned",
+										duration: { unit: "turns", value: 2 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
+						},
+					],
+				},
+			],
 		},
 	],
 	tags: [],

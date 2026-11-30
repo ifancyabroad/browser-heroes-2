@@ -13,31 +13,36 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "lightning",
-			damageClass: "magical",
-			dice: "4d8",
-			attribute: "wisdom",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "wisdom" },
 			},
-		},
-		{
-			type: "damageOverTime",
-			target: "enemy",
-			damageType: "lightning",
-			damageClass: "magical",
-			dice: "1d8",
-			duration: { unit: "turns", value: 3 },
-			save: {
-				attribute: "dexterity",
-				onSuccess: "noEffect",
-				dc: { attribute: "wisdom" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						dice: "4d8",
+						attribute: "wisdom",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "lightning",
+						damageClass: "magical",
+						dice: "1d8",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

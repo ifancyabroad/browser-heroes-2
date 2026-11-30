@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-
 import type { CombatantState } from "../../../../schemas";
 import { createTestCombat } from "../../../../test/createTestCombat";
-
 import { assessEnemyWeaponAttack } from "./assessEnemyEffect";
 import { assessEnemySkill } from "./assessEnemySkill";
 
@@ -17,7 +15,6 @@ describe("enemy weapon attack usefulness", () => {
 				damage: { ...enemy.basicAttack.damage, type: "radiant" as const },
 			},
 		};
-
 		expect(assessEnemyWeaponAttack(dualWielder, immunePlayer)).not.toBeNull();
 	});
 
@@ -38,14 +35,12 @@ describe("enemy weapon attack usefulness", () => {
 								damageType: "radiant" as const,
 								damageClass: "magical" as const,
 								dice: "1d4" as const,
-								requiresAttackRoll: false,
 							},
 						],
 					},
 				],
 			},
 		};
-
 		expect(assessEnemyWeaponAttack(riderEnemy, immunePlayer)).not.toBeNull();
 	});
 
@@ -57,11 +52,10 @@ describe("enemy weapon attack usefulness", () => {
 			currentHp: 1,
 			featIds: ["blood_drinker" as const],
 		};
-
 		expect(assessEnemyWeaponAttack(woundedEnemy, immunePlayer)).not.toBeNull();
 		expect(
 			assessEnemySkill(
-				[{ type: "attackDamage", target: "enemy", multiplier: 1, attackRiders: [] }],
+				[{ type: "weaponAttack", target: "enemy", multiplier: 1, attackRiders: [] }],
 				woundedEnemy,
 				immunePlayer,
 				"shadow_strike",

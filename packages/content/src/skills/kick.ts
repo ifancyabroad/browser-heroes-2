@@ -3,8 +3,7 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "kick",
 	name: "Kick",
-	description:
-		"Deal crushing damage to the enemy, halved on a successful Strength saving throw. A separate failed Strength saving throw stuns them for 1 turn.",
+	description: "Make a melee attack that deals crushing damage and stuns the enemy on hit.",
 	icon: "skills/thief/kick.png",
 	pool: "thief",
 	kind: "technique",
@@ -13,30 +12,34 @@ export default buildSkill({
 	maxUses: 3,
 	effects: [
 		{
-			type: "damage",
+			type: "attack",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "melee",
-			dice: "1d4",
 			attribute: "dexterity",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "strength",
-				onSuccess: "halfDamage",
-				dc: { attribute: "dexterity" },
-			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
-				attribute: "strength",
-				onSuccess: "noEffect",
-				dc: { attribute: "dexterity" },
-			},
+			proficient: true,
+			damage: [
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "crushing",
+					damageClass: "physical",
+					attackRange: "melee",
+					dice: "1d4",
+					attribute: "dexterity",
+				},
+			],
+			attackRiders: [
+				{
+					timing: "onHit",
+					effects: [
+						{
+							type: "applyStatus",
+							target: "enemy",
+							statusId: "stunned",
+							duration: { unit: "turns", value: 1 },
+						},
+					],
+				},
+			],
 		},
 	],
 	tags: [],

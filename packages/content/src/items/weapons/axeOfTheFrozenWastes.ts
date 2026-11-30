@@ -42,7 +42,6 @@ export default buildWeapon({
 					damageType: "cold",
 					damageClass: "magical",
 					dice: "2d8",
-					requiresAttackRoll: false,
 				},
 			],
 		},

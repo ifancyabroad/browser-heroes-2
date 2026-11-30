@@ -1,7 +1,7 @@
 import type { ItemModifier } from "@app/content";
 import { describe, expect, it } from "vitest";
 import { groupItemModifiers } from "./items";
-import { formatItemModifier } from "./effects";
+import { formatModifier } from "./effects";
 
 describe("groupItemModifiers", () => {
 	it("totals repeated stats in first-occurrence order without changing the item", () => {
@@ -68,7 +68,7 @@ describe("groupItemModifiers", () => {
 			{ type: "modifyDamage", operation: "multiply", value: 1.2 * 1.5 },
 			{ type: "modifyDamageTaken", operation: "multiply", value: 0.4 },
 		]);
-		expect(grouped.map(formatItemModifier)).toEqual([
+		expect(grouped.map(formatModifier)).toEqual([
 			"+88% healing",
 			"+80% to all damage dealt",
 			"-60% damage taken",

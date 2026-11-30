@@ -3,7 +3,8 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "fireball",
 	name: "Fireball",
-	description: "Deal fire damage to the enemy immediately and over time.",
+	description:
+		"Deal fire damage to the enemy. A failed Dexterity saving throw also causes fire damage over time.",
 	icon: "skills/warlock/fireball.png",
 	pool: "warlock",
 	kind: "spell",
@@ -12,27 +13,37 @@ export default buildSkill({
 	maxUses: 4,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			attackRange: "ranged",
-			dice: "6d6",
-			attribute: "intelligence",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "intelligence" },
 			},
-		},
-		{
-			type: "damageOverTime",
-			target: "enemy",
-			damageType: "fire",
-			damageClass: "magical",
-			dice: "1d6",
-			duration: { unit: "turns", value: 2 },
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						attackRange: "ranged",
+						dice: "6d6",
+						attribute: "intelligence",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damageOverTime",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "magical",
+						dice: "1d6",
+						duration: { unit: "turns", value: 2 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

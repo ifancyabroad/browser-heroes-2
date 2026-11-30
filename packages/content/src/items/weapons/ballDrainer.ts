@@ -36,7 +36,6 @@ export default buildWeapon({
 					damageType: "necrotic",
 					damageClass: "magical",
 					dice: "1d6",
-					requiresAttackRoll: false,
 				},
 				{
 					type: "heal",

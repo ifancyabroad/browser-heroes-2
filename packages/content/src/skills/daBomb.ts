@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "da_bomb",
 	name: "Da Bomb",
 	description:
-		"Deal crushing and fire damage to the enemy, each halved on a successful Dexterity saving throw. A separate failed Constitution saving throw stuns them for 1 turn.",
+		"Deal crushing and fire damage to the enemy. A failed Dexterity saving throw also stuns them.",
 	icon: "skills/unique/da_bomb.png",
 	pool: "unique",
 	kind: "technique",
@@ -13,43 +13,45 @@ export default buildSkill({
 	maxUses: 1,
 	effects: [
 		{
-			type: "damage",
+			type: "savingThrow",
 			target: "enemy",
-			damageType: "crushing",
-			damageClass: "physical",
-			attackRange: "ranged",
-			dice: "6d6",
-			requiresAttackRoll: false,
-			save: {
+			check: {
 				attribute: "dexterity",
-				onSuccess: "halfDamage",
 				dc: { attribute: "dexterity" },
 			},
-		},
-		{
-			type: "damage",
-			target: "enemy",
-			damageType: "fire",
-			damageClass: "other",
-			attackRange: "ranged",
-			dice: "6d6",
-			requiresAttackRoll: false,
-			save: {
-				attribute: "dexterity",
-				onSuccess: "halfDamage",
-				dc: { attribute: "dexterity" },
-			},
-		},
-		{
-			type: "applyStatus",
-			target: "enemy",
-			statusId: "stunned",
-			duration: { unit: "turns", value: 1 },
-			save: {
-				attribute: "constitution",
-				onSuccess: "noEffect",
-				dc: { attribute: "dexterity" },
-			},
+			effects: [
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "crushing",
+						damageClass: "physical",
+						attackRange: "ranged",
+						dice: "6d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "damage",
+						target: "enemy",
+						damageType: "fire",
+						damageClass: "other",
+						attackRange: "ranged",
+						dice: "6d6",
+					},
+					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId: "stunned",
+						duration: { unit: "turns", value: 1 },
+					},
+					onSuccess: "noEffect",
+				},
+			],
 		},
 	],
 	tags: [],

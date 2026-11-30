@@ -14,7 +14,6 @@ const engineErrorMessages: Record<EngineErrorCode, string> = {
 	NO_ALTERNATIVE_LEVEL_UP_OPTIONS: "No alternative level-up choices are available.",
 	SKILL_NOT_KNOWN: "You do not know that skill.",
 	SKILL_HAS_NO_USES_REMAINING: "That skill has no uses remaining.",
-	SKILL_EFFECT_NOT_SUPPORTED: "That skill is not supported yet.",
 	PLAYER_CANNOT_ACT: "You cannot act right now.",
 	TARGET_NOT_AVAILABLE: "Your opponent cannot be targeted right now.",
 	PLAYER_IS_SILENCED: "You cannot use skills while silenced.",

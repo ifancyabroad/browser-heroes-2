@@ -70,8 +70,7 @@ The API currently:
 - derives account achievements and bestiary progress from authoritative run creation and engine events, outside engine snapshots
 - creates UTC daily challenges and serves their persisted leaderboards, all-time Hall of Fame rankings, and personal hero and ghost history
 - exposes REST and socket-based action submission paths
-- projects engine events into public World Log announcements
-- records and broadcasts protected admin activity in the background after gameplay commits; this best-effort feed may have gaps after failures or restarts
+- records and broadcasts public World Log announcements and protected admin activity in the background after gameplay commits; these best-effort feeds may have gaps after failures or restarts
 
 The web app currently:
 

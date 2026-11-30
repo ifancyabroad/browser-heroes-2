@@ -21,7 +21,7 @@ export default buildSkill({
 			duration: { unit: "turns", value: 1 },
 		},
 		{
-			type: "attackDamage",
+			type: "weaponAttack",
 			target: "enemy",
 			multiplier: 1,
 			attackRiders: [
@@ -29,15 +29,23 @@ export default buildSkill({
 					timing: "onHit",
 					effects: [
 						{
-							type: "applyStatus",
+							type: "savingThrow",
 							target: "enemy",
-							statusId: "stunned",
-							duration: { unit: "turns", value: 1 },
-							save: {
+							check: {
 								attribute: "constitution",
-								onSuccess: "noEffect",
 								dc: { attribute: "dexterity" },
 							},
+							effects: [
+								{
+									effect: {
+										type: "applyStatus",
+										target: "enemy",
+										statusId: "stunned",
+										duration: { unit: "turns", value: 1 },
+									},
+									onSuccess: "noEffect",
+								},
+							],
 						},
 					],
 				},
