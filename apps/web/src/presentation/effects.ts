@@ -144,7 +144,7 @@ export function formatEffect(effect: Exclude<Effect, SavingThrowEffect>): string
 		case "modifyRoll":
 			return formatRollEffect(effect);
 		case "damageOverTime":
-			return `${effect.target === "self" ? "Take " : ""}${effect.dice} ${damageTypeLabels[effect.damageType].toLowerCase()} damage/turn for ${formatEffectDuration(effect.duration)}.`;
+			return `${effect.target === "self" ? "Take" : "Deal"} ${effect.dice} ${damageTypeLabels[effect.damageType].toLowerCase()} damage per turn for ${formatEffectDuration(effect.duration)}.`;
 		case "healOverTime":
 			return `Heal for ${effect.dice} per turn for ${formatEffectDuration(effect.duration)}.`;
 		case "shield":
@@ -318,7 +318,7 @@ function formatHealEffect(effect: HealEffect): string {
 }
 
 function formatDamageEffect(effect: DamageEffect) {
-	return `${effect.target === "self" ? "Take " : ""}${formatDamageAmount(effect)}.`;
+	return `${effect.target === "self" ? "Take" : "Deal"} ${formatDamageAmount(effect)}.`;
 }
 
 function formatDamageAmount(effect: DamageEffect) {

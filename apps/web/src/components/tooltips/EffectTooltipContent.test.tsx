@@ -30,7 +30,9 @@ describe("EffectTooltipContent", () => {
 		render(<EffectTooltipContent effect={effect} />);
 
 		expect(screen.getByText("DEX save")).toBeInTheDocument();
-		expect(screen.getByText("DEX save").parentElement).toHaveTextContent("2d8 cold damage.");
+		expect(screen.getByText("DEX save").parentElement).toHaveTextContent(
+			"Deal 2d8 cold damage.",
+		);
 		expect(screen.getByText("On success").parentElement).toHaveTextContent("Half damage.");
 		expect(screen.queryByText(/Base DC|Uses your/)).not.toBeInTheDocument();
 	});
@@ -58,8 +60,8 @@ describe("EffectTooltipContent", () => {
 
 		expect(screen.getByText("DEX save")).toBeInTheDocument();
 		expect(screen.queryByText(/Uses your/)).not.toBeInTheDocument();
-		expect(screen.getByText("2d8 piercing damage.").tagName).toBe("P");
-		expect(screen.getByText("2d8 cold damage.").tagName).toBe("P");
+		expect(screen.getByText("Deal 2d8 piercing damage.").tagName).toBe("P");
+		expect(screen.getByText("Deal 2d8 cold damage.").tagName).toBe("P");
 		expect(screen.getByText("Reduce the enemy's Initiative by 3 for 3 turns.").tagName).toBe(
 			"P",
 		);
@@ -93,7 +95,7 @@ describe("EffectTooltipContent", () => {
 			"On success Half damage only.",
 		);
 		expect(screen.getByText("On success").parentElement?.parentElement).toBe(
-			screen.getByText("2d8 cold damage.").parentElement,
+			screen.getByText("Deal 2d8 cold damage.").parentElement,
 		);
 		expect(screen.getAllByText("On success")).toHaveLength(1);
 	});
@@ -113,8 +115,8 @@ describe("EffectTooltipContent", () => {
 		expect(screen.getByText("On success").parentElement).toHaveTextContent(
 			"Half cold damage only.",
 		);
-		expect(screen.getByText("2d8 cold damage.")).toBeInTheDocument();
-		expect(screen.getByText("2d8 fire damage.")).toBeInTheDocument();
+		expect(screen.getByText("Deal 2d8 cold damage.")).toBeInTheDocument();
+		expect(screen.getByText("Deal 2d8 fire damage.")).toBeInTheDocument();
 	});
 
 	it.each([
@@ -149,8 +151,8 @@ describe("EffectTooltipContent", () => {
 
 		const header = screen.getByText("On hit").parentElement;
 		expect(header).toBe(screen.getByText("CON save").parentElement);
-		expect(header).not.toHaveTextContent("2d8 cold damage.");
-		expect(screen.getByText("2d8 cold damage.").parentElement).toBe(
+		expect(header).not.toHaveTextContent("Deal 2d8 cold damage.");
+		expect(screen.getByText("Deal 2d8 cold damage.").parentElement).toBe(
 			screen.getByText("Stun the enemy for 2 turns.").parentElement,
 		);
 	});
@@ -165,9 +167,11 @@ describe("EffectTooltipContent", () => {
 			/>,
 		);
 
-		expect(screen.getByText("On hit").parentElement).toHaveTextContent("2d8 cold damage.");
-		expect(screen.getByText("On crit").parentElement).not.toHaveTextContent("2d8 fire damage.");
-		expect(screen.getByText("2d8 fire damage.").parentElement).toBe(
+		expect(screen.getByText("On hit").parentElement).toHaveTextContent("Deal 2d8 cold damage.");
+		expect(screen.getByText("On crit").parentElement).not.toHaveTextContent(
+			"Deal 2d8 fire damage.",
+		);
+		expect(screen.getByText("Deal 2d8 fire damage.").parentElement).toBe(
 			screen.getByText("Stun the enemy for 2 turns.").parentElement,
 		);
 	});
@@ -186,7 +190,7 @@ describe("EffectTooltipContent", () => {
 		expect(screen.getByText("On hit").parentElement).not.toBe(
 			screen.getByText("CON save").parentElement,
 		);
-		expect(screen.getByText("2d8 cold damage.")).toBeInTheDocument();
+		expect(screen.getByText("Deal 2d8 cold damage.")).toBeInTheDocument();
 		expect(screen.getByText("Stun the enemy for 2 turns.")).toBeInTheDocument();
 	});
 });

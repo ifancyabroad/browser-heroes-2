@@ -211,7 +211,7 @@ describe("effect presentation", () => {
 				damageClass: "magical",
 				dice: "1d4",
 			}),
-		).toBe("1d4 fire damage.");
+		).toBe("Deal 1d4 fire damage.");
 	});
 
 	it("labels saving throws using the defender's attribute", () => {
@@ -233,7 +233,7 @@ describe("effect presentation", () => {
 				damageClass: "magical",
 				dice: "10d6",
 			}),
-		).toBe("10d6 fire damage.");
+		).toBe("Deal 10d6 fire damage.");
 	});
 
 	it("describes half damage without repeating damage rolls or implying other effects exist", () => {
