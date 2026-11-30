@@ -71,6 +71,12 @@ export function formatActionOutcome(outcome: ActionOutcome): CombatLogEntryConte
 				},
 			};
 
+		case "immune":
+			return {
+				message: `${outcome.targetName} is immune to ${statusLabels[outcome.statusId].name.toLowerCase()}.`,
+				eventType: "effect_resisted",
+			};
+
 		case "healing":
 			return {
 				message: `${outcome.targetName} restores ${outcome.amount} health.`,

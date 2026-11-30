@@ -11,6 +11,7 @@ import type {
 	ModifyRollEffect,
 	ModifyStatEffect,
 	ShieldEffect,
+	StatusEffect,
 } from "@app/content";
 
 import type { CombatState } from "../../../schemas";
@@ -30,6 +31,7 @@ export type ActionOutcome =
 	  }
 	| { type: "miss"; targetId: string; targetName: string }
 	| { type: "resisted"; targetName: string; subject: string }
+	| { type: "immune"; targetName: string; statusId: StatusEffect }
 	| { type: "healing"; targetId: string; targetName: string; amount: number }
 	| {
 			type: "modifier";

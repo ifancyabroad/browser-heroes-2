@@ -13,7 +13,6 @@ import { createEffectInstanceId } from "../../../../core/ids";
 
 import { getCombatant, getOpponent, replaceCombatant } from "../../combatants/combatantSelectors";
 import { isImmuneToStatus } from "../../combatants/isImmuneToStatus";
-import { statusLabels } from "../../logs/statusLabels";
 import { upsertActiveCombatEffect } from "../state/upsertActiveCombatEffect";
 import { isSameActiveEffectSource } from "../state/activeEffectSource";
 import type { ActionResolution } from "../../logs/actionOutcome";
@@ -42,9 +41,9 @@ export function applyStatusEffect(input: ApplyStatusEffectInput): RngResult<Acti
 				combat,
 				outcomes: [
 					{
-						type: "resisted",
+						type: "immune",
 						targetName: target.name,
-						subject: `being ${statusLabels[input.effect.statusId].adjective}`,
+						statusId: input.effect.statusId,
 					},
 				],
 			},

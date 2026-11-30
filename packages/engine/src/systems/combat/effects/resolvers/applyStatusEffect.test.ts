@@ -85,13 +85,13 @@ describe("shared status application", () => {
 				expect(result.rngState).toEqual(rngState);
 				expect(result.value.outcomes).toEqual([
 					{
-						type: "resisted",
+						type: "immune",
 						targetName: combat[targetSide].name,
-						subject: `being ${statusId}`,
+						statusId,
 					},
 				]);
 				expect(formatActionOutcome(result.value.outcomes[0])).toEqual({
-					message: `${combat[targetSide].name} resists being ${statusId}.`,
+					message: `${combat[targetSide].name} is immune to ${statusId === "stunned" ? "stun" : "silence"}.`,
 					eventType: "effect_resisted",
 				});
 			}
@@ -156,7 +156,7 @@ describe("shared status application", () => {
 
 			expect(result.value.combat).toEqual(before);
 			expect(hasActiveStatus(result.value.combat.enemy, statusId)).toBe(true);
-			expect(result.value.outcomes[0].type).toBe("resisted");
+			expect(result.value.outcomes[0].type).toBe("immune");
 		},
 	);
 
@@ -213,6 +213,10 @@ describe("shared status application", () => {
 		expect(result.value.outcomes).toEqual([
 			{ type: "resisted", targetName: combat.enemy.name, subject: `being ${adjective}` },
 		]);
+		expect(formatActionOutcome(result.value.outcomes[0])).toEqual({
+			message: `${combat.enemy.name} resists being ${adjective}.`,
+			eventType: "effect_resisted",
+		});
 	});
 
 	it.each([

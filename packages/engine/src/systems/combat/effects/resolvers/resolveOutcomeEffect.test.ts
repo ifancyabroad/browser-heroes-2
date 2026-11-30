@@ -90,9 +90,9 @@ describe("composed effect resolution", () => {
 
 			expect(result.value.combat.enemy.activeEffects).toEqual([]);
 			expect(result.value.outcomes).toContainEqual({
-				type: "resisted",
+				type: "immune",
 				targetName: combat.enemy.name,
-				subject: `being ${statusId}`,
+				statusId,
 			});
 			expect(result.value.outcomes.filter((outcome) => outcome.type === "damage")).toEqual(
 				ordinary.value.outcomes.filter((outcome) => outcome.type === "damage"),
