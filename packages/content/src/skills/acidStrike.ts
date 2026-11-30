@@ -9,7 +9,7 @@ export default buildSkill({
 	kind: "weaponAttack",
 	category: "damage",
 	rarity: "common",
-	maxUses: 6,
+	maxUses: 7,
 	effects: [
 		{
 			type: "weaponAttack",
