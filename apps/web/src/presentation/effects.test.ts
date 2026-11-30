@@ -457,3 +457,11 @@ describe("effect presentation", () => {
 		expect(getActiveEffectTone(effect)).toBe("positive");
 	});
 });
+
+describe("trait presentation", () => {
+	it("describes a passive trait", () => {
+		expect(formatModifier({ type: "grantTrait", trait: "criticalHitImmunity" })).toBe(
+			"Critical hit immunity",
+		);
+	});
+});

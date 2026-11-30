@@ -1,10 +1,31 @@
-import { describe, expect, it } from "vitest";
+import { FEATS_BY_ID } from "@app/content";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { createTestRunState } from "../../../test/createTestRunState";
 import { createGhostCombatant } from "./createGhostCombatant";
 import { createPlayerCombatant } from "./createPlayerCombatant";
+import { hasTrait } from "./hasTrait";
+
+const originalModifiers = FEATS_BY_ID.berserker.modifiers;
+
+afterEach(() => {
+	FEATS_BY_ID.berserker.modifiers = originalModifiers;
+});
 
 describe("createGhostCombatant", () => {
+	it("derives traits granted by the snapshot hero's feats", () => {
+		FEATS_BY_ID.berserker.modifiers = [{ type: "grantTrait", trait: "criticalHitImmunity" }];
+		const { hero } = createTestRunState();
+		hero.featIds = ["berserker"];
+
+		const ghost = createGhostCombatant(
+			{ ghostId: "ghost-test", hero, ghostUsername: "Test", ghostSource: "player" },
+			"ghost-test",
+		);
+
+		expect(hasTrait(ghost, "criticalHitImmunity")).toBe(true);
+	});
+
 	it("preserves the snapshot level and combat stats", () => {
 		const state = createTestRunState();
 		state.hero.equipment.feet = {

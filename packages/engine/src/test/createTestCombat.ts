@@ -70,6 +70,7 @@ function createCombatant(side: CombatantSide): CombatantState {
 			damageAffinities: { immunities: [], resistances: [], vulnerabilities: [] },
 			damageModifiers: [],
 			damageTakenModifiers: [],
+			traits: [],
 		},
 		savingThrowProficiencies: [],
 		basicAttack: {

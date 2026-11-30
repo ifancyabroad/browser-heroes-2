@@ -8,9 +8,11 @@ import {
 	deriveDamageTakenModifiers,
 	toCombatantDamageModifiers,
 } from "./deriveDamageModifiers";
+import { deriveTraits, toCombatantTraits } from "./deriveTraits";
 import type {
 	DerivedDamageAffinities,
 	DerivedDamageModifier,
+	DerivedTrait,
 	DerivedValue,
 	ResolvedModifier,
 } from "./modifier.types";
@@ -30,6 +32,7 @@ export type DerivedCombatStats = {
 	damageAffinities: DerivedDamageAffinities;
 	damageModifiers: DerivedDamageModifier[];
 	damageTakenModifiers: DerivedDamageModifier[];
+	traits: DerivedTrait[];
 };
 
 type DeriveCombatStatsInput = {
@@ -69,6 +72,8 @@ export function deriveCombatStats(input: DeriveCombatStatsInput): DerivedCombatS
 		damageModifiers: deriveDamageModifiers(modifiers),
 
 		damageTakenModifiers: deriveDamageTakenModifiers(modifiers),
+
+		traits: deriveTraits(modifiers),
 	};
 }
 
@@ -99,5 +104,6 @@ export function toCombatantCombatStats(derived: DerivedCombatStats): CombatantCo
 		damageAffinities: toDamageAffinities(derived.damageAffinities),
 		damageModifiers: toCombatantDamageModifiers(derived.damageModifiers),
 		damageTakenModifiers: toCombatantDamageModifiers(derived.damageTakenModifiers),
+		traits: toCombatantTraits(derived.traits),
 	};
 }

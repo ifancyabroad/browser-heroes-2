@@ -12,6 +12,7 @@ const labels: Record<string, string> = {
 	attackRiders: "Attack riders",
 	damageOverTime: "Damage over time",
 	healOverTime: "Healing over time",
+	grantTrait: "Grant trait",
 	modifyDamageAffinity: "Modify damage affinity",
 	modifyDamageTaken: "Modify damage taken",
 	modifyHealing: "Modify healing",

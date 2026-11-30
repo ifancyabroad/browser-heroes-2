@@ -23,6 +23,8 @@ export const modifiableStats = [...combatStats, ...attributes] as const;
 
 export const modifiableStatSchema = z.enum(modifiableStats);
 
+export const traitSchema = z.enum(["criticalHitImmunity"]);
+
 export const damageAffinityKindSchema = z.enum(["resistance", "immunity", "vulnerability"]);
 
 export const damageAffinityOperationSchema = z.enum(["add", "remove"]);
@@ -65,16 +67,23 @@ export const passiveDamageAffinityModifierSchema = z.object({
 	damageType: damageTypeSchema,
 });
 
+export const passiveTraitModifierSchema = z.object({
+	type: z.literal("grantTrait"),
+	trait: traitSchema,
+});
+
 export const passiveModifierSchema = z.discriminatedUnion("type", [
 	passiveStatModifierSchema,
 	passiveHealingModifierSchema,
 	passiveDamageModifierSchema,
 	passiveDamageTakenModifierSchema,
 	passiveDamageAffinityModifierSchema,
+	passiveTraitModifierSchema,
 ]);
 
 export type CombatStat = z.infer<typeof combatStatSchema>;
 export type ModifiableStat = z.infer<typeof modifiableStatSchema>;
+export type Trait = z.infer<typeof traitSchema>;
 export type DamageAffinityKind = z.infer<typeof damageAffinityKindSchema>;
 export type DamageAffinityOperation = z.infer<typeof damageAffinityOperationSchema>;
 export type DamageModifierOperation = z.infer<typeof damageModifierOperationSchema>;
@@ -83,4 +92,5 @@ export type PassiveHealingModifier = z.infer<typeof passiveHealingModifierSchema
 export type PassiveDamageModifier = z.infer<typeof passiveDamageModifierSchema>;
 export type PassiveDamageTakenModifier = z.infer<typeof passiveDamageTakenModifierSchema>;
 export type PassiveDamageAffinityModifier = z.infer<typeof passiveDamageAffinityModifierSchema>;
+export type PassiveTraitModifier = z.infer<typeof passiveTraitModifierSchema>;
 export type PassiveModifier = z.infer<typeof passiveModifierSchema>;

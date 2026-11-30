@@ -4,6 +4,62 @@ import type { CombatantState } from "../../../schemas";
 import { resolveAttackRoll } from "./resolveAttackRoll";
 
 describe("resolveAttackRoll", () => {
+	it.each([
+		{ name: "natural twenty", seed: 36, expanded: false, forced: false, expectedHit: true },
+		{ name: "expanded range", seed: 0, expanded: true, forced: false, expectedHit: true },
+		{
+			name: "automatic critical on a natural one",
+			seed: 7,
+			expanded: false,
+			forced: true,
+			expectedHit: true,
+		},
+		{ name: "ordinary miss", seed: 0, expanded: false, forced: false, expectedHit: false },
+	])(
+		"downgrades criticals without changing hits: $name",
+		({ seed, expanded, forced, expectedHit }) => {
+			const combat = createTestCombat();
+			combat.enemy.combatStats.armourClass = 1000;
+			combat.player.combatStats.criticalRangeBonus = expanded ? 19 : 0;
+			const attacker = forced
+				? withAutomaticAttackModifier(combat.player, "automaticCritical")
+				: combat.player;
+			const input = {
+				rngState: { value: seed },
+				attacker,
+				defender: combat.enemy,
+				attribute: "strength" as const,
+				proficient: true,
+			};
+			const ordinary = resolveAttackRoll(input);
+			combat.enemy.combatStats.traits = ["criticalHitImmunity"];
+			const protectedRoll = resolveAttackRoll(input);
+			expect(protectedRoll.value).toMatchObject({ hit: expectedHit, critical: false });
+			expect(protectedRoll.rngState).toEqual(ordinary.rngState);
+			expect(protectedRoll.value.consumedEffectIds).toEqual(ordinary.value.consumedEffectIds);
+			if (expectedHit) {
+				expect(ordinary.value.critical).toBe(true);
+			}
+		},
+	);
+
+	it("keeps a forced miss against an immune defender", () => {
+		const combat = createTestCombat();
+		combat.enemy.combatStats.traits = ["criticalHitImmunity"];
+		const result = resolveAttackRoll({
+			rngState: { value: 36 },
+			attacker: withAutomaticAttackModifier(combat.player, "automaticFailure"),
+			defender: combat.enemy,
+			attribute: "strength",
+			proficient: true,
+		});
+		expect(result.value).toMatchObject({
+			hit: false,
+			critical: false,
+			consumedEffectIds: ["automatic-modifier"],
+		});
+	});
+
 	it("always misses on a natural one despite sufficient bonuses", () => {
 		const combat = createTestCombat();
 		const attacker = {

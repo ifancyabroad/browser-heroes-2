@@ -1,11 +1,62 @@
-import { CLASSES_BY_ID, type ClassId } from "@app/content";
-import { describe, expect, it } from "vitest";
+import {
+	CLASSES_BY_ID,
+	FEATS_BY_ID,
+	itemAffixSchema,
+	featSchema,
+	type ClassId,
+} from "@app/content";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { createInitialRunState } from "../../state/createInitialRunState";
 import { createTestRunState } from "../../test/createTestRunState";
 import { deriveHeroStats } from "./deriveHeroStats";
 
+const originalModifiers = FEATS_BY_ID.berserker.modifiers;
+
+afterEach(() => {
+	FEATS_BY_ID.berserker.modifiers = originalModifiers;
+});
+
 describe("deriveHeroStats", () => {
+	it("accepts traits on affixes and feats and retains overlapping source identities", () => {
+		const affix = itemAffixSchema.parse({
+			id: "test-trait",
+			name: "of Critical Immunity",
+			position: "suffix",
+			rarity: "rare",
+			modifiers: [{ type: "grantTrait", trait: "criticalHitImmunity" }],
+		});
+		const feat = featSchema.parse({ ...FEATS_BY_ID.berserker, modifiers: affix.modifiers });
+		FEATS_BY_ID.berserker.modifiers = feat.modifiers;
+		const { hero } = createTestRunState();
+		hero.featIds = ["berserker"];
+		hero.equipment.feet = {
+			type: "generated",
+			instanceId: "protected-boots",
+			item: {
+				type: "armour",
+				id: "protected-boots",
+				name: "Protected Boots",
+				icon: "test.png",
+				price: 1,
+				rarity: "rare",
+				slot: "boots",
+				tags: [],
+				modifiers: affix.modifiers,
+			},
+		};
+		const derived = deriveHeroStats(hero).combatStats.traits;
+		expect(derived).toHaveLength(1);
+		expect(derived[0].contributions.map(({ source }) => source.type)).toEqual(["item", "feat"]);
+		expect(derived[0].trait).toBe("criticalHitImmunity");
+		hero.equipment.feet = null;
+		expect(deriveHeroStats(hero).combatStats.traits.map(({ trait }) => trait)).toEqual([
+			"criticalHitImmunity",
+		]);
+		hero.featIds = [];
+		expect(deriveHeroStats(hero).combatStats.traits).toEqual([]);
+	});
+
 	it("includes Constitution in base HP and exposes named HP bonuses separately", () => {
 		const { hero } = createTestRunState();
 		hero.level = 5;

@@ -4,6 +4,31 @@ import { createTestCombatState } from "../test/createTestRunState";
 import { deserializeRunState, deserializeRunStateJson } from "./deserializeRunState";
 
 describe("deserializeRunState", () => {
+	it("rejects combatants missing required traits", () => {
+		const state = createTestCombatState();
+		const missingTraits = JSON.stringify(state, (key, value) =>
+			key === "traits" ? undefined : value,
+		);
+
+		expect(deserializeRunStateJson(missingTraits).ok).toBe(false);
+	});
+
+	it("preserves traits on a current-format round trip", () => {
+		const state = createTestCombatState();
+		if (!state.combat) {
+			throw new Error("Expected combat state");
+		}
+		state.combat.player.combatStats.traits = ["criticalHitImmunity"];
+
+		const restored = deserializeRunStateJson(JSON.stringify(state));
+
+		expect(restored.ok).toBe(true);
+		if (!restored.ok) {
+			throw new Error(restored.error);
+		}
+		expect(restored.state).toEqual(state);
+	});
+
 	it("rejects combatants missing required Initiative", () => {
 		const state = createTestCombatState();
 		const missingInitiative = JSON.stringify(state, (key, value) =>

@@ -19,6 +19,7 @@ import {
 	rollModifierModeSchema,
 	rollTypeSchema,
 	consumableIdSchema,
+	traitSchema,
 } from "@app/content";
 import { combatLogEntrySchema } from "./log.schema";
 
@@ -196,6 +197,7 @@ export const combatantCombatStatsSchema = z.object({
 	damageAffinities: damageAffinitiesSchema,
 	damageModifiers: z.array(combatantDamageModifierSchema),
 	damageTakenModifiers: z.array(combatantDamageModifierSchema),
+	traits: z.array(traitSchema),
 });
 
 export const combatantStateSchema = z.object({

@@ -17,6 +17,7 @@ import {
 	modifiableStatFullLabels,
 	statusEffectDescriptions,
 	statusEffectVerbs,
+	traitLabels,
 } from "./labels";
 import { formatDamageSubject } from "./damage";
 
@@ -45,6 +46,8 @@ export function formatModifierValue(operation: DamageModifierOperation, value: n
 
 export function formatModifier(modifier: ItemModifier | PassiveModifier) {
 	switch (modifier.type) {
+		case "grantTrait":
+			return traitLabels[modifier.trait];
 		case "modifyStat":
 			return `${formatModifierValue("add", modifier.value)} ${modifiableStatFullLabels[modifier.stat]}`;
 		case "modifyHealing":
@@ -61,6 +64,9 @@ export function formatModifier(modifier: ItemModifier | PassiveModifier) {
 }
 
 export function getModifierTextClassName(modifier: ItemModifier | PassiveModifier) {
+	if (modifier.type === "grantTrait") {
+		return "text-success";
+	}
 	if (modifier.type === "modifyDamageAffinity") {
 		return getToneTextClassName(getDamageAffinityTone(modifier.operation, modifier.affinity));
 	}

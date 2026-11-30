@@ -175,6 +175,11 @@ Passive modifiers may affect attributes, combat stats, damage, mitigation, affin
 
 Passive effects should remain visible through derived state, combat logs, or clear outcomes. Hidden exceptions should be avoided.
 
+Equipment, affixes, and feats can grant passive traits: binary gameplay properties that apply while
+at least one source grants them. Traits affect combat rules rather than adding numeric bonuses.
+Multiple sources granting the same trait do not stack; losing one source does not remove a trait
+that another source still grants.
+
 ## 10. Active Effects and Conditions
 
 Active effects are buffs, debuffs, conditions, shields, or recurring effects tracked on combatants. An effect has either a turn duration or a battle duration.
