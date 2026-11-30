@@ -67,6 +67,40 @@ function save(): SavingThrowEffect {
 }
 
 describe("composed effect resolution", () => {
+	it.each([
+		["stunned", "stunImmunity"],
+		["silenced", "silenceImmunity"],
+	] as const)(
+		"blocks %s after a failed save without suppressing damage or charge consumption",
+		(statusId, trait) => {
+			const combat = force(createTestCombat(), "enemy", "savingThrow", "automaticFailure");
+			const effect = save();
+			effect.effects[1].effect = { ...status, statusId };
+			const input = {
+				combat,
+				actorSide: "player" as const,
+				source,
+				effect,
+				rngState: { value: 7 },
+			};
+			const ordinary = resolveOutcomeEffect(input);
+			combat.enemy.combatStats.traits = [trait];
+
+			const result = resolveOutcomeEffect(input);
+
+			expect(result.value.combat.enemy.activeEffects).toEqual([]);
+			expect(result.value.outcomes).toContainEqual({
+				type: "resisted",
+				targetName: combat.enemy.name,
+				subject: `being ${statusId}`,
+			});
+			expect(result.value.outcomes.filter((outcome) => outcome.type === "damage")).toEqual(
+				ordinary.value.outcomes.filter((outcome) => outcome.type === "damage"),
+			);
+			expect(result.rngState).toEqual(ordinary.rngState);
+		},
+	);
+
 	it.each(["automaticSuccess", "automaticFailure"] as const)(
 		"shares one save and one charge across mixed outcomes: %s",
 		(mode) => {

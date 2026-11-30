@@ -23,7 +23,7 @@ export const modifiableStats = [...combatStats, ...attributes] as const;
 
 export const modifiableStatSchema = z.enum(modifiableStats);
 
-export const traitSchema = z.enum(["criticalHitImmunity"]);
+export const traitSchema = z.enum(["criticalHitImmunity", "stunImmunity", "silenceImmunity"]);
 
 export const damageAffinityKindSchema = z.enum(["resistance", "immunity", "vulnerability"]);
 

@@ -259,4 +259,6 @@ export const statusEffectVerbs: Record<StatusEffect, string> = {
 
 export const traitLabels: Record<Trait, string> = {
 	criticalHitImmunity: "Critical hit immunity",
+	stunImmunity: "Stun immunity",
+	silenceImmunity: "Silence immunity",
 };

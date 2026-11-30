@@ -18,7 +18,11 @@ describe("deserializeRunState", () => {
 		if (!state.combat) {
 			throw new Error("Expected combat state");
 		}
-		state.combat.player.combatStats.traits = ["criticalHitImmunity"];
+		state.combat.player.combatStats.traits = [
+			"criticalHitImmunity",
+			"stunImmunity",
+			"silenceImmunity",
+		];
 
 		const restored = deserializeRunStateJson(JSON.stringify(state));
 

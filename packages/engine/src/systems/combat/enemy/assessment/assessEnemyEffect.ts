@@ -21,6 +21,7 @@ import { getDamageAffinity } from "../../damage/damageAffinity";
 import { getEffectiveDamageAffinities } from "../../effects/modifiers/getEffectiveDamageAffinities";
 import { getEffectiveHealingMultiplier } from "../../effects/modifiers/getEffectiveHealingMultiplier";
 import { isBeneficialStatus } from "../../effects/statuses/isBeneficialStatus";
+import { isImmuneToStatus } from "../../combatants/isImmuneToStatus";
 
 type AssessEnemyEffectInput = {
 	effect: Effect;
@@ -89,6 +90,10 @@ export function assessEnemyEffect(input: AssessEnemyEffectInput): EnemySkillCate
 				: null;
 
 		case "applyStatus": {
+			if (isImmuneToStatus(target, effect.statusId)) {
+				return null;
+			}
+
 			const alreadyActive =
 				target.activeEffects.some(
 					(activeEffect) =>

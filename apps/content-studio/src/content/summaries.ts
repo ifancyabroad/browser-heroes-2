@@ -28,7 +28,11 @@ const statLabels: Record<StatModifier["stat"], string> = {
 	charisma: "CHA",
 };
 
-const traitLabels: Record<Trait, string> = { criticalHitImmunity: "Critical hit immunity" };
+const traitLabels: Record<Trait, string> = {
+	criticalHitImmunity: "Critical hit immunity",
+	stunImmunity: "Stun immunity",
+	silenceImmunity: "Silence immunity",
+};
 
 const timingLabels = { onHit: "Hit", onCrit: "Crit" } as const;
 

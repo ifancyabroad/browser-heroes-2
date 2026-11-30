@@ -44,6 +44,18 @@ function assess(combat: CombatState, effects: Effect[]) {
 }
 
 describe("enemy skill assessment", () => {
+	it.each([
+		["stunned", "stunImmunity"],
+		["silenced", "silenceImmunity"],
+	] as const)("keeps mixed damage skills useful when %s is prevented", (statusId, trait) => {
+		const { enemy, player } = createTestCombat();
+		player.combatStats.traits = [trait];
+		const status: Effect = { type: "applyStatus", target: "enemy", statusId, duration };
+
+		expect(assessEnemySkill([status], enemy, player, skillId)).toBeNull();
+		expect(assessEnemySkill([damage, status], enemy, player, skillId)).toBe("standard");
+	});
+
 	it.each([100, 50, 1])(
 		"recognizes protection, damage, and eligible recovery at %i HP",
 		(currentHp) => {

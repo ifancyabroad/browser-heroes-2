@@ -17,6 +17,33 @@ function assess(effect: Effect) {
 
 describe("enemy effect assessment", () => {
 	it.each([
+		["stunned", "stunImmunity"],
+		["silenced", "silenceImmunity"],
+	] as const)("excludes %s against an immune target", (statusId, trait) => {
+		for (const target of ["self", "enemy"] as const) {
+			const { enemy, player } = createTestCombat();
+			const combatant = target === "self" ? enemy : player;
+			combatant.combatStats.traits = [trait];
+			const input = {
+				enemy,
+				player,
+				effect: {
+					type: "applyStatus" as const,
+					statusId,
+					target,
+					duration: { unit: "turns" as const, value: 2 },
+				},
+				source: { type: "skill" as const, skillId: "stand_ground" as const },
+				sourceEffectKey: "effect:0",
+			};
+
+			expect(assessEnemyEffect(input)).toBeNull();
+			combatant.combatStats.traits = [];
+			expect(assessEnemyEffect(input)).not.toBeNull();
+		}
+	});
+
+	it.each([
 		["haste", "self", "setup"],
 		["haste", "enemy", "standard"],
 		["stunned", "enemy", "setup"],
