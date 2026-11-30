@@ -1,12 +1,53 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { skills, type Effect } from "@app/content";
+import { effectSchema, type Effect } from "@app/content";
 import { describe, expect, it } from "vitest";
 import { StructuredValue } from "./StructuredValue";
 
-const skill = (id: string) => skills.find((entry) => entry.id === id)!;
 describe("effect behaviour view", () => {
-	it("groups both Ravage consequences under one shared save without gating weapon damage", () => {
-		render(<StructuredValue value={skill("ravage").effects} field="effects" />);
+	it("groups rider consequences under one shared save without gating weapon damage", () => {
+		const effect = effectSchema.parse({
+			type: "weaponAttack",
+			target: "enemy",
+			multiplier: 1,
+			damageTypeOverride: "slashing",
+			attackRiders: [
+				{
+					timing: "onHit",
+					effects: [
+						{
+							type: "savingThrow",
+							target: "enemy",
+							check: { attribute: "constitution", dc: { attribute: "strength" } },
+							effects: [
+								{
+									onSuccess: "noEffect",
+									effect: {
+										type: "modifyDamageAffinity",
+										target: "enemy",
+										affinity: "vulnerability",
+										operation: "add",
+										damageType: "slashing",
+										duration: { unit: "turns", value: 2 },
+									},
+								},
+								{
+									onSuccess: "noEffect",
+									effect: {
+										type: "damageOverTime",
+										target: "enemy",
+										damageType: "slashing",
+										damageClass: "physical",
+										dice: "1d4",
+										duration: { unit: "turns", value: 2 },
+									},
+								},
+							],
+						},
+					],
+				},
+			],
+		});
+		render(<StructuredValue value={[effect]} field="effects" />);
 		const trigger = screen.getByRole("region", { name: "On hit" });
 		const save = within(trigger).getByRole("region", { name: "Constitution saving throw" });
 		const failed = within(save).getByRole("group", { name: "On failed save" });
@@ -35,20 +76,36 @@ describe("effect behaviour view", () => {
 	});
 
 	it("keeps separate saves separate even when their attributes and DCs match", () => {
-		render(<StructuredValue value={skill("acid_trap").effects} field="effects" />);
+		const effects: Effect[] = (["stunned", "silenced"] as const).map((statusId) => ({
+			type: "savingThrow",
+			target: "enemy",
+			check: {
+				attribute: "constitution",
+				dc: { base: 8, bonus: 0, includeProficiency: false },
+			},
+			effects: [
+				{
+					onSuccess: "noEffect",
+					effect: {
+						type: "applyStatus",
+						target: "enemy",
+						statusId,
+						duration: { unit: "turns", value: 1 },
+					},
+				},
+			],
+		}));
+		render(<StructuredValue value={effects} field="effects" />);
 		const saves = screen.getAllByRole("region", { name: /saving throw$/ });
-		expect(saves).toHaveLength(4);
+		expect(saves).toHaveLength(2);
 		expect(
 			saves.map(
 				(save) => within(save).getByRole("group", { name: "On failed save" }).textContent,
 			),
 		).toEqual([
-			expect.stringContaining("2d8 physical piercing damage."),
-			expect.stringContaining("2d8 other acid damage."),
 			expect.stringContaining("Apply stunned."),
-			expect.stringContaining("Grant vulnerability to acid damage."),
+			expect.stringContaining("Apply silenced."),
 		]);
-		expect(screen.getAllByText("Half damage.")).toHaveLength(2);
 		expect(screen.getAllByText("No effect.")).toHaveLength(2);
 	});
 

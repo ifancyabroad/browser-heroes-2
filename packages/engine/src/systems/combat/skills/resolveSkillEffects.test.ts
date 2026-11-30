@@ -1,7 +1,6 @@
-import { SKILLS_BY_ID } from "@app/content";
+import type { Effect } from "@app/content";
 import { describe, expect, it } from "vitest";
 
-import { createUnprotectedTestRunState } from "../../../test/createTestRunState";
 import { resolveSkillEffects } from "./resolveSkillEffects";
 import { createTestCombat } from "../../../test/createTestCombat";
 
@@ -37,62 +36,92 @@ describe("resolveSkillEffects", () => {
 	});
 
 	it.each(["player", "enemy"] as const)(
-		"resolves Mana Burst's damage to both combatants even when its %s user dies",
+		"resolves later damage even when earlier self-damage kills the %s user",
 		(actorSide) => {
-			const combat = structuredClone(createUnprotectedTestRunState().combat!);
+			const combat = createTestCombat();
 			const targetSide = actorSide === "player" ? "enemy" : "player";
 			combat[actorSide].currentHp = 1;
-			combat[targetSide].currentHp = 1000;
-			combat[targetSide].maxHp = 1000;
-			const skill = SKILLS_BY_ID.mana_burst;
-			const effects = skill.effects;
+			const targetStartingHp = combat[targetSide].currentHp;
+			const effects: Effect[] = [
+				{
+					type: "damage",
+					target: "self",
+					damageType: "lightning",
+					damageClass: "magical",
+					dice: "1d4",
+				},
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "lightning",
+					damageClass: "magical",
+					dice: "1d4",
+				},
+			];
 
 			const result = resolveSkillEffects({
 				combat,
 				actorSide,
 				effects,
-				skillId: skill.id,
-				skillName: skill.name,
+				skillId: "armour",
+				skillName: "Test self-damage",
 				rngState: { value: 7 },
 			});
 
 			expect(result.value[actorSide].currentHp).toBe(0);
-			expect(result.value[targetSide].currentHp).toBeLessThan(1000);
+			expect(result.value[targetSide].currentHp).toBeLessThan(targetStartingHp);
 			expect(result).toEqual(
 				resolveSkillEffects({
 					combat,
 					actorSide,
 					effects,
-					skillId: skill.id,
-					skillName: skill.name,
+					skillId: "armour",
+					skillName: "Test self-damage",
 					rngState: { value: 7 },
 				}),
 			);
 		},
 	);
 
-	it("applies and consumes Head Shot's automatic critical before its attack", () => {
-		const combat = structuredClone(createUnprotectedTestRunState().combat!);
-		const skill = SKILLS_BY_ID.head_shot;
-		const effects = skill.effects;
+	it("applies and consumes an automatic critical modifier before a later attack", () => {
+		const combat = createTestCombat();
+		combat.enemy.combatStats.armourClass = 1000;
 		const result = resolveSkillEffects({
 			combat,
 			actorSide: "player",
-			effects,
-			skillId: skill.id,
-			skillName: skill.name,
+			effects: [
+				{
+					type: "modifyRoll",
+					target: "self",
+					roll: "attack",
+					mode: "automaticCritical",
+					charges: 1,
+					duration: { unit: "turns", value: 1 },
+				},
+				{
+					type: "weaponAttack",
+					target: "enemy",
+					multiplier: 1,
+					attackRiders: [],
+				},
+			],
+			skillId: "armour",
+			skillName: "Test automatic critical",
 			rngState: { value: 7 },
 		});
 
 		expect(result.value.player.activeEffects).toEqual([]);
 		expect(result.value.enemy.currentHp).toBeLessThan(combat.enemy.currentHp);
-		expect(result.value.log.some((entry) => entry.message.includes("Critical hit!"))).toBe(
-			true,
+		expect(result.value.log).toContainEqual(
+			expect.objectContaining({
+				eventType: "damage_dealt",
+				outcome: expect.objectContaining({ critical: true }),
+			}),
 		);
 	});
 
 	it("uses an Armour Class modifier resolved before a weapon attack", () => {
-		const combat = structuredClone(createUnprotectedTestRunState().combat!);
+		const combat = createTestCombat();
 		combat.enemy.combatStats.armourClass = 100;
 		const startingHp = combat.enemy.currentHp;
 
@@ -126,7 +155,7 @@ describe("resolveSkillEffects", () => {
 	});
 
 	it("continues resolving later effects after a weapon attack misses", () => {
-		const combat = structuredClone(createUnprotectedTestRunState().combat!);
+		const combat = createTestCombat();
 		combat.player.combatStats.attackRollBonus = -100;
 		const startingHp = combat.enemy.currentHp;
 

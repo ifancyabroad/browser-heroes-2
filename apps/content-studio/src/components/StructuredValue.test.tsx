@@ -1,23 +1,42 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { skills } from "@app/content";
+import type { AttackRider } from "@app/content";
 import { StructuredValue } from "./StructuredValue";
 
 describe("structured mechanics", () => {
 	it("uses the behaviour view for riders nested inside generic combat data", () => {
-		const ravage = skills.find((skill) => skill.id === "ravage")!;
-		const weapon = ravage.effects.find((effect) => effect.type === "weaponAttack")!;
-		render(
-			<StructuredValue
-				value={{ combat: { attack: { attackRiders: weapon.attackRiders } } }}
-			/>,
-		);
+		const attackRiders: AttackRider[] = [
+			{
+				timing: "onHit",
+				effects: [
+					{
+						type: "savingThrow",
+						target: "enemy",
+						check: {
+							attribute: "constitution",
+							dc: { base: 8, bonus: 0, includeProficiency: false },
+						},
+						effects: [
+							{
+								onSuccess: "noEffect",
+								effect: {
+									type: "applyStatus",
+									target: "enemy",
+									statusId: "silenced",
+									duration: { unit: "turns", value: 2 },
+								},
+							},
+						],
+					},
+				],
+			},
+		];
+		render(<StructuredValue value={{ combat: { attack: { attackRiders } } }} />);
 		const trigger = screen.getByRole("region", { name: "On hit" });
 		const save = within(trigger).getByRole("region", { name: "Constitution saving throw" });
 		const failed = within(save).getByRole("group", { name: "On failed save" });
-		expect(within(failed).getByText("Slashing vulnerability")).toBeInTheDocument();
-		expect(within(failed).getByText("Slashing damage over time")).toBeInTheDocument();
-		expect(screen.getAllByText("2 turns")).toHaveLength(2);
+		expect(within(failed).getByText("Apply silenced.")).toBeInTheDocument();
+		expect(within(failed).getByText("2 turns")).toBeInTheDocument();
 	});
 
 	it("preserves unknown fields, zero values, false values, and non-string discriminators", () => {

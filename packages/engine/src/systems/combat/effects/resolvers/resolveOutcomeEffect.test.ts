@@ -3,7 +3,6 @@ import {
 	attackEffectSchema,
 	savingThrowEffectSchema,
 	effectSchema,
-	SKILLS_BY_ID,
 	FEATS_BY_ID,
 	type SavingThrowEffect,
 } from "@app/content";
@@ -310,18 +309,33 @@ describe("composed effect resolution", () => {
 		});
 	});
 
-	it("does not run riders on misses, while Reckless Assault still stuns its user", () => {
+	it("skips on-hit riders after a miss but still applies a later self-effect", () => {
 		const combat = force(createTestCombat(), "self", "attack", "automaticFailure");
-		const skill = SKILLS_BY_ID.reckless_assault;
 		const result = resolveSkillEffects({
 			combat,
 			actorSide: "player",
-			effects: skill.effects,
-			skillId: skill.id,
-			skillName: skill.name,
+			effects: [
+				{
+					type: "attack",
+					target: "enemy",
+					attribute: "strength",
+					proficient: true,
+					damage: [damage],
+					attackRiders: [{ timing: "onHit", effects: [status] }],
+				},
+				{
+					type: "applyStatus",
+					target: "self",
+					statusId: "stunned",
+					duration: { unit: "turns", value: 1 },
+				},
+			],
+			skillId: "armour",
+			skillName: "Test attack with self-effect",
 			rngState: { value: 7 },
 		});
 		expect(result.value.enemy.currentHp).toBe(100);
+		expect(result.value.enemy.activeEffects).toEqual([]);
 		expect(result.value.player.activeEffects).toContainEqual(
 			expect.objectContaining({ type: "status", statusId: "stunned" }),
 		);
