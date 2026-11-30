@@ -262,3 +262,9 @@ export const traitLabels: Record<Trait, string> = {
 	stunImmunity: "Stun immunity",
 	silenceImmunity: "Silence immunity",
 };
+
+export const traitDescriptions: Record<Trait, string> = {
+	criticalHitImmunity: "Prevents critical hits.",
+	stunImmunity: "Prevents stun.",
+	silenceImmunity: "Prevents silence.",
+};
