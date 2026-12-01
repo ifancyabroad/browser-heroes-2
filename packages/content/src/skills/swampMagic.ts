@@ -9,6 +9,7 @@ export default buildSkill({
 	kind: "spell",
 	category: "buff",
 	rarity: "rare",
+	maxUses: 1,
 	effects: [
 		{
 			type: "shield",
