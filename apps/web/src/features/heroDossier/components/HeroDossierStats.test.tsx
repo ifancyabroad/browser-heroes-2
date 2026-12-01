@@ -2,7 +2,7 @@ import { createInitialRunState, selectHeroView } from "@app/engine";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { TooltipProvider } from "../../../components/Tooltip";
-import { CombatSection } from "./HeroDossierStats";
+import { CombatSection, TraitsSection } from "./HeroDossierStats";
 
 function createHero() {
 	const { state } = createInitialRunState({
@@ -15,6 +15,27 @@ function createHero() {
 	state.hero.maxHp = 50;
 	return state.hero;
 }
+
+describe("TraitsSection", () => {
+	it("shows the section only while the hero has traits", () => {
+		const hero = selectHeroView(createHero());
+		const { rerender } = render(<TraitsSection hero={hero} />, { wrapper: TooltipProvider });
+		expect(screen.queryByRole("region", { name: "Traits" })).not.toBeInTheDocument();
+
+		const withTraits = {
+			...hero,
+			combatStats: {
+				...hero.combatStats,
+				traits: [{ trait: "stunImmunity" as const, contributions: [] }],
+			},
+		};
+		rerender(<TraitsSection hero={withTraits} />);
+		expect(screen.getByRole("region", { name: "Traits" })).toHaveTextContent("Stun immunity");
+
+		rerender(<TraitsSection hero={hero} />);
+		expect(screen.queryByRole("region", { name: "Traits" })).not.toBeInTheDocument();
+	});
+});
 
 describe("dossier Max HP", () => {
 	it("highlights direct HP bonuses and shows only their named sources in the tooltip", async () => {

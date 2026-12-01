@@ -95,4 +95,13 @@ describe("groupItemModifiers", () => {
 	it("handles items without modifiers", () => {
 		expect(groupItemModifiers([])).toEqual([]);
 	});
+
+	it("displays duplicate trait grants once", () => {
+		expect(
+			groupItemModifiers([
+				{ type: "grantTrait", trait: "criticalHitImmunity" },
+				{ type: "grantTrait", trait: "criticalHitImmunity" },
+			]),
+		).toEqual([{ type: "grantTrait", trait: "criticalHitImmunity" }]);
+	});
 });

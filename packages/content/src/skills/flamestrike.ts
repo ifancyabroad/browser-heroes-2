@@ -10,7 +10,7 @@ export default buildSkill({
 	kind: "prayer",
 	category: "damage",
 	rarity: "rare",
-	maxUses: 3,
+	maxUses: 4,
 	effects: [
 		{
 			type: "savingThrow",

@@ -3,6 +3,7 @@ import type { HeroView } from "@app/engine";
 import { Badge } from "../../../components/Badge";
 import { HeroStatValue } from "../../../components/HeroStatValue";
 import { Tooltip } from "../../../components/Tooltip";
+import { TraitList } from "../../../components/TraitList";
 import {
 	DamageAffinityTooltipContent,
 	DamageModifierTooltipContent,
@@ -105,6 +106,19 @@ export function CombatSection({ hero }: { hero: HeroView }) {
 					<StatRow key={item.label} {...item} />
 				))}
 			</ul>
+		</section>
+	);
+}
+
+export function TraitsSection({ hero }: { hero: HeroView }) {
+	if (hero.combatStats.traits.length === 0) {
+		return null;
+	}
+
+	return (
+		<section className="grid min-w-0 gap-3" aria-label="Traits">
+			<h2 className="text-text-bright">Traits</h2>
+			<TraitList traits={hero.combatStats.traits} />
 		</section>
 	);
 }

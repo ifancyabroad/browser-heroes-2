@@ -21,6 +21,8 @@ import { getDamageAffinity } from "../../damage/damageAffinity";
 import { getEffectiveDamageAffinities } from "../../effects/modifiers/getEffectiveDamageAffinities";
 import { getEffectiveHealingMultiplier } from "../../effects/modifiers/getEffectiveHealingMultiplier";
 import { isBeneficialStatus } from "../../effects/statuses/isBeneficialStatus";
+import { isImmuneToStatus } from "../../combatants/isImmuneToStatus";
+import { hasTrait } from "../../combatants/hasTrait";
 
 type AssessEnemyEffectInput = {
 	effect: Effect;
@@ -89,6 +91,10 @@ export function assessEnemyEffect(input: AssessEnemyEffectInput): EnemySkillCate
 				: null;
 
 		case "applyStatus": {
+			if (isImmuneToStatus(target, effect.statusId)) {
+				return null;
+			}
+
 			const alreadyActive =
 				target.activeEffects.some(
 					(activeEffect) =>
@@ -101,6 +107,13 @@ export function assessEnemyEffect(input: AssessEnemyEffectInput): EnemySkillCate
 			const improvesActor = effect.target === "self" ? beneficial : !beneficial;
 			return improvesActor ? "setup" : "standard";
 		}
+
+		case "grantTrait":
+			return effect.target === "self" &&
+				!hasTrait(target, effect.trait) &&
+				!hasActiveSourceEffect(target, source, sourceEffectKey)
+				? "setup"
+				: null;
 
 		case "modifyStat":
 			return !hasActiveSourceEffect(target, source, sourceEffectKey) &&

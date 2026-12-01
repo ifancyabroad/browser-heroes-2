@@ -4,7 +4,7 @@ import type { RunHeroView } from "@app/shared";
 import classBackground from "../../../assets/images/backgrounds/bg_07.png";
 import { resolveImageUrl } from "../../../utils/image";
 import { AbilitiesSection, EquipmentSection } from "./HeroDossierBuild";
-import { AttributesSection, CombatSection, DamageSection } from "./HeroDossierStats";
+import { AttributesSection, CombatSection, DamageSection, TraitsSection } from "./HeroDossierStats";
 
 export function HeroDossier({ view }: { view: RunHeroView }) {
 	const hero = selectHeroView(view.hero);
@@ -16,6 +16,7 @@ export function HeroDossier({ view }: { view: RunHeroView }) {
 			<div className="grid min-w-0 items-start gap-5">
 				<AttributesSection hero={hero} />
 				<CombatSection hero={hero} />
+				<TraitsSection hero={hero} />
 				<DamageSection hero={hero} />
 			</div>
 			<div className="grid min-w-0 items-start gap-5 sm:col-span-2 sm:grid-cols-2 xl:contents">

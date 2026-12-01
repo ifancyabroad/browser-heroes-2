@@ -4,6 +4,7 @@ import type {
 	PassiveModifier,
 	OutcomeEffect,
 	SavingThrowEffect,
+	Trait,
 } from "@app/content";
 
 import { formatDuration } from "./presentation";
@@ -27,6 +28,12 @@ const statLabels: Record<StatModifier["stat"], string> = {
 	charisma: "CHA",
 };
 
+const traitLabels: Record<Trait, string> = {
+	criticalHitImmunity: "Critical hit immunity",
+	stunImmunity: "Stun immunity",
+	silenceImmunity: "Silence immunity",
+};
+
 const timingLabels = { onHit: "Hit", onCrit: "Crit" } as const;
 
 const signed = (value: number) => `${value >= 0 ? "+" : ""}${value}`;
@@ -46,6 +53,8 @@ export function riderSummary(riders: readonly AttackRider[]) {
 
 function formatModifier(modifier: PassiveModifier): string {
 	switch (modifier.type) {
+		case "grantTrait":
+			return traitLabels[modifier.trait];
 		case "modifyStat":
 			return `${signed(modifier.value)} ${statLabels[modifier.stat]}`;
 		case "modifyHealing":
@@ -74,6 +83,8 @@ function formatRiderEffect(effect: OutcomeEffect): string {
 			return formatHealEffect(effect);
 		case "applyStatus":
 			return `${effect.statusId} · ${formatDuration(effect.duration)}`;
+		case "grantTrait":
+			return `${traitLabels[effect.trait]} · ${formatDuration(effect.duration)}`;
 		case "modifyStat":
 			return `${signed(effect.value)} ${statLabels[effect.stat]} · ${formatDuration(effect.duration)}`;
 		case "modifyHealing":

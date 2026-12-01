@@ -63,6 +63,11 @@ export function describeEffect(effect: Effect): { title: string; description: st
 				title: formatLabel(effect.statusId),
 				description: `Apply ${effect.statusId}.`,
 			};
+		case "grantTrait":
+			return {
+				title: "Grant trait",
+				description: `Grant ${formatLabel(effect.trait)}.`,
+			};
 		case "modifyStat":
 			return {
 				title: formatLabel(effect.stat),

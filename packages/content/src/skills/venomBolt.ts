@@ -3,13 +3,13 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "venom_bolt",
 	name: "Venom Bolt",
-	description: "Make a ranged attack that deals poison damage.",
+	description: "Make a ranged spell attack that deals poison damage.",
 	icon: "skills/common/venom_bolt.png",
 	pool: "common",
 	kind: "spellAttack",
 	category: "damage",
 	rarity: "common",
-	maxUses: 20,
+	maxUses: 15,
 	effects: [
 		{
 			type: "attack",

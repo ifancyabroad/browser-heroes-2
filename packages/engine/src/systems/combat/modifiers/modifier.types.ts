@@ -7,6 +7,7 @@ import type {
 	ItemId,
 	PassiveDamageModifier,
 	PassiveModifier,
+	Trait,
 } from "@app/content";
 
 export type ModifierSource =
@@ -81,4 +82,13 @@ export type DerivedDamageModifier = {
 	operation: PassiveDamageModifier["operation"];
 	value: number;
 	contributions: DerivedDamageModifierContribution[];
+};
+
+export type TraitContribution = {
+	source: ModifierSource;
+};
+
+export type DerivedTrait = {
+	trait: Trait;
+	contributions: TraitContribution[];
 };

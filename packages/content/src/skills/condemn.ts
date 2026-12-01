@@ -3,8 +3,7 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "condemn",
 	name: "Condemn",
-	description:
-		"Reduce the enemy's maximum HP by 75 and healing by 100% until the battle ends, each requiring a separate failed Constitution saving throw.",
+	description: "Reduce the enemy's maximum HP and prevent them from healing.",
 	icon: "skills/unique/condemn.png",
 	pool: "unique",
 	kind: "spell",

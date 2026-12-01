@@ -132,6 +132,8 @@ export function groupItemModifiers(modifiers: readonly ItemModifier[]): ItemModi
 
 function getModifierKey(modifier: ItemModifier): string {
 	switch (modifier.type) {
+		case "grantTrait":
+			return JSON.stringify([modifier.type, modifier.trait]);
 		case "modifyStat":
 			return JSON.stringify([modifier.type, modifier.stat]);
 		case "modifyHealing":

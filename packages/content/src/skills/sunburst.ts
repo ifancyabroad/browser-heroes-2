@@ -26,7 +26,7 @@ export default buildSkill({
 						target: "enemy",
 						damageType: "radiant",
 						damageClass: "magical",
-						dice: "8d6",
+						dice: "12d6",
 						attribute: "wisdom",
 					},
 					onSuccess: "halfDamage",

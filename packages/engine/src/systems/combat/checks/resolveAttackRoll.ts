@@ -18,6 +18,7 @@ import {
 	getMatchingRollModifiers,
 	getRollModeFromModifiers,
 } from "../effects/modifiers/getEffectiveRollMode";
+import { hasTrait } from "../combatants/hasTrait";
 import { calculateBaseProficiencyBonus } from "../rules/calculateBaseProficiencyBonus";
 
 export type AttackRollResult = {
@@ -84,6 +85,7 @@ export function resolveAttackRoll(input: ResolveAttackRollInput): RngResult<Atta
 			total,
 			targetArmourClass,
 			...finalOutcome,
+			critical: finalOutcome.critical && !hasTrait(input.defender, "criticalHitImmunity"),
 			automaticOutcome,
 			consumedEffectIds: getChargedRollModifierIds(activeModifiers),
 		},

@@ -17,6 +17,7 @@ import type {
 	WeaponHandedness,
 	WeaponType,
 	StatusEffect,
+	Trait,
 } from "@app/content";
 
 export const attributeShortLabels: Record<Attribute, string> = {
@@ -254,4 +255,16 @@ export const statusEffectVerbs: Record<StatusEffect, string> = {
 	silenced: "Silence",
 	haste: "Hasten",
 	invisible: "Turn invisible",
+};
+
+export const traitLabels: Record<Trait, string> = {
+	criticalHitImmunity: "Critical hit immunity",
+	stunImmunity: "Stun immunity",
+	silenceImmunity: "Silence immunity",
+};
+
+export const traitDescriptions: Record<Trait, string> = {
+	criticalHitImmunity: "Prevents critical hits.",
+	stunImmunity: "Prevents stun.",
+	silenceImmunity: "Prevents silence.",
 };

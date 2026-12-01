@@ -12,6 +12,7 @@ import type { RngResult, RngState } from "../../../../core/rng";
 import { createEffectInstanceId } from "../../../../core/ids";
 
 import { getCombatant, getOpponent, replaceCombatant } from "../../combatants/combatantSelectors";
+import { isImmuneToStatus } from "../../combatants/isImmuneToStatus";
 import { upsertActiveCombatEffect } from "../state/upsertActiveCombatEffect";
 import { isSameActiveEffectSource } from "../state/activeEffectSource";
 import type { ActionResolution } from "../../logs/actionOutcome";
@@ -33,6 +34,22 @@ export function applyStatusEffect(input: ApplyStatusEffectInput): RngResult<Acti
 		input.effect.target === "self" ? actor : getOpponent(input.combat, input.actorSide);
 
 	const rngState = input.rngState;
+
+	if (isImmuneToStatus(target, input.effect.statusId)) {
+		return {
+			value: {
+				combat,
+				outcomes: [
+					{
+						type: "immune",
+						targetName: target.name,
+						statusId: input.effect.statusId,
+					},
+				],
+			},
+			rngState,
+		};
+	}
 
 	const activeEffect: ActiveStatusEffect = {
 		id: createEffectInstanceId(
