@@ -10,7 +10,7 @@ export default buildSkill({
 	kind: "technique",
 	category: "damage",
 	rarity: "rare",
-	maxUses: 5,
+	maxUses: 2,
 	effects: [
 		{
 			type: "savingThrow",
