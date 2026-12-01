@@ -9,7 +9,7 @@ export default buildSkill({
 	kind: "technique",
 	category: "debuff",
 	rarity: "common",
-	maxUses: 3,
+	maxUses: 2,
 	effects: [
 		{
 			type: "attack",
