@@ -9,7 +9,7 @@ export default buildSkill({
 	kind: "technique",
 	category: "buff",
 	rarity: "rare",
-	maxUses: 3,
+	maxUses: 4,
 	effects: [
 		{
 			type: "modifyDamage",
@@ -17,7 +17,7 @@ export default buildSkill({
 			damageType: "acid",
 			operation: "multiply",
 			value: 2,
-			duration: { unit: "turns", value: 3 },
+			duration: { unit: "turns", value: 4 },
 		},
 	],
 	tags: [],
