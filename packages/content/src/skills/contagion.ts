@@ -9,7 +9,7 @@ export default buildSkill({
 	kind: "spell",
 	category: "damage",
 	rarity: "epic",
-	maxUses: 2,
+	maxUses: 3,
 	effects: [
 		{
 			type: "savingThrow",
