@@ -9,7 +9,7 @@ export default buildSkill({
 	kind: "prayer",
 	category: "buff",
 	rarity: "uncommon",
-	maxUses: 6,
+	maxUses: 4,
 	effects: [
 		{
 			type: "modifyDamage",

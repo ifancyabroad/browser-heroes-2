@@ -9,7 +9,7 @@ export default buildSkill({
 	kind: "technique",
 	category: "buff",
 	rarity: "epic",
-	maxUses: 2,
+	maxUses: 1,
 	effects: [
 		{
 			type: "modifyStat",
