@@ -9,7 +9,7 @@ export default buildSkill({
 	kind: "spellAttack",
 	category: "damage",
 	rarity: "common",
-	maxUses: 12,
+	maxUses: 10,
 	effects: [
 		{
 			type: "attack",
