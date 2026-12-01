@@ -3,7 +3,8 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "finger_of_death",
 	name: "Finger of Death",
-	description: "Deal necrotic damage to the enemy.",
+	description:
+		"Deal necrotic damage to the enemy. A failed Constitution saving throw also reduces their physical damage dealt.",
 	icon: "skills/warlock/finger_of_death.png",
 	pool: "warlock",
 	kind: "spell",
@@ -29,6 +30,17 @@ export default buildSkill({
 						attribute: "intelligence",
 					},
 					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "modifyDamage",
+						target: "enemy",
+						damageClass: "physical",
+						operation: "multiply",
+						value: 0.5,
+						duration: { unit: "turns", value: 4 },
+					},
+					onSuccess: "noEffect",
 				},
 			],
 		},

@@ -41,7 +41,7 @@ export default buildSkill({
 						target: "enemy",
 						damageType: "necrotic",
 						damageClass: "magical",
-						dice: "10d10",
+						dice: "14d10",
 						attribute: "intelligence",
 					},
 					onSuccess: "halfDamage",
