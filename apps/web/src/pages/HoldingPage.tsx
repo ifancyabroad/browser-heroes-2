@@ -17,8 +17,8 @@ export function HoldingPage() {
 						/>
 					</h1>
 					<div className="grid gap-2 border-y-2 border-border-secondary py-5">
-						<p className="text-primary">COMING SOON</p>
-						<p>A new adventure is being prepared. Check back soon.</p>
+						<p className="text-primary">MAINTENANCE</p>
+						<p>Browser Heroes is being updated. Please check back shortly.</p>
 					</div>
 				</div>
 			</Container>
