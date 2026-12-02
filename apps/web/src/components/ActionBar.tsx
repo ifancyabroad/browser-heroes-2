@@ -131,7 +131,7 @@ export function ActionSlotButton({
 			content={tooltip}
 			placement="top"
 			className="h-16 w-16 md:h-20 md:w-20"
-			contentClassName="w-64 max-w-[calc(100vw-1rem)]"
+			contentClassName="max-w-[calc(100vw-1rem)]"
 			referenceTabIndex={null}
 			mobileBehavior="disabled"
 		>

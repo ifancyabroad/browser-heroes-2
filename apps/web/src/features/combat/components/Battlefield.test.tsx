@@ -25,7 +25,30 @@ const baseProps = {
 	goldMultiplier: 2,
 	nextZoneOptions: ["forest"] as const,
 	zone: "forest" as const,
+	canFlee: false,
+	isPending: false,
+	onFlee: vi.fn(),
 };
+
+describe("Battlefield escape", () => {
+	it("only offers Flee when escape is available", () => {
+		const onFlee = vi.fn();
+		const view = render(<Battlefield {...baseProps} entries={[]} onFlee={onFlee} />);
+		expect(screen.queryByRole("button", { name: "Flee" })).not.toBeInTheDocument();
+		view.rerender(<Battlefield {...baseProps} entries={[]} canFlee onFlee={onFlee} />);
+		fireEvent.click(screen.getByRole("button", { name: "Flee" }));
+		expect(onFlee).toHaveBeenCalledOnce();
+	});
+
+	it("blocks fleeing while a request is pending", () => {
+		const onFlee = vi.fn();
+		render(<Battlefield {...baseProps} entries={[]} canFlee isPending onFlee={onFlee} />);
+		const flee = screen.getByRole("button", { name: "Flee" });
+		expect(flee).toBeDisabled();
+		fireEvent.click(flee);
+		expect(onFlee).not.toHaveBeenCalled();
+	});
+});
 
 describe("Battlefield background preloading", () => {
 	afterEach(() => {

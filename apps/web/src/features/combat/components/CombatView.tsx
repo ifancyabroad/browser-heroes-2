@@ -39,6 +39,7 @@ export function CombatView({ run }: CombatViewProps) {
 	const isEnemySlain = combat.status === "player_won";
 	const availableActions = selectAvailableActions(run.state);
 	const availableActionTypes = new Set(availableActions.map((action) => action.type));
+	const canFlee = !isEnemySlain && availableActionTypes.has("RETURN_TO_TOWN");
 	const availableSkillIds = new Set(
 		availableActions.flatMap((action) =>
 			action.type === "PLAYER_USE_SKILL" ? [action.skillId] : [],
@@ -162,6 +163,9 @@ export function CombatView({ run }: CombatViewProps) {
 									goldMultiplier={goldMultiplier}
 									nextZoneOptions={nextZoneOptions}
 									zone={zone}
+									canFlee={canFlee}
+									isPending={applyRunAction.isPending}
+									onFlee={handleReturnToTown}
 								/>
 							</div>
 						</div>

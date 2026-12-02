@@ -31,7 +31,7 @@ The current implementation supports the complete run loop:
 6. Select a boss reward when offered.
 7. Complete pending level-up choices when offered.
 8. Continue directly to the next combat or return to town.
-9. Buy equipment or healing potions, rest, reroll the shop, swap equipped weapons, or inspect the hero in town.
+9. Buy equipment or potions, rest, reroll the shop, swap equipped weapons, or inspect the hero in town.
 10. Defeat the final boss and either retire victorious or continue into endless progression.
 11. End the run through victorious retirement or player death.
 

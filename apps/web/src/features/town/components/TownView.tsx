@@ -18,6 +18,7 @@ import { formatTitle } from "../../../presentation/effects";
 import { getEngineErrorMessage, useApplyRunAction } from "../../runs";
 import { useErrorModalStore } from "../../../stores/errorModalStore";
 import { TownHub } from "./TownHub";
+import { TownPotions } from "./TownPotions";
 import { useWorldLog, WorldLogPanel } from "../../worldLog";
 
 type TownViewProps = {
@@ -154,11 +155,6 @@ export function TownView({ run }: TownViewProps) {
 	}
 
 	const canRest = availableActionTypes.has("REST_AT_TOWN");
-	const availableConsumableIds = new Set(
-		availableActions.flatMap((action) =>
-			action.type === "BUY_CONSUMABLE" ? [action.consumableType] : [],
-		),
-	);
 	return (
 		<GameLayout>
 			<GameMainPanel>
@@ -168,34 +164,65 @@ export function TownView({ run }: TownViewProps) {
 					</GamePanelContainer>
 				</header>
 				<div className="min-h-0 flex-1 overflow-y-auto">
-					<GamePanelContainer className="flex min-h-full flex-col">
-						<div className="grid flex-1 items-start gap-3 md:grid-cols-[20rem_minmax(0,1fr)] md:gap-6">
-							<div className="grid gap-4 md:sticky md:top-0">
-								<HeroSummary run={run} />
-								<dl className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Run">
-									{[
-										{ label: "Zone", value: formatTitle(run.state.zone) },
-										{ label: "Battle", value: run.state.battleNumber },
-										{ label: "Day", value: run.state.day },
-									].map(({ label, value }) => (
-										<div key={label} className="flex gap-2">
-											<dt className="text-text-label">{label}</dt>
-											<dd className="text-text-bright">{value}</dd>
-										</div>
-									))}
-								</dl>
-								<TownHub
-									town={townView}
-									isPending={applyRunAction.isPending}
-									canEnterCombat={availableActionTypes.has("ENTER_COMBAT")}
-									canRest={canRest}
-									availableConsumableIds={availableConsumableIds}
-									onRest={handleRest}
-									onBuyConsumable={handleBuyConsumable}
-									onContinue={handleEnterCombat}
-								/>
+					<GamePanelContainer className="flex min-h-full flex-col gap-6">
+						<div className="flex flex-1 flex-col gap-6 md:grid md:grid-cols-[20rem_minmax(0,1fr)] md:items-start">
+							{/* Flatten the sidebar on mobile so equipment can sit before utility potions. */}
+							<div className="contents md:sticky md:top-0 md:grid md:gap-3">
+								<div className="grid gap-4">
+									<HeroSummary run={run} />
+									<dl className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Run">
+										{[
+											{ label: "Zone", value: formatTitle(run.state.zone) },
+											{ label: "Battle", value: run.state.battleNumber },
+											{ label: "Day", value: run.state.day },
+										].map(({ label, value }) => (
+											<div key={label} className="flex gap-2">
+												<dt className="text-text-label">{label}</dt>
+												<dd className="text-text-bright">{value}</dd>
+											</div>
+										))}
+									</dl>
+									<TownHub
+										town={townView}
+										isPending={applyRunAction.isPending}
+										canEnterCombat={availableActionTypes.has("ENTER_COMBAT")}
+										canRest={canRest}
+										onRest={handleRest}
+										onBuyConsumable={handleBuyConsumable}
+										onContinue={handleEnterCombat}
+									/>
+								</div>
+								<div className="order-2 md:order-none">
+									<div className="mb-6 flex items-center gap-3 md:hidden">
+										<span
+											className="h-0.5 flex-1 bg-border-secondary"
+											aria-hidden="true"
+										/>
+										<h2 className="shrink-0 text-text-bright">POTIONS</h2>
+										<span
+											className="h-0.5 flex-1 bg-border-secondary"
+											aria-hidden="true"
+										/>
+									</div>
+									<TownPotions
+										consumables={townView.consumables}
+										isPending={applyRunAction.isPending}
+										onBuyConsumable={handleBuyConsumable}
+									/>
+								</div>
 							</div>
-							<section aria-label="Shop" className="min-w-0">
+							<section aria-label="Shop" className="order-1 min-w-0 md:order-none">
+								<div className="mb-6 flex items-center gap-3 md:hidden">
+									<span
+										className="h-0.5 flex-1 bg-border-secondary"
+										aria-hidden="true"
+									/>
+									<h2 className="shrink-0 text-text-bright">EQUIPMENT</h2>
+									<span
+										className="h-0.5 flex-1 bg-border-secondary"
+										aria-hidden="true"
+									/>
+								</div>
 								<TownShopGrid
 									shopSlots={townView.shopSlots}
 									isPending={applyRunAction.isPending}

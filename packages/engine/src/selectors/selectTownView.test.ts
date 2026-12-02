@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createTestTownState } from "../test/createTestRunState";
 import { selectTownView } from "./selectTownView";
+import { deriveHeroStats } from "../systems/hero/deriveHeroStats";
+import { calculateConsumableCost } from "../systems/town/townPricing";
+import { CONSUMABLES_BY_ID } from "@app/content";
 
 describe("selectTownView", () => {
 	it("prevents potion purchases when full even when they are affordable", () => {
@@ -34,34 +37,42 @@ describe("selectTownView", () => {
 	});
 
 	it.each([
-		{ quantity: 0, gold: 0, canAfford: false, canBuy: false },
-		{ quantity: 0, gold: 1000, canAfford: true, canBuy: true },
-		{ quantity: 3, gold: 1000, canAfford: true, canBuy: false },
+		{ quantity: 0, canAfford: false, canBuy: false },
+		{ quantity: 0, canAfford: true, canBuy: true },
+		{ quantity: 3, canAfford: true, canBuy: false },
 	])(
-		"projects town availability with $quantity potions and $gold gold",
-		({ quantity, gold, canAfford, canBuy }) => {
+		"projects town availability with $quantity potions and affordability $canAfford",
+		({ quantity, canAfford, canBuy }) => {
 			const state = createTestTownState();
 			state.hero.consumables.healingPotion = quantity;
-			state.gold = gold;
+			const price = calculateConsumableCost(
+				"healingPotion",
+				deriveHeroStats(state.hero).effectiveAttributes.charisma,
+				state.zoneNumber,
+			);
+			state.gold = canAfford ? price : price - 1;
 			expect(selectTownView(state)!.consumables.healingPotion).toEqual({
 				name: "Healing Potion",
 				quantity,
 				maxCarry: 3,
-				price: 19,
+				price,
 				canAfford,
 				canBuy,
 			});
 		},
 	);
 
-	it.each([
-		{ consumableType: "explosivePotion", name: "Explosive Potion", maxCarry: 3, price: 9 },
-		{ consumableType: "speedPotion", name: "Potion of Speed", maxCarry: 2, price: 28 },
-	] as const)(
-		"projects the price and carrying limit for $consumableType",
-		({ consumableType, name, maxCarry, price }) => {
+	it.each(["explosivePotion", "speedPotion"] as const)(
+		"projects the price and carrying limit for %s",
+		(consumableType) => {
 			const state = createTestTownState();
-			state.gold = 100;
+			const { name, maxCarry } = CONSUMABLES_BY_ID[consumableType];
+			const price = calculateConsumableCost(
+				consumableType,
+				deriveHeroStats(state.hero).effectiveAttributes.charisma,
+				state.zoneNumber,
+			);
+			state.gold = price;
 			expect(selectTownView(state)!.consumables[consumableType]).toEqual({
 				name,
 				quantity: 0,

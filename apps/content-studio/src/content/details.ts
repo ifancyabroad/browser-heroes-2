@@ -104,9 +104,10 @@ export function getDetailPresentation(
 		case "consumables": {
 			const consumable = entry.definition as Consumable;
 			return view(
-				["basePrice", "maxCarry", "effects"],
+				["basePrice", "priceScaling", "maxCarry", "effects"],
 				[
 					{ label: "Base price", value: consumable.basePrice },
+					{ label: "Price scaling", value: consumable.priceScaling },
 					{ label: "Carry limit", value: consumable.maxCarry },
 				],
 				[mechanics("effects", "Effects", consumable.effects)],
