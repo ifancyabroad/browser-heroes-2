@@ -6,7 +6,6 @@ import { formatTitle } from "../../../presentation/effects";
 import { ZONE_BACKGROUNDS } from "../../../presentation/zones";
 import tavernIcon from "../../../assets/images/town/tavern.png";
 import healingPotionIcon from "../../../assets/images/actions/Res_49_health.png";
-import { TownPotions } from "./TownPotions";
 
 type TownHubProps = {
 	town: TownView;
@@ -125,13 +124,6 @@ export function TownHub({
 					</button>
 				</article>
 			))}
-			<div className="col-span-2">
-				<TownPotions
-					consumables={town.consumables}
-					isPending={isPending}
-					onBuyConsumable={onBuyConsumable}
-				/>
-			</div>
 		</div>
 	);
 }
