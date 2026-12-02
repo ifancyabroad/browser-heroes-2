@@ -4,7 +4,7 @@ export default buildSkill({
 	id: "demonic_pact",
 	name: "Demonic Pact",
 	description:
-		"Gain advantage on attack rolls and increase your critical hit damage dice multiplier, but take slashing damage over time.",
+		"Gain advantage on attack rolls, expand your critical hit range, and increase your critical hit damage dice multiplier, but take slashing damage over time.",
 	icon: "skills/common/demonic_pact.png",
 	pool: "common",
 	kind: "spell",
@@ -17,14 +17,21 @@ export default buildSkill({
 			target: "self",
 			roll: "attack",
 			mode: "advantage",
-			duration: { unit: "turns", value: 4 },
+			duration: { unit: "turns", value: 6 },
+		},
+		{
+			type: "modifyStat",
+			target: "self",
+			stat: "criticalRangeBonus",
+			value: 4,
+			duration: { unit: "turns", value: 6 },
 		},
 		{
 			type: "modifyStat",
 			target: "self",
 			stat: "criticalDiceMultiplierBonus",
 			value: 2,
-			duration: { unit: "turns", value: 4 },
+			duration: { unit: "turns", value: 6 },
 		},
 		{
 			type: "damageOverTime",
