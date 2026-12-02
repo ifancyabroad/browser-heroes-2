@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createInitialRunState, selectConsumableInventory, type CombatantState } from "@app/engine";
 import type { ComponentProps } from "react";
@@ -49,6 +49,54 @@ function createProps(overrides: Partial<CombatActionBarProps> = {}): CombatActio
 describe("CombatActionBar", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+	});
+
+	it("opens on mouse hover without moving focus and allows crossing to the potions", () => {
+		vi.useFakeTimers();
+		try {
+			render(<CombatActionBar {...createProps()} />);
+			const bag = screen.getByRole("button", { name: "Open potion bag" });
+			const previousFocus = document.activeElement;
+			fireEvent.pointerEnter(bag, { pointerType: "mouse" });
+			const potions = screen.getByRole("dialog", { name: "Potions" });
+			expect(document.activeElement).toBe(previousFocus);
+			fireEvent.pointerLeave(bag, { pointerType: "mouse" });
+			act(() => vi.advanceTimersByTime(100));
+			fireEvent.pointerEnter(potions, { pointerType: "mouse" });
+			act(() => vi.advanceTimersByTime(250));
+			expect(potions).toBeInTheDocument();
+			fireEvent.pointerLeave(potions, { pointerType: "mouse" });
+			act(() => vi.advanceTimersByTime(250));
+			expect(screen.queryByRole("dialog", { name: "Potions" })).not.toBeInTheDocument();
+			expect(document.activeElement).toBe(previousFocus);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("retains click toggling after opening on hover", () => {
+		render(<CombatActionBar {...createProps()} />);
+		const bag = screen.getByRole("button", { name: "Open potion bag" });
+		fireEvent.pointerEnter(bag, { pointerType: "mouse" });
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
+		fireEvent.click(bag);
+		expect(screen.queryByRole("dialog", { name: "Potions" })).not.toBeInTheDocument();
+		fireEvent.click(bag);
+		expect(screen.getByRole("dialog", { name: "Potions" })).toHaveFocus();
+		fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+		expect(screen.queryByRole("dialog", { name: "Potions" })).not.toBeInTheDocument();
+	});
+
+	it("requires a tap for touch input and keeps the bag open after the finger leaves", () => {
+		render(<CombatActionBar {...createProps()} />);
+		const bag = screen.getByRole("button", { name: "Open potion bag" });
+		fireEvent.pointerEnter(bag, { pointerType: "touch" });
+		expect(screen.queryByRole("dialog", { name: "Potions" })).not.toBeInTheDocument();
+		fireEvent.click(bag);
+		fireEvent.pointerLeave(bag, { pointerType: "touch" });
+		expect(screen.getByRole("dialog", { name: "Potions" })).toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "Use Healing Potion" }));
+		expect(screen.queryByRole("dialog", { name: "Potions" })).not.toBeInTheDocument();
 	});
 
 	it("invokes available combat actions", () => {

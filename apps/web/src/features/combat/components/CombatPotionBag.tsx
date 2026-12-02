@@ -1,7 +1,7 @@
 import { CONSUMABLES_BY_ID, type ConsumableId } from "@app/content";
 import type { ConsumableInventoryView } from "@app/engine";
 import { Popover } from "radix-ui";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ActionSlotButton, getRemainingUsesClassName } from "../../../components/ActionBar";
 import { ActionTooltipContent } from "../../../components/tooltips/ActionTooltipContent";
 import { resolveImageUrl } from "../../../utils/image";
@@ -55,13 +55,56 @@ function PotionSlots({
 export function CombatPotionBag(props: PotionSlotsProps) {
 	const [open, setOpen] = useState(false);
 	const contentRef = useRef<HTMLDivElement>(null);
+	const openedByHover = useRef(false);
+	const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+	function cancelClose() {
+		clearTimeout(closeTimer.current);
+	}
+
+	useEffect(() => cancelClose, []);
+
+	function handlePointerEnter(event: PointerEvent) {
+		if (event.pointerType !== "mouse") {
+			return;
+		}
+		cancelClose();
+		if (!open) {
+			openedByHover.current = true;
+			setOpen(true);
+		}
+	}
+
+	function handlePointerLeave(event: PointerEvent) {
+		if (event.pointerType !== "mouse" || !openedByHover.current) {
+			return;
+		}
+		cancelClose();
+		closeTimer.current = setTimeout(() => {
+			// Keyboard navigation into the potions takes precedence over hover dismissal.
+			if (!contentRef.current?.contains(document.activeElement)) {
+				setOpen(false);
+			}
+		}, 250);
+	}
+
 	return (
-		<Popover.Root open={open} onOpenChange={setOpen}>
+		<Popover.Root
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (nextOpen) {
+					openedByHover.current = false;
+				}
+				setOpen(nextOpen);
+			}}
+		>
 			<div className="contents md:relative md:block md:size-20 md:shrink-0">
 				<Popover.Trigger asChild>
 					<button
 						type="button"
 						aria-label="Open potion bag"
+						onPointerEnter={handlePointerEnter}
+						onPointerLeave={handlePointerLeave}
 						title="Potions"
 						className="flex size-16 shrink-0 cursor-pointer items-center justify-center border-2 border-border-bright bg-bg-panel text-text-bright outline-2 outline-bg-base hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:size-20 md:outline-4"
 					>
@@ -79,9 +122,20 @@ export function CombatPotionBag(props: PotionSlotsProps) {
 			<Popover.Portal>
 				<Popover.Content
 					ref={contentRef}
+					onPointerEnter={handlePointerEnter}
+					onPointerLeave={handlePointerLeave}
 					onOpenAutoFocus={(event) => {
 						event.preventDefault();
-						contentRef.current?.focus();
+						if (!openedByHover.current) {
+							contentRef.current?.focus();
+						}
+					}}
+					onCloseAutoFocus={(event) => {
+						cancelClose();
+						if (openedByHover.current) {
+							event.preventDefault();
+						}
+						openedByHover.current = false;
 					}}
 					aria-label="Potions"
 					side="top"
