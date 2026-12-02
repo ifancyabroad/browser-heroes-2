@@ -6,12 +6,6 @@ import {
 	ActionSlotButton,
 	getRemainingUsesClassName,
 } from "../../../components/ActionBar";
-import { Tooltip } from "../../../components/Tooltip";
-import {
-	ACTION_PENDING_DETAIL,
-	ActionTooltipContent,
-} from "../../../components/tooltips/ActionTooltipContent";
-import { SkillTooltipContent } from "../../../components/tooltips/SkillTooltipContent";
 import continueIcon from "../../../assets/images/actions/Skill_Swords.png";
 import townIcon from "../../../assets/images/actions/Town_01.png";
 import skipTurnIcon from "../../../assets/images/actions/Skill_Cancel_nb.png";
@@ -65,7 +59,6 @@ export function CombatActionBar({
 								isPending={isPending}
 								canContinue={canContinue}
 								canReturnToTown={canReturnToTown}
-								isEnemySlain={isEnemySlain}
 								onContinue={onContinue}
 								onReturnToTown={onReturnToTown}
 							/>
@@ -127,20 +120,11 @@ function CombatSlots({
 		<>
 			{showRoundActions ? (
 				<ActionSlotButton
-					ariaLabel={`Basic attack: ${player.basicAttack.name}`}
+					ariaLabel="Attack"
 					available={canBasicAttack}
 					icon={resolveImageUrl(player.basicAttack.icon)}
 					loading={isPending}
-					tooltip={
-						<ActionTooltipContent
-							title="Basic attack"
-							detail={getBasicAttackTooltipDetail({
-								isPending,
-								available: canBasicAttack,
-								attackName: player.basicAttack.name,
-							})}
-						/>
-					}
+					tooltip="Attack"
 					onClick={onBasicAttack}
 				/>
 			) : null}
@@ -165,16 +149,7 @@ function CombatSlots({
 					available={canSkipTurn}
 					icon={skipTurnIcon}
 					loading={isPending}
-					tooltip={
-						<ActionTooltipContent
-							title="Skip turn"
-							detail={getCombatActionTooltipDetail({
-								isPending,
-								available: canSkipTurn,
-								availableDetail: "End the round without acting.",
-							})}
-						/>
-					}
+					tooltip="Skip turn"
 					onClick={onSkipTurn}
 				/>
 			) : null}
@@ -186,7 +161,6 @@ type RunActionSlotsProps = {
 	isPending: boolean;
 	canContinue: boolean;
 	canReturnToTown: boolean;
-	isEnemySlain: boolean;
 	onContinue: () => void;
 	onReturnToTown: () => void;
 };
@@ -195,7 +169,6 @@ function RunActionSlots({
 	isPending,
 	canContinue,
 	canReturnToTown,
-	isEnemySlain,
 	onContinue,
 	onReturnToTown,
 }: RunActionSlotsProps) {
@@ -206,17 +179,7 @@ function RunActionSlots({
 				available={canContinue}
 				icon={continueIcon}
 				loading={isPending}
-				tooltip={
-					<ActionTooltipContent
-						title="Continue"
-						detail={getRunActionTooltipDetail({
-							isPending,
-							available: canContinue,
-							isEnemySlain,
-							availableDetail: "Continue directly to the next battle.",
-						})}
-					/>
-				}
+				tooltip="Continue"
 				onClick={onContinue}
 			/>
 			<ActionSlotButton
@@ -224,17 +187,7 @@ function RunActionSlots({
 				available={canReturnToTown}
 				icon={townIcon}
 				loading={isPending}
-				tooltip={
-					<ActionTooltipContent
-						title="Return to town"
-						detail={getRunActionTooltipDetail({
-							isPending,
-							available: canReturnToTown,
-							isEnemySlain,
-							availableDetail: "End the streak and prepare in town.",
-						})}
-					/>
-				}
+				tooltip="Return to town"
 				onClick={onReturnToTown}
 			/>
 		</>
@@ -254,28 +207,20 @@ function SkillSlot({ skill, available, loading, onUseSkill }: SkillSlotProps) {
 	const usesRemaining = skill.chargesRemaining ?? definition.maxUses;
 
 	return (
-		<Tooltip
-			content={<SkillTooltipContent skill={skill} definition={definition} />}
-			placement="top"
-			className="w-16 md:w-20"
-			contentClassName="w-80 max-w-[calc(100vw-1rem)] sm:w-96"
-			referenceTabIndex={available && !loading ? null : 0}
-			mobileBehavior="disabled"
-		>
-			<ActionSlotButton
-				available={available}
-				ariaLabel={available ? `Use ${definition.name}` : `${definition.name} unavailable`}
-				icon={resolveImageUrl(definition.icon)}
-				label={usesLabel ?? undefined}
-				labelClassName={
-					usesRemaining !== undefined && definition.maxUses !== undefined
-						? getRemainingUsesClassName(usesRemaining, definition.maxUses)
-						: undefined
-				}
-				loading={loading}
-				onClick={() => onUseSkill(skill.skillId)}
-			/>
-		</Tooltip>
+		<ActionSlotButton
+			tooltip={definition.name}
+			available={available}
+			ariaLabel={available ? `Use ${definition.name}` : `${definition.name} unavailable`}
+			icon={resolveImageUrl(definition.icon)}
+			label={usesLabel ?? undefined}
+			labelClassName={
+				usesRemaining !== undefined && definition.maxUses !== undefined
+					? getRemainingUsesClassName(usesRemaining, definition.maxUses)
+					: undefined
+			}
+			loading={loading}
+			onClick={() => onUseSkill(skill.skillId)}
+		/>
 	);
 }
 
@@ -285,61 +230,4 @@ function getUsesLabel(skill: CombatantSkillState, maxUses: number | undefined) {
 	}
 
 	return `${skill.chargesRemaining ?? maxUses}/${maxUses}`;
-}
-
-function getBasicAttackTooltipDetail({
-	isPending,
-	available,
-	attackName,
-}: {
-	isPending: boolean;
-	available: boolean;
-	attackName: string;
-}) {
-	return getCombatActionTooltipDetail({
-		isPending,
-		available,
-		availableDetail: `Attack with ${attackName}.`,
-	});
-}
-
-function getCombatActionTooltipDetail({
-	isPending,
-	available,
-	availableDetail,
-}: {
-	isPending: boolean;
-	available: boolean;
-	availableDetail: string;
-}) {
-	if (isPending) {
-		return ACTION_PENDING_DETAIL;
-	}
-	if (!available) {
-		return "Unavailable after combat ends.";
-	}
-	return availableDetail;
-}
-
-function getRunActionTooltipDetail({
-	isPending,
-	available,
-	isEnemySlain,
-	availableDetail,
-}: {
-	isPending: boolean;
-	available: boolean;
-	isEnemySlain: boolean;
-	availableDetail: string;
-}) {
-	if (isPending) {
-		return ACTION_PENDING_DETAIL;
-	}
-	if (available) {
-		return availableDetail;
-	}
-	if (isEnemySlain) {
-		return "Resolve the current reward or level-up choice first.";
-	}
-	return "Available after winning the battle.";
 }

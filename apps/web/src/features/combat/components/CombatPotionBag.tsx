@@ -3,7 +3,6 @@ import type { ConsumableInventoryView } from "@app/engine";
 import { Popover } from "radix-ui";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ActionSlotButton, getRemainingUsesClassName } from "../../../components/ActionBar";
-import { ActionTooltipContent } from "../../../components/tooltips/ActionTooltipContent";
 import { resolveImageUrl } from "../../../utils/image";
 import bagIcon from "../../../assets/images/actions/Loot_66_bag.png";
 
@@ -40,12 +39,7 @@ function PotionSlots({
 				icon={resolveImageUrl(definition.icon)}
 				label={`${potion.quantity}/${potion.maxCarry}`}
 				labelClassName={getRemainingUsesClassName(potion.quantity, potion.maxCarry)}
-				tooltip={
-					<ActionTooltipContent
-						title={definition.name}
-						detail={definition.description ?? ""}
-					/>
-				}
+				tooltip={definition.name}
 				onClick={() => onUseConsumable(id)}
 			/>
 		);

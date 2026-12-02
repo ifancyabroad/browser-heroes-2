@@ -103,7 +103,7 @@ describe("CombatActionBar", () => {
 		const props = createProps();
 		render(<CombatActionBar {...props} />);
 
-		fireEvent.click(screen.getByRole("button", { name: "Basic attack: Longsword" }));
+		fireEvent.click(screen.getByRole("button", { name: "Attack" }));
 		fireEvent.click(screen.getByRole("button", { name: "Skip turn" }));
 		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
 		fireEvent.click(screen.getByRole("button", { name: "Use Healing Potion" }));
@@ -124,7 +124,7 @@ describe("CombatActionBar", () => {
 	it("uses the basic attack icon supplied by the engine", () => {
 		render(<CombatActionBar {...createProps()} />);
 
-		const button = screen.getByRole("button", { name: "Basic attack: Longsword" });
+		const button = screen.getByRole("button", { name: "Attack" });
 		expect(button.querySelector("img")).toHaveAttribute(
 			"src",
 			expect.stringContaining("items/weapons/swords/Sword_02.png"),
@@ -139,7 +139,7 @@ describe("CombatActionBar", () => {
 		});
 		render(<CombatActionBar {...props} />);
 
-		fireEvent.click(screen.getByRole("button", { name: "Basic attack: Longsword" }));
+		fireEvent.click(screen.getByRole("button", { name: "Attack" }));
 		fireEvent.click(screen.getByRole("button", { name: "Skip turn" }));
 		fireEvent.click(screen.getByRole("button", { name: "Open potion bag" }));
 		fireEvent.click(screen.getByRole("button", { name: "Use Healing Potion" }));
@@ -276,9 +276,7 @@ describe("CombatActionBar", () => {
 
 		expect(props.onContinue).toHaveBeenCalledOnce();
 		expect(props.onReturnToTown).toHaveBeenCalledOnce();
-		expect(
-			screen.queryByRole("button", { name: "Basic attack: Longsword" }),
-		).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: "Attack" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Skip turn" })).not.toBeInTheDocument();
 
 		const buttons = screen.getAllByRole("button");
