@@ -5,7 +5,7 @@ export default buildConsumable({
 	name: "Potion of Speed",
 	description: "Act first for the rest of battle.",
 	icon: "consumables/Alchemy_24_energy_potion.png",
-	basePrice: 80,
+	basePrice: 50,
 	priceScaling: 1,
 	maxCarry: 2,
 	effects: [
