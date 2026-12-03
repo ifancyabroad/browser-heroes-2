@@ -3,7 +3,8 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "dragon_breath",
 	name: "Dragon Breath",
-	description: "Deal fire damage to the enemy.",
+	description:
+		"Deal fire damage to the enemy. A failed Dexterity saving throw also makes them vulnerable to fire damage.",
 	icon: "skills/warlock/dragon_breath.png",
 	pool: "warlock",
 	kind: "spell",
@@ -29,6 +30,17 @@ export default buildSkill({
 						attribute: "intelligence",
 					},
 					onSuccess: "halfDamage",
+				},
+				{
+					effect: {
+						type: "modifyDamageAffinity",
+						target: "enemy",
+						affinity: "vulnerability",
+						operation: "add",
+						damageType: "fire",
+						duration: { unit: "turns", value: 3 },
+					},
+					onSuccess: "noEffect",
 				},
 			],
 		},

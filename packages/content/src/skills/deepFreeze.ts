@@ -36,7 +36,7 @@ export default buildSkill({
 						type: "applyStatus",
 						target: "enemy",
 						statusId: "stunned",
-						duration: { unit: "turns", value: 1 },
+						duration: { unit: "turns", value: 2 },
 					},
 					onSuccess: "noEffect",
 				},
