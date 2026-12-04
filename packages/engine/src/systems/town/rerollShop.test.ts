@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyAction } from "../../actions";
 import { createTestTownState, modifyTestRunState } from "../../test/createTestRunState";
 import { createTownShop } from "./createTownShop";
-import { getItemInstanceDefinition } from "../items/getItemInstanceDefinition";
+import { ITEM_RARITY_WEIGHTS_BY_LOOT_TIER } from "../items/itemGenerationWeights";
 
 describe("rerollShop", () => {
 	it("charges gold, preserves combat RNG, and replaces the shop deterministically", () => {
@@ -101,23 +101,29 @@ describe("rerollShop", () => {
 		expect(result.events).toContainEqual({ type: "SHOP_REROLLED", cost: 102 });
 	});
 
-	it("uses the cumulative shop level to reach the highest authored equipment tier", () => {
+	it("uses the authored loot ceiling for endless shop rerolls", () => {
+		const highestTier = ITEM_RARITY_WEIGHTS_BY_LOOT_TIER.length;
+		const zoneNumber = highestTier + 1;
 		const state = modifyTestRunState(createTestTownState(), (draft) => {
-			draft.battleNumber = 191;
-			draft.zoneNumber = 20;
-			draft.endlessCycle = 1;
-			draft.town!.shopLevel = 20;
+			draft.battleNumber = (zoneNumber - 1) * 10 + 1;
+			draft.zoneNumber = zoneNumber;
+			draft.endlessCycle = Math.floor((zoneNumber - 1) / 10);
+			draft.town!.shopLevel = zoneNumber;
 			draft.gold = 10_000;
+		});
+		const expectedShop = createTownShop({
+			runId: state.id,
+			seed: state.seed,
+			hero: state.hero,
+			shopLevel: highestTier,
+			battleNumber: state.battleNumber,
+			rerollCount: 1,
 		});
 
 		const result = applyAction(state, { type: "REROLL_SHOP" });
 
 		expect(result.ok).toBe(true);
-		expect(result.state.town!.shopSlots).toHaveLength(6);
-
-		for (const slot of result.state.town!.shopSlots) {
-			expect(["epic", "legendary"]).toContain(getItemInstanceDefinition(slot.item).rarity);
-		}
+		expect(result.state.town!.shopSlots).toEqual(expectedShop);
 	});
 
 	it("preserves locked slots while replacing unlocked slots", () => {

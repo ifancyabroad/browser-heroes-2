@@ -55,7 +55,7 @@ describe("ghost victory rewards", () => {
 		});
 	});
 
-	it("keeps gold scaling beyond the equipment tier ceiling", () => {
+	it("scales gold with both kills and the current zone", () => {
 		const moreKills = reward("player", 20);
 		const endless = reward("player", 0, 25);
 
