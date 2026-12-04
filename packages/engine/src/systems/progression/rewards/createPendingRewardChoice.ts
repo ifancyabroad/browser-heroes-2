@@ -4,7 +4,6 @@ import type { ItemId } from "@app/content";
 
 import { createRewardItemOptionInstanceId } from "../../../core/ids";
 import { createRandomItemInstance } from "../../items/createRandomItemInstance";
-import { getGhostLootTier } from "./getGhostLootTier";
 
 const REWARD_GOLD_AMOUNT = 100;
 const ITEM_REWARD_COUNT = 2;
@@ -94,7 +93,7 @@ function getRewardProfile(input: CreatePendingRewardChoiceInput) {
 
 		return {
 			gold: REWARD_GOLD_AMOUNT * (input.zoneNumber + ghost.kills),
-			lootTier: getGhostLootTier(input.zoneNumber, ghost.kills),
+			lootTier: input.zoneNumber + ghost.kills,
 		};
 	}
 

@@ -1,10 +1,42 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GhostMetadata, PendingRewardChoice } from "../../../schemas";
 import { createTestRunState } from "../../../test/createTestRunState";
 import { createPendingRewardChoice } from "./createPendingRewardChoice";
 import { ITEM_RARITY_WEIGHTS_BY_LOOT_TIER } from "../../items/itemGenerationWeights";
+import * as itemGeneration from "../../items/createRandomItemInstance";
 
 describe("createPendingRewardChoice", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it.each([
+		[19, 23],
+		[20, 24],
+		[21, 25],
+	])("adds each of the ghost's %i kills to the equipment tier", (kills, lootTier) => {
+		const state = createTestRunState();
+		const generateItem = vi.spyOn(itemGeneration, "createRandomItemInstance");
+
+		createPendingRewardChoice({
+			runId: state.id,
+			seed: state.seed,
+			hero: state.hero,
+			zoneNumber: 4,
+			battleNumber: 35,
+			combat: {
+				encounterType: "ghost",
+				ghost: { username: "Owner", source: "player", kills },
+			},
+			pendingRewardChoice: null,
+		});
+
+		expect(generateItem.mock.calls.map(([input]) => input.lootTier)).toEqual([
+			lootTier,
+			lootTier,
+		]);
+	});
+
 	it("uses the current zone and frozen kills for deterministic ghost rewards", () => {
 		const state = createTestRunState();
 		const ghost: GhostMetadata = {
