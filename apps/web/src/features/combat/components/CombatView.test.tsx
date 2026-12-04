@@ -33,9 +33,6 @@ vi.mock("../../../stores/errorModalStore", () => ({
 vi.mock("../../../components/GameLayout", () => ({
 	GameLayout: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock("./EnemySummary", () => ({
-	EnemySummary: ({ descriptor }: { descriptor?: string }) => <div>Enemy {descriptor}</div>,
-}));
 vi.mock("./CombatActionBar", () => ({
 	CombatActionBar: (props: ComponentProps<typeof CombatActionBar>) => {
 		renderActionBar(props);
@@ -89,8 +86,8 @@ function createCombatView() {
 		zone: "forest",
 		nextZoneOptions: ["castle"],
 		consumables: selectConsumableInventory(run.state.hero),
-		enemyDescriptor: undefined,
 		combat: {
+			...run.state.combat!,
 			status: "active",
 			encounterType: "standard",
 			log: [],
@@ -101,7 +98,13 @@ function createCombatView() {
 				maxHp: 10,
 				activeEffects: [],
 			},
-			enemy: { id: "enemy", name: "Enemy", currentHp: 10, portrait: "" },
+			enemy: {
+				...run.state.combat!.enemy,
+				id: "enemy",
+				name: "Enemy",
+				currentHp: 10,
+				portrait: "",
+			},
 		},
 	};
 }
@@ -215,10 +218,23 @@ describe("CombatView", () => {
 		expect(screen.queryByRole("button", { name: "Flee" })).not.toBeInTheDocument();
 	});
 
-	it("passes the enemy descriptor from the combat selector to the enemy summary", () => {
+	it.each([
+		["Boss", "boss", 0],
+		["0 kills", "ghost", 0],
+		["1 kill", "ghost", 1],
+		["4 kills", "ghost", 4],
+	] as const)("shows %s for a %s encounter", (label, encounterType, kills) => {
+		const view = createCombatView();
 		selectors.selectCombatView.mockReturnValue({
-			...createCombatView(),
-			enemyDescriptor: "Ghost Owner",
+			...view,
+			combat: {
+				...view.combat,
+				encounterType,
+				ghost:
+					encounterType === "ghost"
+						? { username: "Ghost Owner", source: "player", kills }
+						: null,
+			},
 		});
 
 		render(
@@ -227,7 +243,8 @@ describe("CombatView", () => {
 			</TooltipProvider>,
 		);
 
-		expect(screen.getByText("Enemy Ghost Owner")).toBeInTheDocument();
+		expect(screen.queryByText("Ghost Owner")).not.toBeInTheDocument();
+		expect(screen.getByRole("heading", { name: `Enemy ${label}` })).toBeInTheDocument();
 	});
 
 	it.each([

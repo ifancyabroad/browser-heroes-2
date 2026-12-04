@@ -138,11 +138,7 @@ export function CombatView({ run }: CombatViewProps) {
 					<GamePanelContainer className="flex h-full flex-col">
 						<div className="grid flex-1 grid-rows-[auto_auto_minmax(12rem,1fr)] gap-2 md:grid-cols-[20rem_minmax(0,1fr)] md:grid-rows-[auto_minmax(16rem,1fr)] md:gap-x-6">
 							<HeroSummary run={run} />
-							<EnemySummary
-								key={combat.enemy.id}
-								enemy={combat.enemy}
-								descriptor={combatView.enemyDescriptor}
-							/>
+							<EnemySummary key={combat.enemy.id} combat={combat} />
 							<CombatLogPanel
 								entries={combat.log}
 								className="hidden bg-bg-base p-3 contain-size md:block"

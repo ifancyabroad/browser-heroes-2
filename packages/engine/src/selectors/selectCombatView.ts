@@ -34,7 +34,6 @@ export type CombatViewState = {
 	streak: number;
 	goldMultiplier: number;
 	consumables: ConsumableInventoryView;
-	enemyDescriptor: string | undefined;
 
 	isActive: boolean;
 	isVictory: boolean;
@@ -69,7 +68,6 @@ export function selectCombatView(state: RunState): CombatViewState | null {
 		streak: state.streak,
 		goldMultiplier: calculateGoldMultiplier(state.streak),
 		consumables: selectConsumableInventory(state.hero),
-		enemyDescriptor: getEnemyDescriptor(combat),
 
 		isActive: combat.status === "active",
 		isVictory: combat.status === "player_won",
@@ -93,16 +91,4 @@ function getTurnOrderView(combat: CombatState): CombatTurnOrderEntry[] {
 			shortName: combatant.shortName,
 		};
 	});
-}
-
-function getEnemyDescriptor(combat: CombatState): string | undefined {
-	if (combat.encounterType === "boss") {
-		return "Boss";
-	}
-
-	if (combat.encounterType === "ghost") {
-		return combat.ghost?.username;
-	}
-
-	return undefined;
 }

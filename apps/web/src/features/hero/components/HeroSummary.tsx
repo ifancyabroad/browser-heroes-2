@@ -15,13 +15,10 @@ export function HeroSummary({ run }: { run: RunView }) {
 	return (
 		<section className="grid min-w-0 gap-2" aria-label="Hero summary">
 			<h2
-				className="truncate"
-				title={`${hero.name} the ${heroClass.name} / Level ${hero.level}`}
+				className="min-h-7 truncate text-primary"
+				title={`${hero.name} the ${heroClass.name}`}
 			>
-				<span className="text-primary">
-					{hero.name} the {heroClass.name}
-				</span>
-				{" / "}Level {hero.level}
+				{hero.name} the {heroClass.name}
 			</h2>
 			<section className="grid gap-2" aria-label="Hero resources">
 				<ResourceBar

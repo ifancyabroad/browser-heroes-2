@@ -92,24 +92,6 @@ describe("selectCombatView", () => {
 		expect(selectCombatView(createTestTownState())).toBeNull();
 	});
 
-	it("describes boss and ghost enemies for presentation", () => {
-		const boss = modifyTestRunState(createTestCombatState(), (draft) => {
-			draft.combat!.encounterType = "boss";
-		});
-		const ghost = modifyTestRunState(createTestCombatState(), (draft) => {
-			draft.combat!.encounterType = "ghost";
-			draft.combat!.ghost = {
-				username: "Ghost Owner",
-				source: "player",
-				kills: 0,
-			};
-		});
-
-		expect(selectCombatView(createTestCombatState())?.enemyDescriptor).toBeUndefined();
-		expect(selectCombatView(boss)?.enemyDescriptor).toBe("Boss");
-		expect(selectCombatView(ghost)?.enemyDescriptor).toBe("Ghost Owner");
-	});
-
 	it("projects all consumable quantities and carrying limits", () => {
 		const state = createTestCombatState();
 		state.hero.consumables.healingPotion = 2;

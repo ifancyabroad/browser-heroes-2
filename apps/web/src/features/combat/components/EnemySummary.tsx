@@ -1,24 +1,38 @@
-import type { CombatantState } from "@app/engine";
+import type { CombatState } from "@app/engine";
+import { IconSkull } from "@tabler/icons-react";
+import { Badge } from "../../../components/Badge";
 import { ResourceBar } from "../../../components/ResourceBar";
 import { ActiveEffectsRow } from "./ActiveEffectsRow";
 
-type EnemySummaryProps = {
-	enemy: CombatantState;
-	descriptor?: string;
-};
-
-export function EnemySummary({ enemy, descriptor }: EnemySummaryProps) {
-	const title = `${enemy.name} / Level ${enemy.level}${descriptor ? ` / ${descriptor}` : ""}`;
+export function EnemySummary({ combat }: { combat: CombatState }) {
+	const { enemy, encounterType, ghost } = combat;
 
 	return (
 		<section className="grid min-w-0 content-start gap-2" aria-label="Enemy">
-			<h2 className="truncate" title={title}>
-				<span className="text-text-bright">{enemy.name}</span> / Level {enemy.level}
-				{descriptor && (
-					<>
-						{" / "}
-						<span className="text-secondary">{descriptor}</span>
-					</>
+			<h2 className="flex min-h-7 min-w-0 items-center gap-2">
+				<span className="truncate text-text-bright" title={enemy.name}>
+					{enemy.name}
+				</span>{" "}
+				{encounterType === "boss" && (
+					<Badge
+						variant="muted"
+						textTone="bright"
+						className="flex shrink-0 items-center gap-1"
+						label={
+							<>
+								<IconSkull className="size-4" aria-hidden="true" />
+								Boss
+							</>
+						}
+					/>
+				)}
+				{ghost && (
+					<Badge
+						variant="muted"
+						textTone="bright"
+						className="shrink-0 whitespace-nowrap"
+						label={`${ghost.kills} ${ghost.kills === 1 ? "kill" : "kills"}`}
+					/>
 				)}
 			</h2>
 			<ResourceBar
