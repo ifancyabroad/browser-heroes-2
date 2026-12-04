@@ -18,9 +18,9 @@ type GameNavigationProps = {
 };
 
 const heroButtons = [
-	{ modal: "stats", label: "Hero stats", icon: IconChartBar },
+	{ modal: "stats", label: "Stats", icon: IconChartBar },
 	{ modal: "equipment", label: "Equipment", icon: IconShirt },
-	{ modal: "skills", label: "Skills and feats", icon: IconWand },
+	{ modal: "skills", label: "Skills", icon: IconWand },
 ] as const;
 
 export function GameNavigation({ gold, showCombatLog = false }: GameNavigationProps) {

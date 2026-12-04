@@ -23,7 +23,7 @@ export function HeroSkillsModal({ run }: { run: RunView }) {
 	return (
 		<Modal
 			open
-			title="Skills and feats"
+			title="Skills"
 			size="sm"
 			onClose={close}
 			footer={

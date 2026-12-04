@@ -53,7 +53,7 @@ describe("GameNavigation", () => {
 		const run = createRun();
 		run.state.hero.attributes.strength = 23;
 		render(menu(run));
-		const opener = screen.getByRole("button", { name: "Hero stats" });
+		const opener = screen.getByRole("button", { name: "Stats" });
 		act(() => opener.focus());
 		fireEvent.click(opener);
 		const dialog = screen.getByRole("dialog", { name: "Stats" });
@@ -104,13 +104,13 @@ describe("GameNavigation", () => {
 		run.state.combat!.player.skills = [{ skillId: "heavy_strike", chargesRemaining: 2 }];
 		run.state.combat!.player.featIds = ["commanding_presence"];
 		const view = render(menu(run));
-		fireEvent.click(screen.getByRole("button", { name: "Skills and feats" }));
+		fireEvent.click(screen.getByRole("button", { name: "Skills" }));
 		expect(screen.getByText("2/6")).toBeInTheDocument();
 		expect(screen.getByText("Commanding Presence")).toBeInTheDocument();
 		const next = structuredClone(run);
 		next.state.combat!.player.skills[0].chargesRemaining = 1;
 		view.rerender(menu(next));
-		expect(screen.getByRole("dialog", { name: "Skills and feats" })).toBeInTheDocument();
+		expect(screen.getByRole("dialog", { name: "Skills" })).toBeInTheDocument();
 		expect(screen.getByText("1/6")).toBeInTheDocument();
 	});
 
@@ -119,13 +119,13 @@ describe("GameNavigation", () => {
 		run.state.hero.skills = [];
 		run.state.hero.featIds = [];
 		render(menu(run));
-		fireEvent.click(screen.getByRole("button", { name: "Skills and feats" }));
+		fireEvent.click(screen.getByRole("button", { name: "Skills" }));
 		expect(screen.getByText("No skills")).toBeInTheDocument();
 	});
 
 	it("uses the same store for How to Play and only renders the selected dialog", () => {
 		render(menu(createRun()));
-		fireEvent.click(screen.getByRole("button", { name: "Hero stats" }));
+		fireEvent.click(screen.getByRole("button", { name: "Stats" }));
 		expect(screen.getByRole("dialog", { name: "Stats" })).toBeInTheDocument();
 		act(() => useGameModalStore.getState().open("howToPlay"));
 		expect(screen.getAllByRole("dialog")).toHaveLength(1);
