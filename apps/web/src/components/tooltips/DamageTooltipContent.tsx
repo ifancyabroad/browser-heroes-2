@@ -30,28 +30,13 @@ export function DamageAffinityTooltipContent({
 
 			{(affinity.baseValue || affinity.contributions.length > 0) && (
 				<ul className="grid gap-1">
-					{affinity.baseValue && (
-						<li className="flex items-baseline justify-between gap-3">
-							<span>Base</span>
-							<span className="text-success">Added</span>
-						</li>
-					)}
+					{affinity.baseValue && <li>Base</li>}
 					{affinity.contributions.map((contribution, index) => (
 						<li
 							key={`${contribution.source.type}-${contribution.operation}-${index}`}
-							className="flex items-baseline justify-between gap-3"
+							className="wrap-anywhere"
 						>
-							<span className="min-w-0">{contribution.source.sourceName}</span>
-							<span
-								className={clsx(
-									"shrink-0",
-									contribution.operation === "add"
-										? "text-success"
-										: "text-error",
-								)}
-							>
-								{contribution.operation === "add" ? "Added" : "Removed"}
-							</span>
+							{contribution.source.sourceName}
 						</li>
 					))}
 				</ul>
