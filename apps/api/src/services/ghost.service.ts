@@ -6,6 +6,7 @@ import {
 	type RunState,
 } from "@app/engine";
 import { GhostModel } from "../models/ghost.model";
+import { GhostKillModel } from "../models/ghostKill.model";
 import { UserModel } from "../models/user.model";
 
 const FIRST_BOSS_BATTLE_NUMBER = 10;
@@ -29,7 +30,7 @@ type IncrementGhostEncounterInput = {
 type RecordGhostCombatOutcomeInput = {
 	ghostId: string;
 	outcome: "ghost_won" | "ghost_lost";
-	banishedBy: {
+	opponent: {
 		sourceId: string;
 		heroName: string;
 		classId: HeroState["classId"];
@@ -129,11 +130,19 @@ export async function selectGhostEncounter(
 		return selectSystemGhostEncounter(input.encounterLevel, input.defeatedGhostIds);
 	}
 
+	const kills = await GhostKillModel.countDocuments({
+		ghostId: ghost._id,
+		occurredAt: { $lt: input.ghostPoolCutoff },
+	});
 	const owner = await UserModel.findById(ghost.userId).select("displayName").lean();
+
 	return {
 		ghostId: String(ghost._id),
-		ghostUsername: owner?.displayName?.trim() || UNKNOWN_GHOST_USERNAME,
-		ghostSource: "player",
+		ghost: {
+			username: owner?.displayName?.trim() || UNKNOWN_GHOST_USERNAME,
+			source: "player",
+			kills,
+		},
 		hero: ghost.snapshot.hero,
 	};
 }
@@ -198,6 +207,23 @@ export async function recordGhostCombatOutcome(input: RecordGhostCombatOutcomeIn
 		},
 	);
 
+	if (!ghost) {
+		throw new Error("GHOST_NOT_FOUND");
+	}
+
+	if (input.outcome === "ghost_won") {
+		await GhostKillModel.create(
+			[
+				{
+					ghostId: input.ghostId,
+					defeatedRunId: input.opponent.sourceId,
+					occurredAt: new Date(),
+				},
+			],
+			{ session: input.session },
+		);
+	}
+
 	if (input.outcome === "ghost_lost") {
 		await GhostModel.updateOne(
 			{ _id: input.ghostId, status: "active" },
@@ -205,7 +231,7 @@ export async function recordGhostCombatOutcome(input: RecordGhostCombatOutcomeIn
 				$set: {
 					status: "banished",
 					banishedAt: new Date(),
-					banishedBy: input.banishedBy,
+					banishedBy: input.opponent,
 				},
 			},
 			{ session: input.session },

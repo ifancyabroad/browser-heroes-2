@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { heroStateSchema } from "./heroState.schema";
+import { ghostMetadataSchema } from "./ghostMetadata.schema";
 
 export const ghostEncounterSchema = z.object({
 	ghostId: z.string(),
-	ghostUsername: z.string(),
-	ghostSource: z.enum(["player", "system"]),
+	ghost: ghostMetadataSchema,
 	hero: heroStateSchema,
 });
 

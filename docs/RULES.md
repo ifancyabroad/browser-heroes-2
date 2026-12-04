@@ -73,7 +73,9 @@ Victorious combat awards XP and gold.
 
 Gold rewards are affected by the current streak. Continuing directly to the next combat increases the streak; returning to town resets it. The streak gold multiplier cannot exceed 3x.
 
-Boss victories can create a pending reward choice. Current boss reward choices contain two eligible equipment options and one gold option. The player must select one pending boss reward before normal run actions continue.
+Boss and ghost victories offer a pending reward choice containing two eligible equipment options and one gold option. The player must select one pending reward before normal run actions continue.
+
+Reward choices scale with the current zone, with bonuses for player ghost kills.
 
 Level-ups are triggered by XP thresholds. When a level-up is pending, the player must complete it before normal run actions continue.
 
@@ -149,7 +151,7 @@ purchased. Buying a locked item clears its lock. Reroll cost is unaffected by lo
 with every slot locked still charges the normal cost and increases the visit-local reroll count,
 but does not change inventory.
 
-Town pricing is engine-owned. Current costs are affected by the hero's charisma modifier through a town discount multiplier. Rest costs increase with each rest across the full run. Potion prices may stay fixed or scale with the cumulative zone number, as defined by content. The stored shop level follows that zone number, drives reroll costs and item quality, and rerolls also increase with repeated use during the current town visit. Shop and boss-reward item quality increases through the first zone cycle, then remains at its highest tier while pricing and enemy levels continue scaling.
+Town pricing is engine-owned. Current costs are affected by the hero's charisma modifier through a town discount multiplier. Rest costs increase with each rest across the full run. Potion prices may stay fixed or scale with the cumulative zone number, as defined by content. The stored shop level follows that zone number, drives reroll costs and item quality, and rerolls also increase with repeated use during the current town visit.
 
 Returning to town resets the active streak. After victory, it creates fresh town state and resets the town-local reroll count. Escaping leaves the battle number unchanged and reuses any existing town state, including purchases and reroll count. Neither resets the current day or rest-price escalation. Continuing directly to the next combat preserves momentum and increases the streak.
 
@@ -175,6 +177,8 @@ Ghosts use the same combat rules, equipment, skills, feats, and class tactics as
 Before endless progression, when a frozen pool has no eligible player ghost for the zone, an authored system ghost appears instead. The endless pool has no system ghosts, so an empty endless player pool leaves the scheduled battle as a normal encounter. System ghosts cannot be globally banished, but a run does not encounter the same system ghost again after defeating it.
 
 Player ghost encounters and outcomes contribute to their ghost records outside the active run. Active and banished player ghosts remain visible in history and the Hall of Fame. System ghosts have no owner or persistent record, but defeating one still counts as defeating a ghost for the acting player.
+
+Ghost kill counts used for rewards are frozen at the same cutoff as the ghost pool.
 
 ## 12. Daily Challenges
 

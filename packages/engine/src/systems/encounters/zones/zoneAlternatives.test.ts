@@ -142,8 +142,11 @@ describe("seeded zone alternatives", () => {
 		expect(selectTownView(town.state)?.zone).toBe(state.zone);
 		const ghost = enterCombat(town.state, {
 			ghostId: "ghost",
-			ghostUsername: "Ghost",
-			ghostSource: "player",
+			ghost: {
+				username: "Ghost",
+				kills: 0,
+				source: "player",
+			},
 			hero: state.hero,
 		});
 		if (!ghost.ok) {

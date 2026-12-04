@@ -4,8 +4,9 @@ import type { ItemId } from "@app/content";
 
 import { createRewardItemOptionInstanceId } from "../../../core/ids";
 import { createRandomItemInstance } from "../../items/createRandomItemInstance";
+import { getGhostLootTier } from "./getGhostLootTier";
 
-const REWARD_GOLD_MULTIPLIER = 10;
+const REWARD_GOLD_AMOUNT = 100;
 const ITEM_REWARD_COUNT = 2;
 
 type CreatePendingRewardChoiceInput = {
@@ -14,7 +15,7 @@ type CreatePendingRewardChoiceInput = {
 	hero: HeroState;
 	zoneNumber: number;
 	battleNumber: number;
-	encounterType: CombatState["encounterType"];
+	combat: Pick<CombatState, "encounterType" | "ghost">;
 	pendingRewardChoice: PendingRewardChoice | null;
 };
 
@@ -27,9 +28,11 @@ export function createPendingRewardChoice(
 		return input.pendingRewardChoice;
 	}
 
-	if (!grantsPendingRewardChoice(input.encounterType)) {
+	if (!grantsPendingRewardChoice(input.combat.encounterType)) {
 		return null;
 	}
+
+	const profile = getRewardProfile(input);
 
 	const itemOptions: PendingRewardItemOption[] = [];
 	const excludedLegendaryItemIds = new Set<ItemId>();
@@ -43,7 +46,7 @@ export function createPendingRewardChoice(
 				input.battleNumber,
 				optionIndex,
 			),
-			lootTier: input.zoneNumber,
+			lootTier: profile.lootTier,
 			excludedLegendaryItemIds,
 			rngState: createContextRngState(
 				input.seed,
@@ -73,9 +76,31 @@ export function createPendingRewardChoice(
 			itemOptions[1],
 			{
 				type: "gold",
-				amount: input.battleNumber * REWARD_GOLD_MULTIPLIER,
+				amount: profile.gold,
 			},
 		],
+	};
+}
+
+function getRewardProfile(input: CreatePendingRewardChoiceInput) {
+	const gold = REWARD_GOLD_AMOUNT * input.zoneNumber;
+
+	if (input.combat.encounterType === "ghost") {
+		const ghost = input.combat.ghost;
+
+		if (!ghost) {
+			throw new Error("Ghost reward metadata is required");
+		}
+
+		return {
+			gold: REWARD_GOLD_AMOUNT * (input.zoneNumber + ghost.kills),
+			lootTier: getGhostLootTier(input.zoneNumber, ghost.kills),
+		};
+	}
+
+	return {
+		gold,
+		lootTier: input.zoneNumber,
 	};
 }
 

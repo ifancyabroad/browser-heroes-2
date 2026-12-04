@@ -98,7 +98,11 @@ describe("selectCombatView", () => {
 		});
 		const ghost = modifyTestRunState(createTestCombatState(), (draft) => {
 			draft.combat!.encounterType = "ghost";
-			draft.combat!.ghostUsername = "Ghost Owner";
+			draft.combat!.ghost = {
+				username: "Ghost Owner",
+				source: "player",
+				kills: 0,
+			};
 		});
 
 		expect(selectCombatView(createTestCombatState())?.enemyDescriptor).toBeUndefined();

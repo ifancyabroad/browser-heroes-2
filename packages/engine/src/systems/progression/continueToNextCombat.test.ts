@@ -76,8 +76,11 @@ describe("continueToNextCombat", () => {
 			{
 				ghostEncounter: {
 					ghostId: "ghost-id",
-					ghostUsername: "Ghost Owner",
-					ghostSource: "player",
+					ghost: {
+						username: "Ghost Owner",
+						kills: 0,
+						source: "player",
+					},
 					hero: structuredClone(state.hero),
 				},
 			},
@@ -86,8 +89,11 @@ describe("continueToNextCombat", () => {
 		expect(result.ok).toBe(true);
 		expect(result.state.combat).toMatchObject({
 			encounterType: "ghost",
-			ghostUsername: "Ghost Owner",
-			ghostSource: "player",
+			ghost: {
+				username: "Ghost Owner",
+				kills: 0,
+				source: "player",
+			},
 		});
 	});
 

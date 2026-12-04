@@ -16,8 +16,8 @@ describe("createSystemGhostEncounter", () => {
 			const encounter = createSystemGhostEncounter(level);
 			const definition = systemGhosts.find((ghost) => ghost.encounterLevel === level);
 			expect(definition).toBeDefined();
-			expect(encounter.ghostSource).toBe("system");
-			expect(encounter.ghostUsername).toBe("The Forgotten");
+			expect(encounter.ghost.source).toBe("system");
+			expect(encounter.ghost.username).toBe("The Forgotten");
 			expect(encounter.ghostId).toMatch(/^system-ghost:/);
 			expect(encounter.hero.level).toBe(definition!.heroLevel);
 			expect(encounter.hero.xp).toBe(0);

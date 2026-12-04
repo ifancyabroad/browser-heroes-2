@@ -45,6 +45,25 @@ describe("serializeRunState", () => {
 		});
 	});
 
+	it("preserves frozen ghost metadata and the next combat action", () => {
+		const state = createTestCombatState();
+		state.combat!.encounterType = "ghost";
+		state.combat!.ghost = { username: "Ghost Owner", source: "player", kills: 16 };
+		state.combat!.enemy.sourceId = "ghost-id";
+
+		const restored = deserializeRunStateJson(serializeRunState(state));
+
+		expect(restored).toEqual({ ok: true, state });
+
+		if (!restored.ok) {
+			throw new Error(restored.error);
+		}
+
+		expect(applyAction(restored.state, { type: "PLAYER_BASIC_ATTACK" })).toEqual(
+			applyAction(state, { type: "PLAYER_BASIC_ATTACK" }),
+		);
+	});
+
 	it("preserves level-up reroll context and its next offer", () => {
 		const baseState = createTestVictoryState();
 		const state = modifyTestRunState(baseState, (draft) => {

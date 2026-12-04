@@ -94,8 +94,11 @@ describe("consumable inventory", () => {
 		expect(
 			ghostEncounterSchema.safeParse({
 				ghostId: "ghost",
-				ghostUsername: "Ghost",
-				ghostSource: "player",
+				ghost: {
+					username: "Ghost",
+					kills: 0,
+					source: "player",
+				},
 				hero: oldHero,
 			}).success,
 		).toBe(false);

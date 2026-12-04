@@ -445,12 +445,19 @@ describe("engine.service", () => {
 		const resultState = structuredClone(state);
 		resultState.phase = "combat";
 		resultState.combat!.encounterType = "ghost";
-		resultState.combat!.ghostSource = "player";
+		resultState.combat!.ghost = {
+			username: "Owner",
+			source: "player",
+			kills: 0,
+		};
 		resultState.combat!.enemy.sourceId = "ghost-id";
 		const ghostEncounter = {
 			ghostId: "ghost-id",
-			ghostUsername: "Ghost Owner",
-			ghostSource: "player" as const,
+			ghost: {
+				username: "Ghost Owner",
+				kills: 0,
+				source: "player" as const,
+			},
 			hero: structuredClone(state.hero),
 		};
 		const { run } = arrangeRun({ state });
@@ -502,12 +509,19 @@ describe("engine.service", () => {
 		const resultState = structuredClone(state);
 		resultState.phase = "combat";
 		resultState.combat!.encounterType = "ghost";
-		resultState.combat!.ghostSource = "system";
+		resultState.combat!.ghost = {
+			username: "Owner",
+			source: "system",
+			kills: 0,
+		};
 		resultState.combat!.enemy.sourceId = "system-ghost:iron_vigil";
 		const ghostEncounter = {
 			ghostId: "system-ghost:iron_vigil",
-			ghostUsername: "The Forgotten",
-			ghostSource: "system" as const,
+			ghost: {
+				username: "The Forgotten",
+				kills: 0,
+				source: "system" as const,
+			},
 			hero: structuredClone(state.hero),
 		};
 		arrangeRun({ state });
@@ -557,7 +571,11 @@ describe("engine.service", () => {
 	] as const)("records a resolved ghost %s outcome", async (combatStatus, outcome) => {
 		const previousState = createTestCombatState();
 		previousState.combat!.encounterType = "ghost";
-		previousState.combat!.ghostSource = "player";
+		previousState.combat!.ghost = {
+			username: "Owner",
+			source: "player",
+			kills: 0,
+		};
 		previousState.combat!.enemy.sourceId = "ghost-id";
 		previousState.combat!.status = "active";
 		const resultState = structuredClone(previousState);
@@ -578,7 +596,7 @@ describe("engine.service", () => {
 		expect(ghostService.recordGhostCombatOutcome).toHaveBeenCalledWith({
 			ghostId: "ghost-id",
 			outcome,
-			banishedBy: {
+			opponent: {
 				sourceId: "run-document-id",
 				heroName: resultState.hero.name,
 				classId: resultState.hero.classId,
@@ -591,7 +609,11 @@ describe("engine.service", () => {
 	it("does not persist a resolved system ghost outcome", async () => {
 		const previousState = createTestCombatState();
 		previousState.combat!.encounterType = "ghost";
-		previousState.combat!.ghostSource = "system";
+		previousState.combat!.ghost = {
+			username: "Owner",
+			source: "system",
+			kills: 0,
+		};
 		previousState.combat!.enemy.sourceId = "system-ghost:iron_vigil";
 		previousState.combat!.status = "active";
 		const resultState = structuredClone(previousState);
@@ -622,7 +644,7 @@ describe("engine.service", () => {
 	it("does not record unresolved ghost combat", async () => {
 		const state = createTestCombatState();
 		state.combat!.encounterType = "ghost";
-		state.combat!.ghostSource = "player";
+		state.combat!.ghost = { username: "Owner", source: "player", kills: 0 };
 		state.combat!.enemy.sourceId = "ghost-id";
 		const resultState = structuredClone(state);
 		arrangeRun({ state });

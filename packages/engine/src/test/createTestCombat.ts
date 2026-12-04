@@ -27,8 +27,7 @@ export function createTestCombat(): CombatState {
 	return {
 		id: "test-combat",
 		encounterType: "standard",
-		ghostUsername: null,
-		ghostSource: null,
+		ghost: null,
 		turnNumber: 1,
 		activeActor: "player",
 		player: createCombatant("player"),

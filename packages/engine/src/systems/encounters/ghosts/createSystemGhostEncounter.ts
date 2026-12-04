@@ -73,8 +73,11 @@ export function createSystemGhostEncounter(encounterLevel: number): GhostEncount
 
 	return {
 		ghostId,
-		ghostUsername: SYSTEM_GHOST_USERNAME,
-		ghostSource: "system",
+		ghost: {
+			username: SYSTEM_GHOST_USERNAME,
+			source: "system",
+			kills: 0,
+		},
 		hero,
 	};
 }

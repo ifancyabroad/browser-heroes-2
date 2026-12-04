@@ -41,8 +41,11 @@ describe("createCombat", () => {
 			endlessCycle: 2,
 			ghostEncounter: {
 				ghostId: "ghost-id",
-				ghostUsername: "Ghost Owner",
-				ghostSource: "player",
+				ghost: {
+					username: "Ghost Owner",
+					kills: 16,
+					source: "player",
+				},
 				hero: state.hero,
 			},
 		});

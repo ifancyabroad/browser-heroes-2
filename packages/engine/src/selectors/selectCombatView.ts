@@ -101,7 +101,7 @@ function getEnemyDescriptor(combat: CombatState): string | undefined {
 	}
 
 	if (combat.encounterType === "ghost") {
-		return combat.ghostUsername ?? undefined;
+		return combat.ghost?.username;
 	}
 
 	return undefined;

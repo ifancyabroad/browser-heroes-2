@@ -19,7 +19,15 @@ describe("createGhostCombatant", () => {
 		hero.featIds = ["berserker"];
 
 		const ghost = createGhostCombatant(
-			{ ghostId: "ghost-test", hero, ghostUsername: "Test", ghostSource: "player" },
+			{
+				ghostId: "ghost-test",
+				hero,
+				ghost: {
+					username: "Test",
+					kills: 0,
+					source: "player",
+				},
+			},
 			"ghost-test",
 		);
 
@@ -49,8 +57,11 @@ describe("createGhostCombatant", () => {
 		const ghost = createGhostCombatant(
 			{
 				ghostId: "ghost-id",
-				ghostUsername: "Ghost Owner",
-				ghostSource: "player",
+				ghost: {
+					username: "Ghost Owner",
+					kills: 0,
+					source: "player",
+				},
 				hero: state.hero,
 			},
 			"combat-id",

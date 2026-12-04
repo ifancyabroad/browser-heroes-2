@@ -32,6 +32,10 @@ export { engineExternalInputSchema, ghostEncounterSchema } from "./externalInput
 
 export type { EngineExternalInput, GhostEncounter } from "./externalInput.schema";
 
+export { ghostMetadataSchema } from "./ghostMetadata.schema";
+
+export type { GhostMetadata } from "./ghostMetadata.schema";
+
 export { engineEventSchema } from "./event.schema";
 
 export type { EngineEvent } from "./event.schema";

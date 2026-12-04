@@ -8,6 +8,9 @@ const ghostModel = vi.hoisted(() => ({
 	find: vi.fn(),
 	updateOne: vi.fn(),
 }));
+const ghostKillModel = vi.hoisted(() => ({ countDocuments: vi.fn(), create: vi.fn() }));
+vi.mock("../models/ghostKill.model", () => ({ GhostKillModel: ghostKillModel }));
+
 const userModel = vi.hoisted(() => ({ findById: vi.fn() }));
 
 vi.mock("../models/ghost.model", () => ({ GhostModel: ghostModel }));
@@ -25,10 +28,59 @@ describe("ghost.service", () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
+		ghostKillModel.countDocuments.mockResolvedValue(0);
+		ghostModel.findOneAndUpdate.mockResolvedValue({ _id: "ghost-id" });
 	});
 
 	afterEach(() => {
 		vi.restoreAllMocks();
+	});
+
+	it("counts only kills before the shared cutoff, independently of the lifetime total", async () => {
+		const cutoff = new Date("2026-08-23T00:00:00.000Z");
+		const kills = [
+			new Date(cutoff.getTime() - 1),
+			new Date(cutoff),
+			new Date(cutoff.getTime() + 1),
+		];
+		const ghost = {
+			_id: "ghost-id",
+			userId: "owner",
+			stats: { kills: 16 },
+			snapshot: { hero: { name: "Shade" } },
+		};
+		ghostModel.countDocuments.mockResolvedValue(1);
+		ghostModel.findOne.mockReturnValue({
+			sort: () => ({ skip: () => ({ select: () => ({ lean: async () => ghost }) }) }),
+		});
+		userModel.findById.mockReturnValue({ select: () => ({ lean: async () => null }) });
+		ghostKillModel.countDocuments.mockImplementation(async (filter) => {
+			return kills.filter((at) => at < filter.occurredAt.$lt).length;
+		});
+
+		const input = {
+			season: 1,
+			encounterLevel: 11,
+			seed: "seed-10",
+			battleNumber: 101,
+			ghostPoolCutoff: cutoff,
+			defeatedGhostIds: [],
+		};
+
+		const first = await selectGhostEncounter(input);
+
+		expect(first).toMatchObject({ ghost: { kills: 1 } });
+
+		kills.push(new Date(cutoff.getTime() + 1000));
+		ghost.stats.kills += 1;
+
+		const second = await selectGhostEncounter(input);
+
+		expect(second).toEqual(first);
+		expect(ghostKillModel.countDocuments).toHaveBeenCalledWith({
+			ghostId: ghost._id,
+			occurredAt: { $lt: cutoff },
+		});
 	});
 
 	it("does not create a ghost before progressing beyond the first boss", async () => {
@@ -139,8 +191,11 @@ describe("ghost.service", () => {
 			}),
 		).resolves.toMatchObject({
 			ghostId: "ghost-id",
-			ghostUsername: "Owner",
-			ghostSource: "player",
+			ghost: {
+				username: "Owner",
+				kills: 0,
+				source: "player",
+			},
 		});
 		const filter = {
 			season: 1,
@@ -171,8 +226,10 @@ describe("ghost.service", () => {
 			}),
 		).resolves.toMatchObject({
 			ghostId: "system-ghost:dawn_keeper",
-			ghostUsername: "The Forgotten",
-			ghostSource: "system",
+			ghost: {
+				username: "The Forgotten",
+				source: "system",
+			},
 			hero: { level: 5, classId: "priest" },
 		});
 		expect(ghostModel.findOne).not.toHaveBeenCalled();
@@ -245,7 +302,9 @@ describe("ghost.service", () => {
 			}),
 		).resolves.toMatchObject({
 			ghostId: "system-ghost:last_sentinel",
-			ghostSource: "system",
+			ghost: {
+				source: "system",
+			},
 		});
 		expect(userModel.findById).not.toHaveBeenCalled();
 	});
@@ -378,7 +437,7 @@ describe("ghost.service", () => {
 		await recordGhostCombatOutcome({
 			ghostId: "ghost-id",
 			outcome,
-			banishedBy: {
+			opponent: {
 				sourceId: "run-id",
 				heroName: "Banisher",
 				classId: "mage",
@@ -393,6 +452,7 @@ describe("ghost.service", () => {
 			{ returnDocument: "after", session },
 		);
 		if (outcome === "ghost_lost") {
+			expect(ghostKillModel.create).not.toHaveBeenCalled();
 			expect(ghostModel.updateOne).toHaveBeenCalledWith(
 				{ _id: "ghost-id", status: "active" },
 				expect.objectContaining({
@@ -409,7 +469,35 @@ describe("ghost.service", () => {
 				}),
 				{ session },
 			);
+		} else {
+			expect(ghostKillModel.create).toHaveBeenCalledWith(
+				[
+					{
+						ghostId: "ghost-id",
+						defeatedRunId: "run-id",
+						occurredAt: expect.any(Date),
+					},
+				],
+				{ session },
+			);
 		}
+	});
+
+	it("propagates kill-history write failures to abort the action transaction", async () => {
+		ghostKillModel.create.mockRejectedValueOnce(new Error("history unavailable"));
+		await expect(
+			recordGhostCombatOutcome({
+				ghostId: "ghost-id",
+				outcome: "ghost_won",
+				opponent: {
+					sourceId: "run-id",
+					heroName: "Victim",
+					classId: "mage",
+					heroLevel: 7,
+				},
+				session: session as never,
+			}),
+		).rejects.toThrow("history unavailable");
 	});
 
 	it("does not repeat a defeated system ghost in the same run", async () => {

@@ -22,6 +22,7 @@ import {
 	traitSchema,
 } from "@app/content";
 import { combatLogEntrySchema } from "./log.schema";
+import { ghostMetadataSchema } from "./ghostMetadata.schema";
 
 export const combatantSideSchema = z.enum(["player", "enemy"]);
 
@@ -229,18 +230,22 @@ export const combatantStateSchema = z.object({
 
 export const combatStatusSchema = z.enum(["active", "player_won", "enemy_won"]);
 
-export const combatStateSchema = z.object({
-	id: z.string(),
-	encounterType: z.enum(["standard", "boss", "ghost"]),
-	ghostUsername: z.string().nullable(),
-	ghostSource: z.enum(["player", "system"]).nullable(),
-	turnNumber: z.number().int().min(1),
-	activeActor: combatantSideSchema,
-	player: combatantStateSchema,
-	enemy: combatantStateSchema,
-	log: z.array(combatLogEntrySchema),
-	status: combatStatusSchema,
-});
+export const combatStateSchema = z
+	.object({
+		id: z.string(),
+		encounterType: z.enum(["standard", "boss", "ghost"]),
+		ghost: ghostMetadataSchema.nullable(),
+		turnNumber: z.number().int().min(1),
+		activeActor: combatantSideSchema,
+		player: combatantStateSchema,
+		enemy: combatantStateSchema,
+		log: z.array(combatLogEntrySchema),
+		status: combatStatusSchema,
+	})
+	.refine((combat) => (combat.encounterType === "ghost") === (combat.ghost !== null), {
+		message: "Ghost metadata must be present exactly for ghost encounters",
+		path: ["ghost"],
+	});
 
 export type CombatantSide = z.infer<typeof combatantSideSchema>;
 export type CombatantId = z.infer<typeof combatantIdSchema>;

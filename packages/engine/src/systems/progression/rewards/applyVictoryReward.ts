@@ -59,7 +59,7 @@ export function applyVictoryReward(state: RunState): ApplyVictoryRewardResult | 
 		hero,
 		zoneNumber: rewardedState.zoneNumber,
 		battleNumber: rewardedState.battleNumber,
-		encounterType: combat.encounterType,
+		combat,
 		pendingRewardChoice: rewardedState.pendingRewardChoice,
 	});
 

@@ -99,7 +99,7 @@ export async function applyRunAction(input: ApplyRunActionInput) {
 			const ghost = await recordGhostCombatOutcome({
 				ghostId: resolvedPlayerGhost.ghostId,
 				outcome: resolvedPlayerGhost.outcome,
-				banishedBy: {
+				opponent: {
 					sourceId: String(run._id),
 					heroName: result.state.hero.name,
 					classId: result.state.hero.classId,
@@ -272,7 +272,7 @@ function getStartedPlayerGhostId(
 	const encounter = externalInput.ghostEncounter;
 	if (
 		!encounter ||
-		encounter.ghostSource !== "player" ||
+		encounter.ghost.source !== "player" ||
 		resultState.phase !== "combat" ||
 		resultState.combat?.encounterType !== "ghost"
 	) {
@@ -308,14 +308,14 @@ function getResolvedGhostOutcome(
 		return null;
 	}
 
-	if (!previousCombat.ghostSource) {
+	if (!previousCombat.ghost) {
 		throw new Error("GHOST_SOURCE_MISSING");
 	}
 
 	if (resultCombat.status === "enemy_won") {
 		return {
 			ghostId: previousCombat.enemy.sourceId,
-			ghostSource: previousCombat.ghostSource,
+			ghostSource: previousCombat.ghost.source,
 			outcome: "ghost_won",
 		};
 	}
@@ -323,7 +323,7 @@ function getResolvedGhostOutcome(
 	if (resultCombat.status === "player_won") {
 		return {
 			ghostId: previousCombat.enemy.sourceId,
-			ghostSource: previousCombat.ghostSource,
+			ghostSource: previousCombat.ghost.source,
 			outcome: "ghost_lost",
 		};
 	}

@@ -53,8 +53,7 @@ export function createCombat(input: CreateCombatInput): CombatState | null {
 	return {
 		id: combatId,
 		encounterType,
-		ghostUsername: input.ghostEncounter?.ghostUsername ?? null,
-		ghostSource: input.ghostEncounter?.ghostSource ?? null,
+		ghost: input.ghostEncounter?.ghost ?? null,
 		turnNumber: 1,
 		activeActor: "player",
 		player,
