@@ -45,7 +45,7 @@ export default buildSkill({
 										type: "modifyHealing",
 										target: "enemy",
 										multiplier: 0,
-										duration: { unit: "battles", value: 1 },
+										duration: { unit: "turns", value: 6 },
 									},
 									onSuccess: "noEffect",
 								},
