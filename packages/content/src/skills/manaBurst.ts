@@ -32,7 +32,7 @@ export default buildSkill({
 						target: "enemy",
 						damageType: "lightning",
 						damageClass: "magical",
-						dice: "8d8",
+						dice: "6d8",
 					},
 					onSuccess: "halfDamage",
 				},
