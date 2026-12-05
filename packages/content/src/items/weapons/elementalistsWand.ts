@@ -56,8 +56,8 @@ export default buildWeapon({
 				{
 					type: "damage",
 					target: "enemy",
-					damageType: "crushing",
-					damageClass: "physical",
+					damageType: "acid",
+					damageClass: "magical",
 					dice: "1d4",
 				},
 			],

@@ -54,7 +54,7 @@ export default buildEnemy({
 							type: "damage",
 							target: "enemy",
 							damageType: "fire",
-							damageClass: "magical",
+							damageClass: "other",
 							dice: "2d6",
 						},
 					],

@@ -25,7 +25,7 @@ export default buildSkill({
 						type: "damage",
 						target: "enemy",
 						damageType: "cold",
-						damageClass: "other",
+						damageClass: "magical",
 						dice: "6d8",
 					},
 					onSuccess: "halfDamage",
