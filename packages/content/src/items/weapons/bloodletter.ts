@@ -47,7 +47,7 @@ export default buildWeapon({
 								target: "enemy",
 								damageType: "slashing",
 								damageClass: "physical",
-								dice: "2d4",
+								dice: "4d4",
 								duration: { unit: "turns", value: 3 },
 							},
 						},

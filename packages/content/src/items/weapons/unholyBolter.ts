@@ -37,15 +37,10 @@ export default buildWeapon({
 					damageClass: "magical",
 					dice: "1d10",
 				},
-			],
-		},
-		{
-			timing: "onCrit",
-			effects: [
 				{
 					type: "heal",
 					target: "self",
-					dice: "1d6",
+					dice: "2d6",
 				},
 			],
 		},

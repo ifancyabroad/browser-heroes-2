@@ -57,7 +57,7 @@ export default buildWeapon({
 								type: "modifyStat",
 								target: "enemy",
 								stat: "armourClass",
-								value: -2,
+								value: -4,
 								duration: { unit: "turns", value: 3 },
 							},
 						},
