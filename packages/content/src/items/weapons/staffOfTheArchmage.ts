@@ -20,6 +20,11 @@ export default buildWeapon({
 	},
 	modifiers: [
 		{
+			type: "modifyStat",
+			stat: "saveDcBonus",
+			value: 4,
+		},
+		{
 			type: "modifyDamage",
 			damageClass: "magical",
 			operation: "add",

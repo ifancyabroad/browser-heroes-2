@@ -20,6 +20,11 @@ export default buildWeapon({
 	},
 	modifiers: [
 		{
+			type: "modifyStat",
+			stat: "criticalRangeBonus",
+			value: 4,
+		},
+		{
 			type: "modifyDamage",
 			damageType: "lightning",
 			operation: "add",
@@ -41,7 +46,7 @@ export default buildWeapon({
 					target: "enemy",
 					damageType: "lightning",
 					damageClass: "magical",
-					dice: "4d6",
+					dice: "4d8",
 				},
 			],
 		},

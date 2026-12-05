@@ -12,6 +12,11 @@ export default buildArmour({
 	slot: "belt",
 	modifiers: [
 		{
+			type: "modifyStat",
+			stat: "savingThrowBonus",
+			value: 4,
+		},
+		{
 			type: "modifyDamage",
 			damageClass: "magical",
 			operation: "add",

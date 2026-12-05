@@ -26,6 +26,20 @@ export default buildWeapon({
 			value: 4,
 		},
 	],
-	attackRiders: [],
+	attackRiders: [
+		{
+			timing: "onHit",
+			effects: [
+				{
+					type: "modifyDamageTaken",
+					target: "enemy",
+					damageClass: "magical",
+					operation: "multiply",
+					value: 1.5,
+					duration: { unit: "turns", value: 3 },
+				},
+			],
+		},
+	],
 	tags: [],
 });

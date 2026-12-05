@@ -11,6 +11,11 @@ export default buildArmour({
 	slot: "gloves",
 	modifiers: [
 		{
+			type: "modifyStat",
+			stat: "initiative",
+			value: 3,
+		},
+		{
 			type: "modifyDamage",
 			damageClass: "physical",
 			operation: "add",

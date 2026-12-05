@@ -20,6 +20,12 @@ export default buildWeapon({
 	},
 	modifiers: [
 		{
+			type: "modifyDamageTaken",
+			damageClass: "magical",
+			operation: "add",
+			value: -4,
+		},
+		{
 			type: "modifyDamageAffinity",
 			affinity: "resistance",
 			operation: "add",
