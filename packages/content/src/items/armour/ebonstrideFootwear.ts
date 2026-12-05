@@ -17,8 +17,8 @@ export default buildArmour({
 		},
 		{
 			type: "modifyStat",
-			stat: "constitution",
-			value: 4,
+			stat: "initiative",
+			value: 3,
 		},
 		{
 			type: "modifyDamageAffinity",

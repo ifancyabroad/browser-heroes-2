@@ -4,7 +4,7 @@ export default buildWeapon({
 	id: "bloodletter",
 	name: "Bloodletter",
 	description:
-		"Bloodletter is a sinister dagger with a jagged, crimson blade that gleams ominously. Designed for stealthy strikes, it inflicts deep wounds that bleed profusely, weakening foes over time. Favored by assassins, this weapon embodies the art of death and the thirst for blood in battle.",
+		"Bloodletter is a sinister dagger with a jagged, crimson blade that gleams ominously. Designed for stealthy strikes, it opens deep, bleeding wounds, with its deadliest cuts defying even restorative magic. Favored by assassins, this weapon embodies the art of death and the thirst for blood in battle.",
 	icon: "items/weapons/daggers/Dagger_46.png",
 	price: 2600,
 	rarity: "legendary",
@@ -52,6 +52,17 @@ export default buildWeapon({
 							},
 						},
 					],
+				},
+			],
+		},
+		{
+			timing: "onCrit",
+			effects: [
+				{
+					type: "modifyHealing",
+					target: "enemy",
+					multiplier: 0,
+					duration: { unit: "turns", value: 3 },
 				},
 			],
 		},

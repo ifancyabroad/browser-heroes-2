@@ -32,7 +32,7 @@ export default buildWeapon({
 		{
 			type: "modifyStat",
 			stat: "maxHpBonus",
-			value: 25,
+			value: 30,
 		},
 	],
 	attackRiders: [],

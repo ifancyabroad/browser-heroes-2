@@ -14,6 +14,10 @@ export default buildArmour({
 	armourClass: 17,
 	modifiers: [
 		{
+			type: "grantTrait",
+			trait: "stunImmunity",
+		},
+		{
 			type: "modifyStat",
 			stat: "strength",
 			value: 4,
@@ -26,7 +30,7 @@ export default buildArmour({
 		{
 			type: "modifyStat",
 			stat: "maxHpBonus",
-			value: 30,
+			value: 40,
 		},
 	],
 	tags: [],

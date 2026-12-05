@@ -12,6 +12,10 @@ export default buildArmour({
 	slot: "helmet",
 	modifiers: [
 		{
+			type: "grantTrait",
+			trait: "criticalHitImmunity",
+		},
+		{
 			type: "modifyStat",
 			stat: "armourClass",
 			value: 2,

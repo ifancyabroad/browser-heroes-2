@@ -23,7 +23,7 @@ export default buildArmour({
 		{
 			type: "modifyStat",
 			stat: "maxHpBonus",
-			value: 25,
+			value: 30,
 		},
 	],
 	tags: [],

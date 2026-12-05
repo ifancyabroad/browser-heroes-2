@@ -20,7 +20,7 @@ export default buildArmour({
 		{
 			type: "modifyStat",
 			stat: "maxHpBonus",
-			value: 20,
+			value: 30,
 		},
 		{
 			type: "modifyDamageAffinity",
