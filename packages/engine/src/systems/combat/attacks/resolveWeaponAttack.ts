@@ -188,16 +188,18 @@ function resolveWeaponAttackPart(
 		}
 	}
 
-	const featRiderResult = resolveFeatAttackRiders({
-		combat: resolvedCombat,
-		actorSide: input.actorSide,
-		critical: attackRoll.value.critical,
-		rngState,
-	});
+	if (input.hand === "mainHand") {
+		const featRiderResult = resolveFeatAttackRiders({
+			combat: resolvedCombat,
+			actorSide: input.actorSide,
+			critical: attackRoll.value.critical,
+			rngState,
+		});
 
-	resolvedCombat = featRiderResult.value.combat;
-	outcomes.push(...featRiderResult.value.outcomes);
-	rngState = featRiderResult.rngState;
+		resolvedCombat = featRiderResult.value.combat;
+		outcomes.push(...featRiderResult.value.outcomes);
+		rngState = featRiderResult.rngState;
+	}
 
 	return {
 		value: { combat: resolvedCombat, outcomes },

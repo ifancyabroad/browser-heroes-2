@@ -157,9 +157,9 @@ consequences without cancelling later effects in the skill. A saving throw can g
 effects; a successful save prevents them or halves immediate damage, as authored.
 
 Each weapon-attack effect follows the basic attack sequence: primary hand, then off hand if equipped
-and the target survives. Each hand rolls independently and triggers its own weapon and applicable
-feat riders. The off hand receives no attribute damage bonus. Enhancements attached to the skill's
-weapon-attack effect apply only to the primary hand; the off hand remains an ordinary attack.
+and the target survives. Each hand rolls independently and triggers its own weapon riders.
+Feat riders and enhancements attached to the skill's weapon-attack effect apply only to the primary
+hand. The off hand receives no attribute damage bonus and triggers only its own weapon riders.
 Skills with multiple weapon-attack effects repeat this sequence for each effect.
 
 Rider damage temporarily uses normal dice to preserve existing balance; on-critical riders still

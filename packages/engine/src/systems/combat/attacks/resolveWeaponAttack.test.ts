@@ -26,6 +26,92 @@ afterEach(() => {
 
 describe("resolveWeaponAttack", () => {
 	it.each([
+		{ side: "player", timing: "onHit", skill: false, mainHandMisses: false },
+		{ side: "player", timing: "onCrit", skill: false, mainHandMisses: false },
+		{ side: "enemy", timing: "onHit", skill: false, mainHandMisses: false },
+		{ side: "enemy", timing: "onCrit", skill: false, mainHandMisses: false },
+		{ side: "player", timing: "onHit", skill: true, mainHandMisses: false },
+		{ side: "player", timing: "onCrit", skill: true, mainHandMisses: false },
+		{ side: "enemy", timing: "onHit", skill: true, mainHandMisses: false },
+		{ side: "enemy", timing: "onCrit", skill: true, mainHandMisses: false },
+		{ side: "player", timing: "onHit", skill: false, mainHandMisses: true },
+		{ side: "enemy", timing: "onHit", skill: false, mainHandMisses: true },
+		{ side: "player", timing: "onHit", skill: true, mainHandMisses: true },
+		{ side: "enemy", timing: "onHit", skill: true, mainHandMisses: true },
+	] as const)(
+		"restricts $timing feat riders to the main hand for $side with skill=$skill and mainHandMisses=$mainHandMisses",
+		({ side, timing, skill, mainHandMisses }) => {
+			FEATS_BY_ID.berserker.attackRiders = [
+				{
+					timing,
+					effects: [
+						{
+							type: "damage",
+							target: "enemy",
+							damageType: "fire",
+							damageClass: "magical",
+							dice: "1d4",
+						},
+					],
+				},
+			];
+			const combat = createTestCombat();
+			const actor = combat[side];
+			const target = combat[side === "player" ? "enemy" : "player"];
+			target.currentHp = target.maxHp = 10000;
+			actor.featIds = ["berserker"];
+			actor.combatStats.attackRollBonus = 100;
+			actor.basicAttack.attackRiders = [];
+			actor.offHandBasicAttack = structuredClone(actor.basicAttack);
+			actor.activeEffects = [
+				{
+					id: "forced-roll",
+					type: "modifyRoll",
+					sourceCombatantId: actor.id,
+					sourceSide: side,
+					source: {
+						type: "skill",
+						skillId: "acquire_target",
+						sourceName: "Acquire Target",
+						sourceEffectKey: "effect:0",
+					},
+					duration: { unit: "turns", remaining: 2 },
+					roll: "attack",
+					mode: mainHandMisses ? "automaticFailure" : "automaticCritical",
+					...(mainHandMisses ? { remainingCharges: 1 } : {}),
+				},
+			];
+			const result = resolveWeaponAttack({
+				combat,
+				actorSide: side,
+				rngState: { value: 7 },
+				...(skill
+					? {
+							skill: {
+								effect: {
+									type: "weaponAttack" as const,
+									target: "enemy" as const,
+									multiplier: 1,
+									attackRiders: [],
+								},
+								effectIndex: 0,
+								skillId: "shadow_strike" as const,
+								skillName: "Shadow Strike",
+							},
+						}
+					: {}),
+			});
+			const damage = result.value.outcomes.filter((outcome) => outcome.type === "damage");
+			expect(damage.filter((outcome) => outcome.damageType === "fire")).toHaveLength(
+				mainHandMisses ? 0 : 1,
+			);
+			expect(damage.filter((outcome) => outcome.damageType !== "fire")).toHaveLength(
+				mainHandMisses ? 1 : 2,
+			);
+		},
+	);
+
+	it.each([
 		{ side: "player", immune: false },
 		{ side: "player", immune: true },
 		{ side: "enemy", immune: false },
