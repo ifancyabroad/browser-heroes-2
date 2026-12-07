@@ -56,7 +56,6 @@ export function HeroHallOfFameTable(props: {
 								<HeroIdentity
 									name={entry.heroName}
 									classId={entry.classId}
-									level={entry.level}
 									displayName={entry.displayName}
 									nameTone={entry.isCurrentUser ? "primary" : "default"}
 									portraitAdornment={
@@ -127,7 +126,6 @@ export function GhostHallOfFameTable({
 								<HeroIdentity
 									name={entry.name}
 									classId={entry.classId}
-									level={entry.heroLevel}
 									portraitAdornment={
 										entry.status === "banished" ? (
 											<PortraitBadge label="Banished">

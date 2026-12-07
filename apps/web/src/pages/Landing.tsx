@@ -13,7 +13,8 @@ import { DailyChallengeLandingPanel } from "../features/dailyChallenges";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AbandonRunModal } from "../components/AbandonRunModal";
-import { HeroIdentity } from "../components/HeroIdentity";
+import { CLASSES_BY_ID } from "@app/content";
+import { resolveImageUrl } from "../utils/image";
 
 export default function Landing() {
 	const navigate = useNavigate();
@@ -119,10 +120,27 @@ type CurrentRunSectionProps = {
 
 function CurrentRunSection({ run }: CurrentRunSectionProps) {
 	const heroView = selectHeroView(run.state.hero);
+	const heroClass = CLASSES_BY_ID[heroView.classId];
 
 	return (
 		<div className="mx-auto flex w-full max-w-sm items-center justify-between gap-3 border-2 border-border bg-bg-panel px-3 py-2 text-left">
-			<HeroIdentity name={heroView.name} classId={heroView.classId} level={heroView.level} />
+			<div className="flex min-w-0 items-center gap-2">
+				<img
+					src={resolveImageUrl(heroClass.icon)}
+					alt={heroClass.name}
+					width="40"
+					height="40"
+					className="shrink-0 border-2 border-bg-elevated bg-bg-base"
+				/>
+				<div className="grid min-w-0">
+					<span title={heroView.name} className="truncate text-text-bright">
+						{heroView.name}
+					</span>
+					<span className="truncate text-text-muted">
+						Level {heroView.level} {heroClass.name}
+					</span>
+				</div>
+			</div>
 
 			<p className="shrink-0 tabular-nums">
 				<span className="text-text-bright">BATTLE</span>{" "}

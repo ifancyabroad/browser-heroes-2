@@ -79,7 +79,6 @@ function LeaderboardEntryRow(props: {
 					<HeroIdentity
 						name={entry.heroName}
 						classId={entry.classId}
-						level={entry.level}
 						displayName={entry.displayName}
 						nameTone={entry.isCurrentUser ? "primary" : "default"}
 					/>

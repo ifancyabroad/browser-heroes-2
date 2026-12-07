@@ -91,7 +91,6 @@ export function RunHistoryTable({
 								<HeroIdentity
 									name={entry.heroName}
 									classId={entry.classId}
-									level={entry.level}
 									portraitAdornment={
 										entry.mode === "dailyChallenge" ? (
 											<PortraitBadge label="Daily Challenge">
@@ -182,7 +181,6 @@ export function GhostHistoryTable({
 								<HeroIdentity
 									name={entry.name}
 									classId={entry.classId}
-									level={entry.heroLevel}
 									portraitAdornment={
 										entry.status === "banished" ? (
 											<PortraitBadge label="Banished">

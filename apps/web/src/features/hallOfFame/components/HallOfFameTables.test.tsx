@@ -35,7 +35,7 @@ describe("HeroHallOfFameTable", () => {
 		expect(challengeMarker.parentElement).not.toHaveClass("bg-bg-base");
 		expect(screen.getByText("Ocean")).toBeInTheDocument();
 		expect(screen.getByText("Ada")).toHaveClass("text-primary");
-		expect(screen.getByText(/\(Player\)/)).toHaveClass("text-info");
+		expect(screen.getByText("Player")).toHaveClass("text-text-muted");
 		expect(screen.queryByText("YOU")).not.toBeInTheDocument();
 		const row = screen
 			.getByRole("button", { name: "Inspect hero Ada owned by Player" })
@@ -75,7 +75,7 @@ describe("HeroHallOfFameTable", () => {
 
 		expect(screen.getByText("Echo")).toHaveClass("text-primary");
 		expect(screen.queryByText("YOU")).not.toBeInTheDocument();
-		expect(screen.queryByText("(Player)")).not.toBeInTheDocument();
+		expect(screen.queryByText("Player")).not.toBeInTheDocument();
 		expect(screen.getByText("Dawn the Priest")).toBeInTheDocument();
 		const action = screen.getByRole("button", { name: "Inspect hero Echo" });
 		fireEvent.click(action);
