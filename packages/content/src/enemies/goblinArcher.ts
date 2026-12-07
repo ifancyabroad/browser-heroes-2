@@ -20,7 +20,7 @@ export default buildEnemy({
 	combat: {
 		hitDie: "1d6",
 		armourClass: 14,
-		initiative: 11,
+		initiative: 10,
 		damageAffinities: {
 			resistances: [],
 			immunities: [],
