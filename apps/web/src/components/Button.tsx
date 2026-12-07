@@ -2,19 +2,20 @@ import { type AnchorHTMLAttributes, type ButtonHTMLAttributes } from "react";
 import { Link as RouterLink, type LinkProps as RouterLinkProps } from "react-router-dom";
 import clsx from "clsx";
 
-const commandFrameClassName =
+const frameClassName =
 	"inline-flex min-h-9 items-center justify-center border-2 border-border bg-bg-panel";
 
-const commandFocusClassName =
+const focusClassName =
 	"focus-visible:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
-const commandInteractionClassName =
+const interactionClassName =
 	"enabled:cursor-pointer enabled:hover:border-border-bright disabled:cursor-not-allowed disabled:border-border-secondary disabled:text-text-muted";
 
-type CommandVariant = "default" | "primary" | "secondary" | "info" | "success" | "danger";
+type ButtonVariant = "default" | "bright" | "primary" | "secondary" | "info" | "success" | "danger";
 
-const commandVariantClassNames: Record<CommandVariant, string> = {
+const variantClasses: Record<ButtonVariant, string> = {
 	default: "text-text-bright",
+	bright: "text-text-bright",
 	primary: "text-primary",
 	secondary: "text-secondary",
 	info: "text-info",
@@ -23,18 +24,18 @@ const commandVariantClassNames: Record<CommandVariant, string> = {
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-	variant?: CommandVariant;
+	variant?: ButtonVariant;
 };
 
 export function Button({ className, variant = "default", ...props }: ButtonProps) {
 	return (
 		<button
 			className={clsx(
-				commandFrameClassName,
-				commandVariantClassNames[variant],
+				frameClassName,
+				variantClasses[variant],
 				"px-3 py-1",
-				commandInteractionClassName,
-				commandFocusClassName,
+				interactionClassName,
+				focusClassName,
 				className,
 			)}
 			{...props}
@@ -50,11 +51,11 @@ export function IconButton({ className, variant = "default", ...props }: IconBut
 	return (
 		<button
 			className={clsx(
-				commandFrameClassName,
-				commandVariantClassNames[variant],
+				frameClassName,
+				variantClasses[variant],
 				"h-9 w-9",
-				commandInteractionClassName,
-				commandFocusClassName,
+				interactionClassName,
+				focusClassName,
 				className,
 			)}
 			{...props}
@@ -64,19 +65,19 @@ export function IconButton({ className, variant = "default", ...props }: IconBut
 
 type ButtonLinkProps = RouterLinkProps &
 	AnchorHTMLAttributes<HTMLAnchorElement> & {
-		variant?: CommandVariant;
+		variant?: ButtonVariant;
 	};
 
 export function ButtonLink({ className, variant = "default", ...props }: ButtonLinkProps) {
 	return (
 		<RouterLink
 			className={clsx(
-				commandFrameClassName,
+				frameClassName,
 				"px-3 py-1",
 				"cursor-pointer",
-				commandVariantClassNames[variant],
+				variantClasses[variant],
 				"hover:border-border-bright",
-				commandFocusClassName,
+				focusClassName,
 				className,
 			)}
 			{...props}
@@ -92,10 +93,10 @@ export function IconButtonLink({ className, variant = "default", ...props }: Ico
 	return (
 		<RouterLink
 			className={clsx(
-				commandFrameClassName,
-				commandVariantClassNames[variant],
+				frameClassName,
+				variantClasses[variant],
 				"size-9 cursor-pointer hover:border-border-bright",
-				commandFocusClassName,
+				focusClassName,
 				className,
 			)}
 			{...props}

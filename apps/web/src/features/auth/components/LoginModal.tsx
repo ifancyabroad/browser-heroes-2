@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { Button } from "../../../components/Button";
 import { InputField } from "../../../components/FormFields";
+import { Link } from "../../../components/Link";
 import { Modal } from "../../../components/Modal";
 import { useLogin } from "../hooks/useLogin";
 import { useAuthModalStore } from "../stores/authModalStore";
@@ -11,6 +11,7 @@ export function LoginModal() {
 	const [error, setError] = useState<string | null>(null);
 	const open = useAuthModalStore((state) => state.modal === "login");
 	const close = useAuthModalStore((state) => state.close);
+	const openRegister = useAuthModalStore((state) => state.openRegister);
 
 	function handleClose() {
 		login.reset();
@@ -18,9 +19,9 @@ export function LoginModal() {
 		close();
 	}
 
-	function handleSuccess() {
-		login.reset();
-		close();
+	function handleCreateAccount() {
+		handleClose();
+		openRegister();
 	}
 
 	function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -35,7 +36,7 @@ export function LoginModal() {
 				password: String(form.get("password")),
 			},
 			{
-				onSuccess: handleSuccess,
+				onSuccess: handleClose,
 				onError: () => setError("Email or password is incorrect."),
 			},
 		);
@@ -86,11 +87,7 @@ export function LoginModal() {
 					disabled={login.isPending}
 				/>
 
-				<Link
-					className="text-info hover:text-text-bright"
-					to="/forgot-password"
-					onClick={handleClose}
-				>
+				<Link variant="info" to="/forgot-password" onClick={handleClose}>
 					Forgot password?
 				</Link>
 
@@ -99,6 +96,13 @@ export function LoginModal() {
 						{error}
 					</p>
 				)}
+
+				<p>
+					Don’t have an account?{" "}
+					<Link variant="bright" onClick={handleCreateAccount} disabled={login.isPending}>
+						Create account
+					</Link>
+				</p>
 			</form>
 		</Modal>
 	);

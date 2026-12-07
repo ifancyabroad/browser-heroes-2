@@ -8,6 +8,7 @@ import {
 } from "@app/shared";
 import { Button } from "../../../components/Button";
 import { InputField } from "../../../components/FormFields";
+import { Link } from "../../../components/Link";
 import { Modal } from "../../../components/Modal";
 import { useRegisterAccount } from "../hooks/useRegisterAccount";
 import { useAuthModalStore } from "../stores/authModalStore";
@@ -19,11 +20,17 @@ export function RegisterModal() {
 	const [error, setError] = useState<string | null>(null);
 	const open = useAuthModalStore((state) => state.modal === "register");
 	const close = useAuthModalStore((state) => state.close);
+	const openLogin = useAuthModalStore((state) => state.openLogin);
 
 	function handleClose() {
 		registerAccount.reset();
 		setError(null);
 		close();
+	}
+
+	function handleSignIn() {
+		handleClose();
+		openLogin();
 	}
 
 	function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -117,6 +124,17 @@ export function RegisterModal() {
 						{error}
 					</p>
 				)}
+
+				<p>
+					Already have an account?{" "}
+					<Link
+						variant="bright"
+						onClick={handleSignIn}
+						disabled={registerAccount.isPending}
+					>
+						Sign in
+					</Link>
+				</p>
 			</form>
 		</Modal>
 	);

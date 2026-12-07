@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
 
-const variantClasses = {
+type BadgeVariant = "default" | "muted" | "error" | "warning" | "success";
+
+const variantClasses: Record<BadgeVariant, string> = {
 	default: "border-border",
 	muted: "border-border-secondary",
 	error: "border-error",
@@ -11,7 +13,7 @@ const variantClasses = {
 
 type BadgeProps = {
 	label: ReactNode;
-	variant?: keyof typeof variantClasses;
+	variant?: BadgeVariant;
 	textTone?: "default" | "bright";
 	className?: string;
 };
