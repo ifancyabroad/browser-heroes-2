@@ -2,7 +2,6 @@ import { CLASSES_BY_ID, type Class } from "@app/content";
 import { selectHeroView, type HeroView } from "@app/engine";
 import type { RunHeroView } from "@app/shared";
 import classBackground from "../../../assets/images/backgrounds/bg_07.png";
-import { DisplayName } from "../../../components/DisplayName";
 import { resolveImageUrl } from "../../../utils/image";
 import { AbilitiesSection, EquipmentSection } from "./HeroDossierBuild";
 import { AttributesSection, CombatSection, DamageSection, TraitsSection } from "./HeroDossierStats";
@@ -49,11 +48,6 @@ function HeroHeader({
 				<p className="min-w-0 wrap-anywhere text-primary">
 					{hero.name} the {heroClass.name}
 				</p>
-				{view.displayName && (
-					<p className="wrap-anywhere text-text-muted">
-						<DisplayName name={view.displayName} />
-					</p>
-				)}
 				<p
 					className={`wrap-anywhere ${view.run.status === "dead" ? "text-error" : "text-success"}`}
 				>
