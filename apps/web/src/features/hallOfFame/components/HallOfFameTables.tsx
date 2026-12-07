@@ -51,7 +51,7 @@ export function HeroHallOfFameTable(props: {
 						<DataTableCell numeric>{entry.rank}</DataTableCell>
 						<DataTableCell>
 							<DataTableRowAction
-								label={`Inspect hero ${entry.heroName}${entry.displayName ? ` owned by ${entry.displayName}` : ""}`}
+								label={`Inspect hero ${entry.heroName}${entry.displayName ? ` owned by @${entry.displayName}` : ""}`}
 							>
 								<HeroIdentity
 									name={entry.heroName}
@@ -121,7 +121,7 @@ export function GhostHallOfFameTable({
 						<DataTableCell numeric>{entry.rank}</DataTableCell>
 						<DataTableCell>
 							<DataTableRowAction
-								label={`Inspect hero ${entry.name}${entry.displayName ? ` owned by ${entry.displayName}` : ""}`}
+								label={`Inspect hero ${entry.name}${entry.displayName ? ` owned by @${entry.displayName}` : ""}`}
 							>
 								<HeroIdentity
 									name={entry.name}

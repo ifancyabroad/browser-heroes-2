@@ -1,6 +1,7 @@
 import { CLASSES_BY_ID, type ClassId } from "@app/content";
 import type { ReactNode } from "react";
 import { resolveImageUrl } from "../utils/image";
+import { DisplayName } from "./DisplayName";
 
 export function HeroIdentity({
 	name,
@@ -40,8 +41,8 @@ export function HeroIdentity({
 					{name}
 				</span>
 				{displayName && (
-					<span title={displayName} className="truncate text-text-muted">
-						{displayName}
+					<span title={`@${displayName}`} className="truncate text-text-muted">
+						<DisplayName name={displayName} />
 					</span>
 				)}
 			</div>

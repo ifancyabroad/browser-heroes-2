@@ -2,6 +2,7 @@ import { CLASSES_BY_ID, type Class } from "@app/content";
 import { selectHeroView, type HeroView } from "@app/engine";
 import type { RunHeroView } from "@app/shared";
 import classBackground from "../../../assets/images/backgrounds/bg_07.png";
+import { DisplayName } from "../../../components/DisplayName";
 import { resolveImageUrl } from "../../../utils/image";
 import { AbilitiesSection, EquipmentSection } from "./HeroDossierBuild";
 import { AttributesSection, CombatSection, DamageSection, TraitsSection } from "./HeroDossierStats";
@@ -37,6 +38,7 @@ function HeroHeader({
 	heroClass: Class;
 }) {
 	const journey = [
+		{ label: "Level", value: hero.level },
 		{ label: "Kills", value: view.run.kills },
 		{ label: "Day", value: view.run.day },
 	];
@@ -44,13 +46,14 @@ function HeroHeader({
 	return (
 		<header className="grid min-w-0 gap-3 text-center">
 			<div className="grid gap-1">
-				<p className="min-w-0 wrap-anywhere">
-					<span className="text-primary">{hero.name}</span>
-					{view.displayName && <span className="text-info"> ({view.displayName})</span>}
+				<p className="min-w-0 wrap-anywhere text-primary">
+					{hero.name} the {heroClass.name}
 				</p>
-				<p className="text-text-bright">
-					Level {hero.level} {heroClass.name}
-				</p>
+				{view.displayName && (
+					<p className="wrap-anywhere text-text-muted">
+						<DisplayName name={view.displayName} />
+					</p>
+				)}
 				<p
 					className={`wrap-anywhere ${view.run.status === "dead" ? "text-error" : "text-success"}`}
 				>

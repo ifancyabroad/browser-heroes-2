@@ -36,12 +36,13 @@ describe("HeroHallOfFameTable", () => {
 		expect(screen.getByText("Ocean")).toBeInTheDocument();
 		expect(screen.getByText("Ada")).toHaveClass("text-primary");
 		expect(screen.getByText("Player")).toHaveClass("text-text-muted");
+		expect(screen.getByText("Player")).toHaveTextContent("@Player");
 		expect(screen.queryByText("YOU")).not.toBeInTheDocument();
 		const row = screen
-			.getByRole("button", { name: "Inspect hero Ada owned by Player" })
+			.getByRole("button", { name: "Inspect hero Ada owned by @Player" })
 			.closest("tr");
 		expect(row).toHaveClass("bg-bg-panel");
-		fireEvent.click(screen.getByRole("button", { name: "Inspect hero Ada owned by Player" }));
+		fireEvent.click(screen.getByRole("button", { name: "Inspect hero Ada owned by @Player" }));
 		expect(onSelectRun).toHaveBeenCalledWith("run-id");
 	});
 

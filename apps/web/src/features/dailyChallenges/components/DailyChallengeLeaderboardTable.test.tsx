@@ -34,7 +34,7 @@ describe("DailyChallengeLeaderboardTable", () => {
 
 		const rows = screen.getAllByRole("row");
 		const heroButtons = screen.getAllByRole("button", {
-			name: "Inspect hero Pinned Hero owned by Player",
+			name: "Inspect hero Pinned Hero owned by @Player",
 		});
 		const pinnedRow = heroButtons[0]!.closest("tr");
 		const leaderboardRow = heroButtons[1]!.closest("tr");
@@ -59,7 +59,7 @@ describe("DailyChallengeLeaderboardTable", () => {
 		);
 
 		expect(
-			screen.getAllByRole("button", { name: "Inspect hero Pinned Hero owned by Player" }),
+			screen.getAllByRole("button", { name: "Inspect hero Pinned Hero owned by @Player" }),
 		).toHaveLength(2);
 	});
 
@@ -74,7 +74,7 @@ describe("DailyChallengeLeaderboardTable", () => {
 		);
 
 		fireEvent.click(
-			screen.getByRole("button", { name: "Inspect hero Pinned Hero owned by Player" }),
+			screen.getByRole("button", { name: "Inspect hero Pinned Hero owned by @Player" }),
 		);
 		expect(onSelectRun).toHaveBeenCalledWith("current-run");
 	});

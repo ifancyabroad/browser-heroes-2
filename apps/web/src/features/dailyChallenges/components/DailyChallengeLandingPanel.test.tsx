@@ -48,7 +48,8 @@ describe("DailyChallengeLandingPanel", () => {
 		).toBeInTheDocument();
 		expect(screen.getByRole("img", { name: "Current leader" })).toBeVisible();
 		expect(screen.getByText("Aria")).toHaveClass("text-primary");
-		expect(screen.getByText("(Player)")).toBeVisible();
+		expect(screen.getByText("Player")).toBeVisible();
+		expect(screen.getByText("Player")).toHaveTextContent("@Player");
 		expect(screen.queryByText(/ATTEMPTS/)).not.toBeInTheDocument();
 		expect(screen.getByText("31 KILLS")).toBeVisible();
 		expect(screen.getByRole("button", { name: "START DAILY CHALLENGE" })).toBeInTheDocument();

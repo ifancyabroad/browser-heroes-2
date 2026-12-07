@@ -2,6 +2,7 @@ import type { RunView } from "@app/shared";
 import { IconCrown } from "@tabler/icons-react";
 import { ButtonLink } from "../../../components/Button";
 import { Card } from "../../../components/Card";
+import { DisplayName } from "../../../components/DisplayName";
 import { getTodayUtc } from "../../../utils/date";
 import { useDailyChallengeSummary } from "../hooks/useDailyChallengeSummary";
 import { DailyChallengeStartButton } from "./DailyChallengeStartButton";
@@ -47,7 +48,7 @@ export function DailyChallengeLandingPanel({ currentRun }: { currentRun: RunView
 						</span>
 						<span
 							className="min-w-0 truncate"
-							title={`${leader.heroName}${leader.displayName ? ` (${leader.displayName})` : ""}`}
+							title={`${leader.heroName}${leader.displayName ? ` @${leader.displayName}` : ""}`}
 						>
 							<span
 								className={
@@ -57,7 +58,10 @@ export function DailyChallengeLandingPanel({ currentRun }: { currentRun: RunView
 								{leader.heroName}
 							</span>
 							{leader.displayName && (
-								<span className="text-info"> ({leader.displayName})</span>
+								<span className="text-info">
+									{" "}
+									<DisplayName name={leader.displayName} />
+								</span>
 							)}
 						</span>
 						<span aria-hidden="true" className="shrink-0 text-text-muted">

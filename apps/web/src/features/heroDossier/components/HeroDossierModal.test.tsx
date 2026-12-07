@@ -122,9 +122,9 @@ describe("HeroDossierModal", () => {
 
 		render(<HeroDossierModal runId="run-1" onClose={vi.fn()} />);
 
-		expect(screen.getByText("Aria")).toHaveClass("text-primary");
-		expect(screen.getByText(/\(Player\)/)).toHaveClass("text-info");
-		expect(screen.getByText("Level 9 Warrior")).toBeInTheDocument();
+		expect(screen.getByText("Aria the Warrior")).toHaveClass("text-primary");
+		expect(screen.getByText("Player")).toHaveClass("text-text-muted");
+		expect(screen.getByText("Level").parentElement).toHaveTextContent("Level9");
 		expect(screen.getByRole("img", { name: "Warrior class portrait" })).toBeInTheDocument();
 		expect(screen.getByText("Slain by The Nameless One")).toBeInTheDocument();
 		expect(screen.queryByText("Battle")).not.toBeInTheDocument();
