@@ -1,3 +1,4 @@
+import { CONTACT_SUBJECT_MAX_LENGTH, CONTACT_MESSAGE_MAX_LENGTH } from "@app/shared";
 import { Button } from "../components/Button";
 import { Container } from "../components/Container";
 import { InputField, TextareaField } from "../components/FormFields";
@@ -51,7 +52,7 @@ export default function Contact() {
 						label="Subject"
 						name="subject"
 						type="text"
-						maxLength={120}
+						maxLength={CONTACT_SUBJECT_MAX_LENGTH}
 						required
 						disabled={contact.isPending}
 					/>
@@ -59,7 +60,7 @@ export default function Contact() {
 						id="contact-message"
 						label="Message"
 						name="message"
-						maxLength={5000}
+						maxLength={CONTACT_MESSAGE_MAX_LENGTH}
 						required
 						disabled={contact.isPending}
 					/>

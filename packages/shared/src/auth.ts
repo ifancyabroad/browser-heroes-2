@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-export const DISPLAY_NAME_MIN_LENGTH = 2;
-export const DISPLAY_NAME_MAX_LENGTH = 32;
+export const DISPLAY_NAME_MIN_LENGTH = 3;
+export const DISPLAY_NAME_MAX_LENGTH = 16;
+export const DISPLAY_NAME_PATTERN = /^(?=.*[A-Za-z])[A-Za-z0-9_]+$/;
 export const ACCOUNT_PASSWORD_MIN_LENGTH = 10;
 export const ACCOUNT_PASSWORD_MAX_LENGTH = 128;
 
@@ -10,7 +11,15 @@ const passwordSchema = z.string().min(ACCOUNT_PASSWORD_MIN_LENGTH).max(ACCOUNT_P
 const tokenSchema = z.string().min(1);
 
 export const registerBodySchema = z.object({
-	displayName: z.string().trim().min(DISPLAY_NAME_MIN_LENGTH).max(DISPLAY_NAME_MAX_LENGTH),
+	displayName: z
+		.string()
+		.trim()
+		.min(DISPLAY_NAME_MIN_LENGTH)
+		.max(DISPLAY_NAME_MAX_LENGTH)
+		.regex(
+			DISPLAY_NAME_PATTERN,
+			"Use only letters, numbers, and underscores, including at least one letter.",
+		),
 	email: emailSchema,
 	password: passwordSchema,
 });

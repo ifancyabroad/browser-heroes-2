@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
+import { registerBodySchema } from "@app/shared";
 
 const authService = vi.hoisted(() => ({
 	createGuestUser: vi.fn(),
@@ -104,6 +105,43 @@ describe("auth routes", () => {
 			email: "PLAYER@example.com",
 			password: "long-password",
 		});
+	});
+
+	it.each(["ab", "a".repeat(17), "Player One", "12345", "___"])(
+		"rejects invalid registration name %j in the shared request schema",
+		(displayName) => {
+			expect(
+				registerBodySchema.safeParse({
+					displayName,
+					email: "player@example.com",
+					password: "long-password",
+				}).success,
+			).toBe(false);
+		},
+	);
+
+	it("rejects invalid registration names before saving", async () => {
+		await request(buildApp())
+			.post("/api/auth/register")
+			.set("x-test-user-id", "guest-user")
+			.send({
+				displayName: "Player One",
+				email: "player@example.com",
+				password: "long-password",
+			})
+			.expect(400);
+
+		expect(accountService.registerGuest).not.toHaveBeenCalled();
+	});
+
+	it.each(["Ab3", "Ab_1234567890123"])("accepts valid name %j", (displayName) => {
+		expect(
+			registerBodySchema.safeParse({
+				displayName,
+				email: "player@example.com",
+				password: "long-password",
+			}).success,
+		).toBe(true);
 	});
 
 	it("switches directly to the registered account during login", async () => {

@@ -4,12 +4,15 @@ import {
 	ACCOUNT_PASSWORD_MIN_LENGTH,
 	DISPLAY_NAME_MAX_LENGTH,
 	DISPLAY_NAME_MIN_LENGTH,
+	DISPLAY_NAME_PATTERN,
 } from "@app/shared";
 import { Button } from "../../../components/Button";
 import { InputField } from "../../../components/FormFields";
 import { Modal } from "../../../components/Modal";
 import { useRegisterAccount } from "../hooks/useRegisterAccount";
 import { useAuthModalStore } from "../stores/authModalStore";
+
+const DISPLAY_NAME_REQUIREMENTS = `Use ${DISPLAY_NAME_MIN_LENGTH}–${DISPLAY_NAME_MAX_LENGTH} letters, numbers, or underscores, including at least one letter.`;
 
 export function RegisterModal() {
 	const registerAccount = useRegisterAccount();
@@ -78,6 +81,8 @@ export function RegisterModal() {
 					label="Display name"
 					name="displayName"
 					autoComplete="nickname"
+					pattern={DISPLAY_NAME_PATTERN.source}
+					title={DISPLAY_NAME_REQUIREMENTS}
 					minLength={DISPLAY_NAME_MIN_LENGTH}
 					maxLength={DISPLAY_NAME_MAX_LENGTH}
 					required
