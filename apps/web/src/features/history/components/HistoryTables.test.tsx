@@ -30,6 +30,8 @@ describe("GhostHistoryTable", () => {
 				]}
 			/>,
 		);
+		expect(screen.getByRole("columnheader", { name: "ZONE" })).toBeInTheDocument();
+		expect(screen.getByText("3")).toBeInTheDocument();
 		const action = screen.getByRole("button", { name: "Inspect hero Echo" });
 		fireEvent.click(action);
 		expect(onSelectRun).toHaveBeenCalledExactlyOnceWith("source-run-id");

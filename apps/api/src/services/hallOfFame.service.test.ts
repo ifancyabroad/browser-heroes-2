@@ -170,6 +170,7 @@ describe("hallOfFame.service", () => {
 				name: "Shade",
 				classId: "rogue",
 				heroLevel: 6,
+				encounterLevel: 12,
 				createdAt: new Date("2026-08-23T12:00:00.000Z"),
 				status: "banished",
 				banishedBy: {
@@ -197,6 +198,7 @@ describe("hallOfFame.service", () => {
 			displayName: "Player",
 			classId: "rogue",
 			heroLevel: 6,
+			encounterLevel: 12,
 			kills: 3,
 			status: "banished",
 			banishedBy: {

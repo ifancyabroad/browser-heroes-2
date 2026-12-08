@@ -33,7 +33,8 @@ describe("HeroHallOfFameTable", () => {
 		const challengeMarker = screen.getByLabelText("Daily Challenge");
 		expect(challengeMarker.parentElement).toHaveClass("absolute");
 		expect(challengeMarker.parentElement).not.toHaveClass("bg-bg-base");
-		expect(screen.getByText("Ocean")).toBeInTheDocument();
+		expect(screen.queryByText("Ocean")).not.toBeInTheDocument();
+		expect(screen.getAllByRole("row")[1].children[3]).toHaveTextContent(/^4$/);
 		expect(screen.getByText("Ada")).toHaveClass("text-primary");
 		expect(screen.getByText("Player")).toHaveClass("text-text-muted");
 		expect(screen.getByText("Player")).toHaveTextContent("@Player");
@@ -60,6 +61,7 @@ describe("HeroHallOfFameTable", () => {
 						displayName: null,
 						classId: "mage",
 						heroLevel: 6,
+						encounterLevel: 12,
 						kills: 4,
 						status: "banished",
 						banishedBy: {
@@ -74,6 +76,8 @@ describe("HeroHallOfFameTable", () => {
 			/>,
 		);
 
+		expect(screen.getByRole("columnheader", { name: "ZONE" })).toBeInTheDocument();
+		expect(screen.getByText("12")).toBeInTheDocument();
 		expect(screen.getByText("Echo")).toHaveClass("text-primary");
 		expect(screen.queryByText("YOU")).not.toBeInTheDocument();
 		expect(screen.queryByText("Player")).not.toBeInTheDocument();

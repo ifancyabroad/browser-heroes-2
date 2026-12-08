@@ -14,7 +14,6 @@ import { GameNavigation } from "../../../components/GameNavigation";
 import { GameLayout } from "../../../components/GameLayout";
 import { GameMainPanel, GamePanelContainer } from "../../../components/GameMainPanel";
 import { HeroSummary } from "../../hero";
-import { formatTitle } from "../../../presentation/effects";
 import { getEngineErrorMessage, useApplyRunAction } from "../../runs";
 import { useErrorModalStore } from "../../../stores/errorModalStore";
 import { TownHub } from "./TownHub";
@@ -170,13 +169,17 @@ export function TownView({ run }: TownViewProps) {
 							<div className="contents md:sticky md:top-0 md:grid md:gap-3">
 								<div className="grid gap-4">
 									<HeroSummary run={run} />
-									<dl className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Run">
+									<dl
+										className="flex min-w-0 gap-2 whitespace-nowrap"
+										aria-label="Run"
+									>
 										{[
-											{ label: "Zone", value: formatTitle(run.state.zone) },
+											{ label: "Level", value: run.state.hero.level },
+											{ label: "Zone", value: townView.zoneNumber },
 											{ label: "Battle", value: run.state.battleNumber },
 											{ label: "Day", value: run.state.day },
 										].map(({ label, value }) => (
-											<div key={label} className="flex gap-2">
+											<div key={label} className="flex shrink-0 gap-2">
 												<dt className="text-text-label">{label}</dt>
 												<dd className="text-text-bright">{value}</dd>
 											</div>

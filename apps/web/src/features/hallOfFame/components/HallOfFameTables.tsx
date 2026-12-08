@@ -12,7 +12,6 @@ import {
 } from "../../../components/DataTable";
 import { HeroIdentity } from "../../../components/HeroIdentity";
 import { PortraitBadge } from "../../../components/PortraitBadge";
-import { formatTitle } from "../../../presentation/effects";
 import { formatDisplayDate } from "../../../utils/date";
 
 export function HeroHallOfFameTable(props: {
@@ -26,7 +25,7 @@ export function HeroHallOfFameTable(props: {
 				<col />
 				<col className="w-16 sm:w-24" />
 				<col className="hidden sm:table-column sm:w-24" />
-				<col className="hidden sm:table-column sm:w-36" />
+				<col className="hidden sm:table-column sm:w-24" />
 				<col className="hidden sm:table-column sm:w-40" />
 				<col className="hidden sm:table-column sm:w-48" />
 			</colgroup>
@@ -35,9 +34,11 @@ export function HeroHallOfFameTable(props: {
 				<DataTableHeading>HERO</DataTableHeading>
 				<DataTableHeading numeric>KILLS</DataTableHeading>
 				<DataTableHeading numeric hideOnMobile>
+					ZONE
+				</DataTableHeading>
+				<DataTableHeading numeric hideOnMobile>
 					DAY
 				</DataTableHeading>
-				<DataTableHeading hideOnMobile>ZONE</DataTableHeading>
 				<DataTableHeading hideOnMobile>SLAIN BY</DataTableHeading>
 				<DataTableHeading hideOnMobile>COMPLETED</DataTableHeading>
 			</DataTableHeader>
@@ -70,9 +71,11 @@ export function HeroHallOfFameTable(props: {
 						</DataTableCell>
 						<DataTableCell numeric>{entry.kills}</DataTableCell>
 						<DataTableCell numeric hideOnMobile>
+							{entry.zoneNumber}
+						</DataTableCell>
+						<DataTableCell numeric hideOnMobile>
 							{entry.day}
 						</DataTableCell>
-						<DataTableCell hideOnMobile>{formatTitle(entry.zone)}</DataTableCell>
 						<DataTableCell hideOnMobile>
 							<span className="block whitespace-normal break-words leading-5">
 								{entry.slainBy?.name ?? "—"}
@@ -96,11 +99,12 @@ export function GhostHallOfFameTable({
 	onSelectRun: (runId: string) => void;
 }) {
 	return (
-		<DataTable tableClassName="sm:min-w-184">
+		<DataTable tableClassName="sm:min-w-208">
 			<colgroup>
 				<col className="w-12 sm:w-16" />
 				<col />
 				<col className="w-16 sm:w-24" />
+				<col className="hidden sm:table-column sm:w-24" />
 				<col className="hidden sm:table-column sm:w-28" />
 				<col className="hidden sm:table-column sm:w-48" />
 			</colgroup>
@@ -108,6 +112,9 @@ export function GhostHallOfFameTable({
 				<DataTableHeading numeric>RANK</DataTableHeading>
 				<DataTableHeading>GHOST</DataTableHeading>
 				<DataTableHeading numeric>KILLS</DataTableHeading>
+				<DataTableHeading numeric hideOnMobile>
+					ZONE
+				</DataTableHeading>
 				<DataTableHeading hideOnMobile>STATUS</DataTableHeading>
 				<DataTableHeading hideOnMobile>BANISHED BY</DataTableHeading>
 			</DataTableHeader>
@@ -139,6 +146,9 @@ export function GhostHallOfFameTable({
 							</DataTableRowAction>
 						</DataTableCell>
 						<DataTableCell numeric>{entry.kills}</DataTableCell>
+						<DataTableCell numeric hideOnMobile>
+							{entry.encounterLevel}
+						</DataTableCell>
 						<DataTableCell hideOnMobile>{entry.status.toUpperCase()}</DataTableCell>
 						<DataTableCell hideOnMobile>
 							{entry.banishedBy ? (

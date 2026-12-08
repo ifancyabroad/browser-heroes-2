@@ -44,6 +44,7 @@ export interface GhostHallOfFameEntryView {
 	displayName: string | null;
 	classId: ClassId;
 	heroLevel: number;
+	encounterLevel: number;
 	kills: number;
 	status: "active" | "banished";
 	banishedBy: GhostBanisherView | null;

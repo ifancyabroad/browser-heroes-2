@@ -8,7 +8,6 @@ import {
 	DataTableRowAction,
 } from "../../../components/DataTable";
 import { HeroIdentity } from "../../../components/HeroIdentity";
-import { formatTitle } from "../../../presentation/effects";
 import { formatDisplayDate } from "../../../utils/date";
 
 export function DailyChallengeLeaderboardTable(props: {
@@ -23,7 +22,7 @@ export function DailyChallengeLeaderboardTable(props: {
 				<col />
 				<col className="w-16 sm:w-24" />
 				<col className="hidden sm:table-column sm:w-24" />
-				<col className="hidden sm:table-column sm:w-36" />
+				<col className="hidden sm:table-column sm:w-24" />
 				<col className="hidden sm:table-column sm:w-40" />
 				<col className="hidden sm:table-column sm:w-48" />
 			</colgroup>
@@ -32,9 +31,11 @@ export function DailyChallengeLeaderboardTable(props: {
 				<DataTableHeading>HERO</DataTableHeading>
 				<DataTableHeading numeric>KILLS</DataTableHeading>
 				<DataTableHeading numeric hideOnMobile>
+					ZONE
+				</DataTableHeading>
+				<DataTableHeading numeric hideOnMobile>
 					DAY
 				</DataTableHeading>
-				<DataTableHeading hideOnMobile>ZONE</DataTableHeading>
 				<DataTableHeading hideOnMobile>SLAIN BY</DataTableHeading>
 				<DataTableHeading hideOnMobile>COMPLETED</DataTableHeading>
 			</DataTableHeader>
@@ -86,9 +87,11 @@ function LeaderboardEntryRow(props: {
 			</DataTableCell>
 			<DataTableCell numeric>{entry.kills}</DataTableCell>
 			<DataTableCell numeric hideOnMobile>
+				{entry.zoneNumber}
+			</DataTableCell>
+			<DataTableCell numeric hideOnMobile>
 				{entry.day}
 			</DataTableCell>
-			<DataTableCell hideOnMobile>{formatTitle(entry.zone)}</DataTableCell>
 			<DataTableCell hideOnMobile>
 				<span className="block whitespace-normal break-words leading-5">
 					{entry.slainBy?.name ?? "—"}

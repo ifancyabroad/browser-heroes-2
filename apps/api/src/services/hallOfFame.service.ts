@@ -152,6 +152,7 @@ export async function getGhostHallOfFame(params: {
 			displayName: displayNames.get(String(ghost.userId)) ?? null,
 			classId: ghost.classId,
 			heroLevel: ghost.heroLevel,
+			encounterLevel: ghost.encounterLevel,
 			kills,
 			status: ghost.status,
 			banishedBy: ghost.banishedBy

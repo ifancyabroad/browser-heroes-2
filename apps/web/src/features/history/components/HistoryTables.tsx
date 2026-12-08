@@ -18,7 +18,6 @@ import {
 } from "../../../components/DataTable";
 import { HeroIdentity } from "../../../components/HeroIdentity";
 import { PortraitBadge } from "../../../components/PortraitBadge";
-import { formatTitle } from "../../../presentation/effects";
 import { formatDisplayDate } from "../../../utils/date";
 
 type SortProps<TSort extends string> = {
@@ -43,7 +42,7 @@ export function RunHistoryTable({
 				<col />
 				<col className="w-24" />
 				<col className="hidden sm:table-column sm:w-24" />
-				<col className="hidden sm:table-column sm:w-36" />
+				<col className="hidden sm:table-column sm:w-24" />
 				<col className="hidden sm:table-column sm:w-28" />
 				<col className="hidden sm:table-column sm:w-48" />
 			</colgroup>
@@ -63,6 +62,9 @@ export function RunHistoryTable({
 					onSort={onSort}
 					numeric
 				/>
+				<DataTableHeading numeric hideOnMobile>
+					ZONE
+				</DataTableHeading>
 				<SortableDataTableHeading
 					label="DAY"
 					sortKey="day"
@@ -72,7 +74,6 @@ export function RunHistoryTable({
 					numeric
 					hideOnMobile
 				/>
-				<DataTableHeading hideOnMobile>ZONE</DataTableHeading>
 				<DataTableHeading hideOnMobile>STATUS</DataTableHeading>
 				<SortableDataTableHeading
 					label="COMPLETED"
@@ -103,9 +104,11 @@ export function RunHistoryTable({
 						</DataTableCell>
 						<DataTableCell numeric>{entry.kills}</DataTableCell>
 						<DataTableCell numeric hideOnMobile>
+							{entry.zoneNumber}
+						</DataTableCell>
+						<DataTableCell numeric hideOnMobile>
 							{entry.day}
 						</DataTableCell>
-						<DataTableCell hideOnMobile>{formatTitle(entry.zone)}</DataTableCell>
 						<DataTableCell hideOnMobile>{entry.status.toUpperCase()}</DataTableCell>
 						<DataTableCell hideOnMobile>
 							{formatDisplayDate(entry.completedAt)}
@@ -128,10 +131,11 @@ export function GhostHistoryTable({
 	onSelectRun: (runId: string) => void;
 } & SortProps<GetGhostHistoryQuery["sort"]>) {
 	return (
-		<DataTable tableClassName="sm:min-w-220">
+		<DataTable tableClassName="sm:min-w-244">
 			<colgroup>
 				<col />
 				<col className="w-24" />
+				<col className="hidden sm:table-column sm:w-24" />
 				<col className="hidden sm:table-column sm:w-28" />
 				<col className="hidden sm:table-column sm:w-48" />
 				<col className="hidden sm:table-column sm:w-48" />
@@ -152,6 +156,9 @@ export function GhostHistoryTable({
 					onSort={onSort}
 					numeric
 				/>
+				<DataTableHeading numeric hideOnMobile>
+					ZONE
+				</DataTableHeading>
 				<SortableDataTableHeading
 					label="STATUS"
 					sortKey="status"
@@ -192,6 +199,9 @@ export function GhostHistoryTable({
 							</DataTableRowAction>
 						</DataTableCell>
 						<DataTableCell numeric>{entry.kills}</DataTableCell>
+						<DataTableCell numeric hideOnMobile>
+							{entry.encounterLevel}
+						</DataTableCell>
 						<DataTableCell hideOnMobile>{entry.status.toUpperCase()}</DataTableCell>
 						<DataTableCell hideOnMobile>
 							{entry.banishedBy ? (
