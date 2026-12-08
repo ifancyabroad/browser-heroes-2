@@ -38,7 +38,7 @@ export default buildEnemy({
 				attribute: "dexterity",
 			},
 		},
-		skillIds: ["acrobatic_strike", "cripple"],
+		skillIds: ["acid_shot", "cripple"],
 		featIds: [],
 		tactic: "default",
 	},

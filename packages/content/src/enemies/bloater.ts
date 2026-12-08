@@ -38,7 +38,7 @@ export default buildEnemy({
 				attribute: "strength",
 			},
 		},
-		skillIds: ["heavy_strike"],
+		skillIds: [],
 		featIds: [],
 		tactic: "default",
 	},

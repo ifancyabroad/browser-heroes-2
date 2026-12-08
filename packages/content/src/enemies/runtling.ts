@@ -52,7 +52,7 @@ export default buildEnemy({
 				},
 			],
 		},
-		skillIds: ["charge"],
+		skillIds: ["ram"],
 		featIds: [],
 		tactic: "default",
 	},
