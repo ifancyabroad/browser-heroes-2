@@ -14,15 +14,16 @@ export default buildWeapon({
 	attackRange: "melee",
 	damage: {
 		dice: "1d4+4",
-		type: "piercing",
+		type: "slashing",
 		damageClass: "physical",
 		attribute: "dexterity",
 	},
 	modifiers: [
 		{
-			type: "modifyStat",
-			stat: "criticalDiceMultiplierBonus",
-			value: 3,
+			type: "modifyDamage",
+			damageType: "slashing",
+			operation: "add",
+			value: 2,
 		},
 	],
 	attackRiders: [
@@ -34,7 +35,21 @@ export default buildWeapon({
 					target: "enemy",
 					damageType: "slashing",
 					damageClass: "physical",
-					dice: "3d6",
+					dice: "1d4",
+				},
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "slashing",
+					damageClass: "physical",
+					dice: "1d4",
+				},
+				{
+					type: "damage",
+					target: "enemy",
+					damageType: "slashing",
+					damageClass: "physical",
+					dice: "1d4",
 				},
 			],
 		},
