@@ -38,7 +38,7 @@ export default buildEnemy({
 				attribute: "wisdom",
 			},
 		},
-		skillIds: ["inflict_wounds", "curse", "cure_minor_wounds"],
+		skillIds: ["voodoo_hex", "curse", "cure_minor_wounds"],
 		featIds: [],
 		tactic: "caster",
 	},

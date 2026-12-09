@@ -38,7 +38,7 @@ export default buildEnemy({
 				attribute: "dexterity",
 			},
 		},
-		skillIds: ["poison_jab", "kick"],
+		skillIds: ["poison_jab", "smoke_bomb"],
 		featIds: [],
 		tactic: "default",
 	},
