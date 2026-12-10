@@ -37,8 +37,23 @@ export default buildEnemy({
 				damageClass: "physical",
 				attribute: "strength",
 			},
+			attackRiders: [
+				{
+					timing: "onHit",
+					effects: [
+						{
+							type: "damage",
+							target: "enemy",
+							damageType: "fire",
+							damageClass: "other",
+							attackRange: "ranged",
+							dice: "1d6",
+						},
+					],
+				},
+			],
 		},
-		skillIds: ["bomb_barrage", "acid_bomb", "multi_shot"],
+		skillIds: ["bomb_barrage", "acid_bomb", "precision_shot", "take_cover"],
 		featIds: [],
 		tactic: "default",
 	},

@@ -3,98 +3,31 @@ import { buildSkill } from "../builders/buildSkill";
 export default buildSkill({
 	id: "bomb_barrage",
 	name: "Bomb Barrage",
-	description:
-		"Deal crushing damage to the enemy four times. Each bomb allows a Dexterity saving throw for half damage.",
+	description: "Make three weapon shots with reduced damage.",
 	icon: "skills/unique/bomb_barrage.png",
 	pool: "unique",
-	kind: "technique",
+	kind: "weaponAttack",
 	category: "damage",
 	rarity: "rare",
 	maxUses: 3,
 	effects: [
 		{
-			type: "savingThrow",
+			type: "weaponAttack",
 			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
-				{
-					effect: {
-						type: "damage",
-						target: "enemy",
-						damageType: "crushing",
-						damageClass: "physical",
-						attackRange: "ranged",
-						dice: "2d6",
-					},
-					onSuccess: "halfDamage",
-				},
-			],
+			multiplier: 0.75,
+			attackRiders: [],
 		},
 		{
-			type: "savingThrow",
+			type: "weaponAttack",
 			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
-				{
-					effect: {
-						type: "damage",
-						target: "enemy",
-						damageType: "crushing",
-						damageClass: "physical",
-						attackRange: "ranged",
-						dice: "2d6",
-					},
-					onSuccess: "halfDamage",
-				},
-			],
+			multiplier: 0.75,
+			attackRiders: [],
 		},
 		{
-			type: "savingThrow",
+			type: "weaponAttack",
 			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
-				{
-					effect: {
-						type: "damage",
-						target: "enemy",
-						damageType: "crushing",
-						damageClass: "physical",
-						attackRange: "ranged",
-						dice: "2d6",
-					},
-					onSuccess: "halfDamage",
-				},
-			],
-		},
-		{
-			type: "savingThrow",
-			target: "enemy",
-			check: {
-				attribute: "dexterity",
-				dc: { attribute: "dexterity" },
-			},
-			effects: [
-				{
-					effect: {
-						type: "damage",
-						target: "enemy",
-						damageType: "crushing",
-						damageClass: "physical",
-						attackRange: "ranged",
-						dice: "2d6",
-					},
-					onSuccess: "halfDamage",
-				},
-			],
+			multiplier: 0.75,
+			attackRiders: [],
 		},
 	],
 	tags: [],
