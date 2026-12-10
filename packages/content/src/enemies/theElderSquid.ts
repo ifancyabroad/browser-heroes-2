@@ -38,7 +38,7 @@ export default buildEnemy({
 				attribute: "strength",
 			},
 		},
-		skillIds: ["drain_energy", "tentacle_wrap", "psionic_blast", "drain_life"],
+		skillIds: ["cursed_ink", "tentacle_wrap", "psychic_assault", "devour_mind"],
 		featIds: [],
 		tactic: "caster",
 	},
