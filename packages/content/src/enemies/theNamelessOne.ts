@@ -47,7 +47,7 @@ export default buildEnemy({
 				attribute: "strength",
 			},
 		},
-		skillIds: ["tentacle_wrap", "multi_strike", "horrifying_visage", "tentacle_crush"],
+		skillIds: ["unnatural_growth", "multi_strike", "horrifying_visage", "tentacle_crush"],
 		featIds: [],
 		tactic: "default",
 	},

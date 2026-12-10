@@ -237,24 +237,25 @@ import ski_toxicSpit_228 from '../skills/toxicSpit';
 import ski_tripWire_229 from '../skills/tripWire';
 import ski_twilightTrance_230 from '../skills/twilightTrance';
 import ski_unholyStrike_231 from '../skills/unholyStrike';
-import ski_unwaveringLies_232 from '../skills/unwaveringLies';
-import ski_uppercut_233 from '../skills/uppercut';
-import ski_venomBolt_234 from '../skills/venomBolt';
-import ski_voodooHex_235 from '../skills/voodooHex';
-import ski_wail_236 from '../skills/wail';
-import ski_web_237 from '../skills/web';
-import ski_whelm_238 from '../skills/whelm';
-import ski_whirlwindStrike_239 from '../skills/whirlwindStrike';
-import ski_wIllOfTheDeceiver_240 from '../skills/wIllOfTheDeceiver';
-import ski_windStrike_241 from '../skills/windStrike';
-import ski_yagamonsRevenge_242 from '../skills/yagamonsRevenge';
+import ski_unnaturalGrowth_232 from '../skills/unnaturalGrowth';
+import ski_unwaveringLies_233 from '../skills/unwaveringLies';
+import ski_uppercut_234 from '../skills/uppercut';
+import ski_venomBolt_235 from '../skills/venomBolt';
+import ski_voodooHex_236 from '../skills/voodooHex';
+import ski_wail_237 from '../skills/wail';
+import ski_web_238 from '../skills/web';
+import ski_whelm_239 from '../skills/whelm';
+import ski_whirlwindStrike_240 from '../skills/whirlwindStrike';
+import ski_wIllOfTheDeceiver_241 from '../skills/wIllOfTheDeceiver';
+import ski_windStrike_242 from '../skills/windStrike';
+import ski_yagamonsRevenge_243 from '../skills/yagamonsRevenge';
 
 export { skillIdSchema, skillIds };
 export type { SkillId } from './skillIds';
 
 export type Skill = WithGeneratedId<SkillDefinition, SkillId>;
 
-const rawSkills = [ski_acidBomb_0, ski_acidBurn_1, ski_acidCoating_2, ski_acidRain_3, ski_acidShot_4, ski_acidSpray_5, ski_acidStrike_6, ski_acidTrap_7, ski_acquireTarget_8, ski_acrobaticStrike_9, ski_adventurersGrace_10, ski_arcaneShield_11, ski_armour_12, ski_armourBreak_13, ski_backstab_14, ski_battleCry_15, ski_bearForm_16, ski_berserk_17, ski_binkusDeathray_18, ski_bless_19, ski_blessingOfTheOldGods_20, ski_blind_21, ski_bloodRitual_22, ski_bombBarrage_23, ski_boonOfTheDawnflame_24, ski_breathOfTheDawnflame_25, ski_burningRampage_26, ski_burningShot_27, ski_callLightning_28, ski_callToTheVoid_29, ski_callUponRitChi_30, ski_chainLightning_31, ski_channelTheVoid_32, ski_charge_33, ski_chillTouch_34, ski_chosenByTheNameless_35, ski_cleave_36, ski_cloakOfShadows_37, ski_combust_38, ski_condemn_39, ski_coneOfCold_40, ski_constrict_41, ski_consume_42, ski_consumeFlesh_43, ski_contagion_44, ski_corruptedArm_45, ski_corruptingTouch_46, ski_corruption_47, ski_crabHammer_48, ski_creepingDarkness_49, ski_cripple_50, ski_cruelDeception_51, ski_crushingBlow_52, ski_crushingFist_53, ski_cureCriticalWounds_54, ski_cureMajorWounds_55, ski_cureMinorWounds_56, ski_curse_57, ski_cursedInk_58, ski_cursingBolt_59, ski_cyclone_60, ski_daBomb_61, ski_dancingDefense_62, ski_dawnStrike_63, ski_deadlyThrow_64, ski_deafeningRoar_65, ski_deafeningScreech_66, ski_deathlyHowl_67, ski_deepFreeze_68, ski_demonicPact_69, ski_detectBlood_70, ski_devourMind_71, ski_devourSoul_72, ski_diseaseShot_73, ski_divineInspiration_74, ski_divineProtection_75, ski_divineStrength_76, ski_doomSong_77, ski_doubleStrike_78, ski_dragDownUnder_79, ski_dragonBreath_80, ski_dragonFocus_81, ski_drainEnergy_82, ski_drainLife_84, ski_drainingKiss_83, ski_dropFromAbove_85, ski_duelingStance_86, ski_earthquake_87, ski_elementalShield_88, ski_embraceElements_89, ski_embraceShadows_90, ski_engulf_91, ski_enhancePoison_92, ski_evasion_93, ski_execute_94, ski_explosiveShot_95, ski_exposeWeakness_96, ski_eyeRay_97, ski_faceHug_98, ski_fingerOfDeath_99, ski_fireBreath_101, ski_fireStrike_102, ski_fireball_100, ski_flameArrow_103, ski_flameSlam_104, ski_flameSpit_105, ski_flamestrike_106, ski_flashFreeze_107, ski_flurry_108, ski_focusEnergy_109, ski_foulShot_110, ski_fracture_111, ski_frenzy_112, ski_frostArrow_113, ski_frostBreath_114, ski_frostShot_115, ski_frostTrap_116, ski_globeOfInvulnerability_117, ski_goForTheEyes_118, ski_growth_119, ski_harvestBones_120, ski_headShot_121, ski_heavyStrike_122, ski_holyBolt_123, ski_holyStrike_124, ski_horrifyingVisage_125, ski_huntersMark_126, ski_iceBlast_127, ski_impale_128, ski_inferno_129, ski_inflictWounds_130, ski_insectPlague_131, ski_intimidatingShout_132, ski_intoTheGrinder_133, ski_ironSkin_134, ski_kick_135, ski_knockDown_136, ski_lastStand_137, ski_leapAttack_138, ski_lightOfElandria_140, ski_lightningBolt_139, ski_lure_141, ski_magicMissiles_142, ski_maim_143, ski_makeItRain_144, ski_manaBurst_145, ski_manaShield_146, ski_markedForDeath_147, ski_meatShield_148, ski_mightyBlow_149, ski_mindDuel_150, ski_mindLance_151, ski_minotaurCharge_152, ski_moltenOverdrive_153, ski_multiShot_154, ski_multiStrike_155, ski_naturesBlessing_156, ski_necroBreath_157, ski_nightmares_158, ski_obliterate_159, ski_ogmunstasBoon_160, ski_onTheHook_161, ski_overcharge_162, ski_overclock_163, ski_overpower_164, ski_petrifyingGaze_165, ski_piercingMagic_166, ski_poisonBomb_167, ski_poisonClaw_168, ski_poisonCloud_169, ski_poisonJab_170, ski_poisonShot_171, ski_poisonStrike_172, ski_powerWordAegis_174, ski_powerWordConfusion_175, ski_powerWordDecay_176, ski_powerWordFortitude_177, ski_powerWordPain_178, ski_powerWordShield_179, ski_powerWordStun_180, ski_powerfulBlow_173, ski_prayer_181, ski_precisionShot_182, ski_psionicBlast_183, ski_psychicAssault_184, ski_quickFingers_185, ski_rage_186, ski_rallyingCry_187, ski_ram_188, ski_ravage_189, ski_reassemble_190, ski_rebirth_191, ski_recklessAssault_192, ski_reconstruct_193, ski_reform_194, ski_regeneration_195, ski_regrowHeadsI_196, ski_regrowHeadsII_197, ski_regrowHeadsIII_198, ski_rend_199, ski_renew_200, ski_repair_201, ski_reposition_202, ski_shadowBolt_203, ski_shadowStrike_205, ski_shadowmeld_204, ski_sharkBite_206, ski_shieldBash_207, ski_shieldOfTheArchmage_208, ski_shieldWall_209, ski_shockingGrasp_210, ski_skullBash_211, ski_smokeBomb_212, ski_spiritualGuidance_213, ski_spook_214, ski_standGround_215, ski_stokeTheFlames_216, ski_summonStorm_217, ski_sunbeam_218, ski_sunburst_219, ski_swampMagic_220, ski_tailSwipe_221, ski_takeAim_222, ski_taunt_223, ski_tenderise_224, ski_tentacleCrush_225, ski_tentacleWrap_226, ski_thouHastBestedMe_227, ski_toxicSpit_228, ski_tripWire_229, ski_twilightTrance_230, ski_unholyStrike_231, ski_unwaveringLies_232, ski_uppercut_233, ski_venomBolt_234, ski_voodooHex_235, ski_wail_236, ski_web_237, ski_whelm_238, ski_whirlwindStrike_239, ski_wIllOfTheDeceiver_240, ski_windStrike_241, ski_yagamonsRevenge_242] satisfies readonly SkillDefinition[];
+const rawSkills = [ski_acidBomb_0, ski_acidBurn_1, ski_acidCoating_2, ski_acidRain_3, ski_acidShot_4, ski_acidSpray_5, ski_acidStrike_6, ski_acidTrap_7, ski_acquireTarget_8, ski_acrobaticStrike_9, ski_adventurersGrace_10, ski_arcaneShield_11, ski_armour_12, ski_armourBreak_13, ski_backstab_14, ski_battleCry_15, ski_bearForm_16, ski_berserk_17, ski_binkusDeathray_18, ski_bless_19, ski_blessingOfTheOldGods_20, ski_blind_21, ski_bloodRitual_22, ski_bombBarrage_23, ski_boonOfTheDawnflame_24, ski_breathOfTheDawnflame_25, ski_burningRampage_26, ski_burningShot_27, ski_callLightning_28, ski_callToTheVoid_29, ski_callUponRitChi_30, ski_chainLightning_31, ski_channelTheVoid_32, ski_charge_33, ski_chillTouch_34, ski_chosenByTheNameless_35, ski_cleave_36, ski_cloakOfShadows_37, ski_combust_38, ski_condemn_39, ski_coneOfCold_40, ski_constrict_41, ski_consume_42, ski_consumeFlesh_43, ski_contagion_44, ski_corruptedArm_45, ski_corruptingTouch_46, ski_corruption_47, ski_crabHammer_48, ski_creepingDarkness_49, ski_cripple_50, ski_cruelDeception_51, ski_crushingBlow_52, ski_crushingFist_53, ski_cureCriticalWounds_54, ski_cureMajorWounds_55, ski_cureMinorWounds_56, ski_curse_57, ski_cursedInk_58, ski_cursingBolt_59, ski_cyclone_60, ski_daBomb_61, ski_dancingDefense_62, ski_dawnStrike_63, ski_deadlyThrow_64, ski_deafeningRoar_65, ski_deafeningScreech_66, ski_deathlyHowl_67, ski_deepFreeze_68, ski_demonicPact_69, ski_detectBlood_70, ski_devourMind_71, ski_devourSoul_72, ski_diseaseShot_73, ski_divineInspiration_74, ski_divineProtection_75, ski_divineStrength_76, ski_doomSong_77, ski_doubleStrike_78, ski_dragDownUnder_79, ski_dragonBreath_80, ski_dragonFocus_81, ski_drainEnergy_82, ski_drainLife_84, ski_drainingKiss_83, ski_dropFromAbove_85, ski_duelingStance_86, ski_earthquake_87, ski_elementalShield_88, ski_embraceElements_89, ski_embraceShadows_90, ski_engulf_91, ski_enhancePoison_92, ski_evasion_93, ski_execute_94, ski_explosiveShot_95, ski_exposeWeakness_96, ski_eyeRay_97, ski_faceHug_98, ski_fingerOfDeath_99, ski_fireBreath_101, ski_fireStrike_102, ski_fireball_100, ski_flameArrow_103, ski_flameSlam_104, ski_flameSpit_105, ski_flamestrike_106, ski_flashFreeze_107, ski_flurry_108, ski_focusEnergy_109, ski_foulShot_110, ski_fracture_111, ski_frenzy_112, ski_frostArrow_113, ski_frostBreath_114, ski_frostShot_115, ski_frostTrap_116, ski_globeOfInvulnerability_117, ski_goForTheEyes_118, ski_growth_119, ski_harvestBones_120, ski_headShot_121, ski_heavyStrike_122, ski_holyBolt_123, ski_holyStrike_124, ski_horrifyingVisage_125, ski_huntersMark_126, ski_iceBlast_127, ski_impale_128, ski_inferno_129, ski_inflictWounds_130, ski_insectPlague_131, ski_intimidatingShout_132, ski_intoTheGrinder_133, ski_ironSkin_134, ski_kick_135, ski_knockDown_136, ski_lastStand_137, ski_leapAttack_138, ski_lightOfElandria_140, ski_lightningBolt_139, ski_lure_141, ski_magicMissiles_142, ski_maim_143, ski_makeItRain_144, ski_manaBurst_145, ski_manaShield_146, ski_markedForDeath_147, ski_meatShield_148, ski_mightyBlow_149, ski_mindDuel_150, ski_mindLance_151, ski_minotaurCharge_152, ski_moltenOverdrive_153, ski_multiShot_154, ski_multiStrike_155, ski_naturesBlessing_156, ski_necroBreath_157, ski_nightmares_158, ski_obliterate_159, ski_ogmunstasBoon_160, ski_onTheHook_161, ski_overcharge_162, ski_overclock_163, ski_overpower_164, ski_petrifyingGaze_165, ski_piercingMagic_166, ski_poisonBomb_167, ski_poisonClaw_168, ski_poisonCloud_169, ski_poisonJab_170, ski_poisonShot_171, ski_poisonStrike_172, ski_powerWordAegis_174, ski_powerWordConfusion_175, ski_powerWordDecay_176, ski_powerWordFortitude_177, ski_powerWordPain_178, ski_powerWordShield_179, ski_powerWordStun_180, ski_powerfulBlow_173, ski_prayer_181, ski_precisionShot_182, ski_psionicBlast_183, ski_psychicAssault_184, ski_quickFingers_185, ski_rage_186, ski_rallyingCry_187, ski_ram_188, ski_ravage_189, ski_reassemble_190, ski_rebirth_191, ski_recklessAssault_192, ski_reconstruct_193, ski_reform_194, ski_regeneration_195, ski_regrowHeadsI_196, ski_regrowHeadsII_197, ski_regrowHeadsIII_198, ski_rend_199, ski_renew_200, ski_repair_201, ski_reposition_202, ski_shadowBolt_203, ski_shadowStrike_205, ski_shadowmeld_204, ski_sharkBite_206, ski_shieldBash_207, ski_shieldOfTheArchmage_208, ski_shieldWall_209, ski_shockingGrasp_210, ski_skullBash_211, ski_smokeBomb_212, ski_spiritualGuidance_213, ski_spook_214, ski_standGround_215, ski_stokeTheFlames_216, ski_summonStorm_217, ski_sunbeam_218, ski_sunburst_219, ski_swampMagic_220, ski_tailSwipe_221, ski_takeAim_222, ski_taunt_223, ski_tenderise_224, ski_tentacleCrush_225, ski_tentacleWrap_226, ski_thouHastBestedMe_227, ski_toxicSpit_228, ski_tripWire_229, ski_twilightTrance_230, ski_unholyStrike_231, ski_unnaturalGrowth_232, ski_unwaveringLies_233, ski_uppercut_234, ski_venomBolt_235, ski_voodooHex_236, ski_wail_237, ski_web_238, ski_whelm_239, ski_whirlwindStrike_240, ski_wIllOfTheDeceiver_241, ski_windStrike_242, ski_yagamonsRevenge_243] satisfies readonly SkillDefinition[];
 
 // Reference IDs are validated by generateContent.ts before this registry is written.
 export const skills = rawSkills as readonly Skill[];
@@ -492,17 +493,18 @@ const rawSkillsById = {
   "trip_wire": ski_tripWire_229,
   "twilight_trance": ski_twilightTrance_230,
   "unholy_strike": ski_unholyStrike_231,
-  "unwavering_lies": ski_unwaveringLies_232,
-  "uppercut": ski_uppercut_233,
-  "venom_bolt": ski_venomBolt_234,
-  "voodoo_hex": ski_voodooHex_235,
-  "wail": ski_wail_236,
-  "web": ski_web_237,
-  "whelm": ski_whelm_238,
-  "whirlwind_strike": ski_whirlwindStrike_239,
-  "will_of_the_deceiver": ski_wIllOfTheDeceiver_240,
-  "wind_strike": ski_windStrike_241,
-  "yagamons_revenge": ski_yagamonsRevenge_242,
+  "unnatural_growth": ski_unnaturalGrowth_232,
+  "unwavering_lies": ski_unwaveringLies_233,
+  "uppercut": ski_uppercut_234,
+  "venom_bolt": ski_venomBolt_235,
+  "voodoo_hex": ski_voodooHex_236,
+  "wail": ski_wail_237,
+  "web": ski_web_238,
+  "whelm": ski_whelm_239,
+  "whirlwind_strike": ski_whirlwindStrike_240,
+  "will_of_the_deceiver": ski_wIllOfTheDeceiver_241,
+  "wind_strike": ski_windStrike_242,
+  "yagamons_revenge": ski_yagamonsRevenge_243,
 } satisfies Record<SkillId, SkillDefinition>;
 
 // Reference IDs are validated by generateContent.ts before this registry is written.
